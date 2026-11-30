@@ -38,7 +38,7 @@
     {#each prompts as prompt (prompt.text)}
       <li>
         <button type="button" class="guide-prompt" onclick={() => onselect(prompt.text)}>
-          <Icon name={prompt.icon} class="guide-prompt-icon w-4 h-4 shrink-0" />
+          <Icon name={prompt.icon} class="guide-prompt-icon size-4 shrink-0" />
           <span class="guide-prompt-text">{prompt.text}</span>
         </button>
       </li>

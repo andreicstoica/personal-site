@@ -16,7 +16,7 @@
       data-status={step.status}
       data-expandable={Boolean(step.detail || step.data || step.icon === "lightbulb" || step.icon === "cpu")}
     >
-      <Icon name={step.icon} class="guide-step-icon w-3 h-3 shrink-0" />
+      <Icon name={step.icon} class="guide-step-icon size-3 shrink-0" />
       <div class="guide-step-body">
         {#snippet heading()}
           <span class="guide-step-head">
@@ -46,7 +46,7 @@
           <details class="guide-step-details">
             <summary>
               {@render heading()}
-              <Icon name="chevron-right" class="guide-detail-caret w-3 h-3 shrink-0" />
+              <Icon name="chevron-right" class="guide-detail-caret size-3 shrink-0" />
             </summary>
             {#if step.detail}
               <p class="guide-step-detail">{step.detail}</p>

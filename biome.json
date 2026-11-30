@@ -33,6 +33,30 @@
 					}
 				}
 			}
+		},
+		{
+			"includes": ["src/lib/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**/components/**"],
+										"message": "src/lib is the lowest layer. Move the shared code down here instead of importing a component."
+									},
+									{
+										"group": ["**/layouts/**", "**/pages/**"],
+										"message": "src/lib must not import a layout or a page. Move the shared code down here instead."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
 		}
 	]
 }

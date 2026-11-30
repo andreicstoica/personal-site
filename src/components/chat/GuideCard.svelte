@@ -22,14 +22,14 @@
   rel={card.external ? "noopener noreferrer" : undefined}
   {onclick}
 >
-  <Icon name={card.external ? "book-open" : "directions"} class="w-4 h-4 shrink-0" />
+  <Icon name={card.external ? "book-open" : "directions"} class="size-4 shrink-0" />
   <span class="guide-card-body">
     <span class="guide-card-title">{card.title}</span>
     <span class="guide-card-meta" class:guide-shimmer={card.active}>{card.meta}</span>
   </span>
   <Icon
     name={card.external ? "external-link" : "arrow-right"}
-    class="guide-card-go w-3 h-3 shrink-0"
+    class="guide-card-go size-3 shrink-0"
   />
   {#if card.external}<span class="sr-only">(opens in a new tab)</span>{/if}
 </a>
