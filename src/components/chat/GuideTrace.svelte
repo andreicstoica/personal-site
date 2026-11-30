@@ -34,10 +34,10 @@
     {#if live}
       <Icon
         name={active?.icon ?? "lightbulb"}
-        class="guide-trace-mark w-3 h-3 shrink-0"
+        class="guide-trace-mark size-3 shrink-0"
       />
     {:else}
-      <Icon name="chevron-right" class="guide-trace-caret w-3 h-3 shrink-0" />
+      <Icon name="chevron-right" class="guide-trace-caret size-3 shrink-0" />
     {/if}
     <span class="guide-trace-summary" class:guide-shimmer={live}>{summary}</span>
     {#if live && active?.tool}
