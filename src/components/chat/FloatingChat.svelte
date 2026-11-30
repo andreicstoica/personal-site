@@ -794,7 +794,7 @@
           bind:this={barRef}
           onclick={expand}
         >
-          <Icon name="chevron-up" class="w-4 h-4 shrink-0" />
+          <Icon name="chevron-up" class="size-4 shrink-0" />
           <span class="guide-bar-text">
             <span class="text-sm font-medium text-[var(--color-text-primary)]">Ask Andrei</span>
             <span class="guide-bar-status">{barStatus}</span>
@@ -812,7 +812,7 @@
             title="New chat"
             onclick={newChat}
           >
-            <Icon name="pen-square" class="w-4 h-4" />
+            <Icon name="pen-square" class="size-4" />
           </button>
         {/if}
         <button
@@ -821,7 +821,7 @@
           aria-label="Close guide"
           onclick={closeGuide}
         >
-          <Icon name="close" class="w-4 h-4" />
+          <Icon name="close" class="size-4" />
         </button>
       </div>
     </header>
@@ -928,7 +928,7 @@
         title="Jump to latest"
         onclick={jumpToLatest}
       >
-        <Icon name="arrow-down" class="w-4 h-4" />
+        <Icon name="arrow-down" class="size-4" />
       </button>
     {/if}
     </div>
@@ -957,7 +957,7 @@
       <div class="flex items-end justify-between gap-2 pl-3 pr-1.5 pb-1.5">
         {#if viewing}
           <p id="guide-context" class="guide-context pb-1">
-            <Icon name="eye" class="w-3.5 h-3.5 shrink-0" />
+            <Icon name="eye" class="size-3.5 shrink-0" />
             <span class="truncate">Viewing <span class="text-[var(--color-text-primary)]">{viewing.label}</span></span>
           </p>
         {:else}
@@ -971,7 +971,7 @@
           aria-disabled={sending || input.trim().length === 0}
           class="guide-send"
         >
-          <Icon name="arrow-up" class="w-4 h-4" />
+          <Icon name="arrow-up" class="size-4" />
         </button>
       </div>
     </form>
@@ -1001,7 +1001,7 @@
       window.dispatchEvent(new CustomEvent("weather-lab:toggle"));
     }}
   >
-    <Icon name={open ? "close" : "message"} class="w-4 h-4" />
+    <Icon name={open ? "close" : "message"} class="size-4" />
   </button>
 </div>
 

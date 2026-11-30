@@ -54,9 +54,9 @@
         aria-label="{control.word}, next {control.part}"
         onclick={() => change(control.target)}
       >
-        <Icon name={control.icon} class="w-3 h-3 shrink-0" />
+        <Icon name={control.icon} class="size-3 shrink-0" />
         <span>{control.word}</span>
-        <Icon name="repeat" class="guide-scene-cycle w-3 h-3 shrink-0" />
+        <Icon name="repeat" class="guide-scene-cycle size-3 shrink-0" />
       </button>
     {/each}
   </div>

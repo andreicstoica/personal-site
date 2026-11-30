@@ -556,7 +556,7 @@
           aria-disabled={index === 0}
           onclick={(event) => go(-1, event.detail === 0)}
         >
-          <Icon name="chevron-down" class="w-5 h-5 rotate-90" />
+          <Icon name="chevron-down" class="size-5 rotate-90" />
         </button>
         <p class="image-inspect-count" aria-live="polite" aria-atomic="true">
           <span aria-hidden="true">{index + 1} / {images.length}</span>
@@ -570,7 +570,7 @@
           aria-disabled={index === images.length - 1}
           onclick={(event) => go(1, event.detail === 0)}
         >
-          <Icon name="chevron-down" class="w-5 h-5 -rotate-90" />
+          <Icon name="chevron-down" class="size-5 -rotate-90" />
         </button>
       </div>
     {/if}
