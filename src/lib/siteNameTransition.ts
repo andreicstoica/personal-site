@@ -20,21 +20,3 @@ export function siteNameShouldMorph(box: SiteNameBox): boolean {
 	if (box.width < 1 || box.height < 1) return false;
 	return box.top >= box.scrollerTop - 1 && box.bottom <= box.scrollerBottom + 1;
 }
-
-/**
- * Height to stamp on the outgoing banner before the snapshot, or null to leave
- * the collapsed frame alone. After the reveal has started, the swap opens the
- * incoming frame to this height before the new snapshot. Stamping it on the
- * outgoing frame first keeps the name in that same header slot. Before the
- * reveal, both frames stay collapsed, so the name does not travel the banner's
- * height.
- */
-export function settledBannerHeight(state: {
-	slid: boolean;
-	opened: boolean;
-	bodyHeight: number;
-}): number | null {
-	if (!state.slid && !state.opened) return null;
-	if (state.bodyHeight < 1) return null;
-	return state.bodyHeight;
-}

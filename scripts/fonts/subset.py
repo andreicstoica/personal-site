@@ -43,6 +43,9 @@ FONTS_DIR = ROOT / "public/fonts"
 CSS_OUT = ROOT / "src/styles/fonts.generated.css"
 TS_OUT = ROOT / "src/lib/fonts.generated.ts"
 
+# A late font can change line breaks and move links after the first paint.
+FONT_DISPLAY = "optional"
+
 
 def ranges(spec: str) -> set[int]:
     out: set[int] = set()
@@ -59,9 +62,8 @@ PUNCTUATION = {0xA0, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2
 LATIN_1_AND_EXT_A = set(range(0xA0, 0x180))
 HYPHEN = 0x2010  # what `hyphens: auto` draws when the font has it
 DEFAULT_IGNORABLE = {0xAD, 0x34F, *range(0x200B, 0x2010), *range(0x2060, 0x2065), 0xFEFF}
-# Default-on features. Opt-in ones (frac, ss01, zero, ...) are off in every
-# rule today; add a tag here when CSS turns one on.
-FEATURES = ["ccmp", "kern", "liga", "mark", "mkmk", "rvrn", "calt", "clig", "rlig", "rclt", "curs"]
+# Keep default-on features and the tabular figures requested by site CSS.
+FEATURES = ["ccmp", "kern", "liga", "mark", "mkmk", "rvrn", "calt", "clig", "rlig", "rclt", "curs", "tnum"]
 
 FACES = [
     {
@@ -71,12 +73,13 @@ FACES = [
         "steps": [],
     },
 ]
+# Keep these CSS names separate from any Geist fonts installed on the device.
 GEIST_REV = "2e554ff2ea3979b63afe770af6424eb8b9490a74"
 for key, family, filename, style, weights, steps, digest in [
-    ("geist-sans", "Geist", "Geist/variable/Geist%5Bwght%5D.ttf", "normal", [400], [{"wght": 400}], "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659"),
-    ("geist-italic", "Geist", "Geist/variable/Geist-Italic%5Bwght%5D.ttf", "italic", [400], [{"wght": 400}], "a464348abe41a6392f18d04c0ac2ad3c26619357ff5fdd76aff3059116f45e62"),
-    ("geist-mono", "Geist Mono", "GeistMono/variable/GeistMono%5Bwght%5D.ttf", "normal", [400], [{"wght": 400}], "87c2aff9723544a9adaea19d92e42a33705c9723624801b6e0224c2206a6af0d"),
-    ("geist-serif", "Geist Serif", "GeistSerif/ttf/GeistSerif-Square.ttf", "normal", [400], [], "80b24a90ce54cc81230c0e77de358fc21f89e49ee87d6fc5889704d373d46702"),
+    ("geist-sans", "Site Geist", "Geist/variable/Geist%5Bwght%5D.ttf", "normal", [400], [{"wght": 400}], "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659"),
+    ("geist-italic", "Site Geist", "Geist/variable/Geist-Italic%5Bwght%5D.ttf", "italic", [400], [{"wght": 400}], "a464348abe41a6392f18d04c0ac2ad3c26619357ff5fdd76aff3059116f45e62"),
+    ("geist-mono", "Site Geist Mono", "GeistMono/variable/GeistMono%5Bwght%5D.ttf", "normal", [400], [{"wght": 400}], "87c2aff9723544a9adaea19d92e42a33705c9723624801b6e0224c2206a6af0d"),
+    ("geist-serif", "Site Geist Serif", "GeistSerif/ttf/GeistSerif-Square.ttf", "normal", [400], [], "80b24a90ce54cc81230c0e77de358fc21f89e49ee87d6fc5889704d373d46702"),
 ]:
     FACES.append({
         "key": key, "family": family, "style": style, "weights": weights,
@@ -318,7 +321,7 @@ def main() -> None:
                         f'  font-family: "{face["family"]}";',
                         f"  font-style: {face['style']};",
                         f"  font-weight: {weight};",
-                        "  font-display: swap;",
+                        f"  font-display: {FONT_DISPLAY};",
                         f'  src: url("/fonts/{name}") format("woff2");',
                         f"  unicode-range: {unicode_range(codepoints)};",
                         "}",
@@ -326,6 +329,8 @@ def main() -> None:
                 )
 
     if args.check:
+        if committed.count(f"font-display: {FONT_DISPLAY};") != 2 * sum(len(face["weights"]) for face in FACES):
+            stale.append("font-display")
         if stale:
             sys.exit(f"stale: {', '.join(stale)}. Rerun `bun run fonts` and commit the output.")
         print("fonts match the built site")
