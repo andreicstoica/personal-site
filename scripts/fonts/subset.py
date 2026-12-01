@@ -68,6 +68,8 @@ FEATURES = ["ccmp", "kern", "liga", "mark", "mkmk", "rvrn", "calt", "clig", "rli
 FACES = [
     {
         "key": "lumber", "family": "LumberSans", "style": "normal", "weights": ["normal"],
+        # The below-the-fold specimen needs to show its custom face once it loads.
+        "display": "swap",
         "path": Path(__file__).parent / "src/LumberSans.ttf",
         "sha256": "4e051338ed9951677fabfc15165aa892cffeebfbf206cd4dc72c76bf162805cb",
         "steps": [],
@@ -292,6 +294,7 @@ def main() -> None:
     committed = CSS_OUT.read_text("utf-8") if CSS_OUT.exists() else ""
     rules, preloads, written, stale = [], {}, set(), []
     for face in FACES:
+        display = face.get("display", FONT_DISPLAY)
         base = source(face)
         core, extended, skipped = plan(base, used, hyphenates)
         if skipped:
@@ -300,7 +303,12 @@ def main() -> None:
         for part, codepoints in (("core", core), ("ext", extended)):
             marker = f"/* {face['key']}-{part} */"
             if args.check:
-                match = re.search(re.escape(marker) + r".*?unicode-range: ([^;]+);", committed, flags=re.S)
+                match = re.search(
+                    re.escape(marker) + r"\s*@font-face\s*\{[^}]*"
+                    + re.escape(f"font-display: {display};")
+                    + r"[^}]*unicode-range: ([^;]+);",
+                    committed,
+                )
                 if not match or ranges(match.group(1)) != codepoints:
                     stale.append(f"{face['key']}-{part}")
                 continue
@@ -321,7 +329,7 @@ def main() -> None:
                         f'  font-family: "{face["family"]}";',
                         f"  font-style: {face['style']};",
                         f"  font-weight: {weight};",
-                        f"  font-display: {FONT_DISPLAY};",
+                        f"  font-display: {display};",
                         f'  src: url("/fonts/{name}") format("woff2");',
                         f"  unicode-range: {unicode_range(codepoints)};",
                         "}",
@@ -329,8 +337,6 @@ def main() -> None:
                 )
 
     if args.check:
-        if committed.count(f"font-display: {FONT_DISPLAY};") != 2 * sum(len(face["weights"]) for face in FACES):
-            stale.append("font-display")
         if stale:
             sys.exit(f"stale: {', '.join(stale)}. Rerun `bun run fonts` and commit the output.")
         print("fonts match the built site")

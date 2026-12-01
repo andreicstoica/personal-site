@@ -2,16 +2,15 @@
   import type { Snippet } from "svelte";
   import { CAPTION_LABELS } from "../../lib/weather/scene";
 
-  let { part, suffix = "", children }: {
+  let { part, children }: {
     part: keyof typeof CAPTION_LABELS;
-    suffix?: string;
     children: Snippet;
   } = $props();
 </script>
 
 <span class="scene-label">
   {#each CAPTION_LABELS[part] as label}
-    <span class="scene-label-measure" aria-hidden="true">{label}{suffix}</span>
+    <span class="scene-label-measure" aria-hidden="true">{label}</span>
   {/each}
   <span>{@render children()}</span>
 </span>

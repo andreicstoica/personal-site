@@ -2,7 +2,7 @@
 import FloatingChat from "../components/chat/FloatingChat.svelte";
 import SiteFooter from "../components/footer/SiteFooter.astro";
 import Nav from "../components/nav/Nav.astro";
-import WeatherBannerFrame from "../components/weather/WeatherBannerFrame.astro";
+import WeatherBanner from "../components/weather/WeatherBanner.svelte";
 import { GUIDE_OPEN_PARAM, GUIDE_STORAGE_KEY } from "../lib/guideState";
 import type { NavItem } from "../lib/navLinks";
 import RootLayout from "./RootLayout.astro";
@@ -52,13 +52,21 @@ const isHome = Astro.url.pathname === "/";
           delete next.dataset.guide;
         }
         delete next.dataset.guideInstant;
+        if (live.dataset.weatherBanner === "open") next.dataset.weatherBanner = "open";
+        else delete next.dataset.weatherBanner;
       });
     })();
   </script>
   <div class="col-span-12 h-full min-h-0 overflow-y-auto" data-page-scroll>
     <div class="flex min-h-full flex-col">
-      <div class="site-column pt-2">
-        <WeatherBannerFrame showLab={showLab} />
+      <div class="site-column">
+        <div class="banner-frame" data-banner-frame role="region" aria-label="Interactive landscape">
+          <WeatherBanner
+            client:only="svelte"
+            showLab={showLab}
+            transition:persist="weather-banner"
+          />
+        </div>
         <Nav crumb={isHome ? undefined : title} parent={parent} />
       </div>
       <div class="site-column flex flex-1 flex-col">
@@ -79,6 +87,40 @@ const isHome = Astro.url.pathname === "/";
 </RootLayout>
 
 <style>
+  /* Collapsed until the client-only banner is ready, so the server page has no
+     empty hole above the fold. */
+  .banner-frame {
+    height: 0;
+    margin-top: 0;
+    overflow: hidden;
+    background: var(--color-bg-sunken);
+  }
+
+  :global(html[data-weather-banner="open"]) .banner-frame {
+    height: var(--banner-height);
+    margin-top: 0.5rem;
+  }
+
+  /* Added only for the first reveal, then removed, so a viewport resize settles
+     the banner instead of animating it again. In-out because the page content
+     is already on screen and moves with it. */
+  .banner-frame.is-opening {
+    transition:
+      height var(--duration-media) var(--ease-in-out),
+      margin-top var(--duration-media) var(--ease-in-out);
+  }
+
+  /* Scroll anchoring would otherwise pull content back to cancel the slide. */
+  :global([data-page-scroll].is-banner-opening) {
+    overflow-anchor: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .banner-frame.is-opening {
+      transition: none;
+    }
+  }
+
   /* Subpages have no eyebrow above the title, so the header's breadcrumb needs
      the room the eyebrow used to take. */
   @media (width >= 48rem) {
@@ -98,4 +140,87 @@ const isHome = Astro.url.pathname === "/";
 
   resetPageScroll();
   document.addEventListener("astro:page-load", resetPageScroll);
+
+  let bannerFrameBound: HTMLElement | null = null;
+
+  function installBannerSlide(): void {
+    const frame = document.querySelector<HTMLElement>("[data-banner-frame]");
+    if (!frame) return;
+    // Called on the first load and again on every swap; a frame is re-rendered
+    // each time, so identity is what tells a fresh bind from a repeat one.
+    if (bannerFrameBound === frame) return;
+    bannerFrameBound = frame;
+
+    const scroller = document.querySelector<HTMLElement>("[data-page-scroll]");
+    const observer = new ResizeObserver((entries) => {
+      const size = entries[0]?.borderBoxSize[0];
+      if (size) frame.style.setProperty("--banner-height", `${size.blockSize}px`);
+    });
+    // Ready is the island's signal; slid survives ClientRouter swaps so later
+    // pages open at once instead of replaying the slide.
+    const scope = window as Window & {
+      __weatherBannerOpened?: boolean;
+      __weatherBannerSlid?: boolean;
+    };
+    const slideOnce = (): void => {
+      if (scope.__weatherBannerSlid) return;
+      scope.__weatherBannerSlid = true;
+      open(true);
+    };
+
+    // The outgoing frame is about to be detached, so drop what it is still
+    // waiting on. Keeping the ready listener would spend the one-shot reveal on
+    // the detached frame, leaving the incoming one collapsed for good when a
+    // visitor navigates inside the banner's first second.
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        observer.disconnect();
+        window.removeEventListener("weather-banner:ready", slideOnce);
+      },
+      { once: true },
+    );
+
+    const open = (slide: boolean): void => {
+      // The client-only island may not have rendered its body when this script
+      // binds, so measure at open time. Without a length here the open height
+      // is `auto`, which cannot transition, and the banner snaps in.
+      const body = frame.querySelector<HTMLElement>("[data-banner-body]");
+      if (!body) return;
+      frame.style.setProperty("--banner-height", `${body.getBoundingClientRect().height}px`);
+      observer.observe(body);
+      if (!slide) {
+        document.documentElement.dataset.weatherBanner = "open";
+        return;
+      }
+      frame.classList.add("is-opening");
+      scroller?.classList.add("is-banner-opening");
+      document.documentElement.dataset.weatherBanner = "open";
+
+      const settle = (): void => {
+        frame.classList.remove("is-opening");
+        scroller?.classList.remove("is-banner-opening");
+      };
+      // Reduced motion means no transition ever runs, so waiting on one alone
+      // would strand the class and let a later resize animate the banner.
+      const backstop = window.setTimeout(settle, 600);
+      void Promise.all(frame.getAnimations().map((a) => a.finished))
+        .then(settle)
+        .catch(settle)
+        .finally(() => window.clearTimeout(backstop));
+    };
+
+    if (scope.__weatherBannerSlid) {
+      open(false);
+      return;
+    }
+    // The island can finish before this script runs on a warm cache.
+    if (scope.__weatherBannerOpened) slideOnce();
+    else window.addEventListener("weather-banner:ready", slideOnce, { once: true });
+  }
+
+  installBannerSlide();
+  // after-swap, not page-load: the incoming frame must carry its measured
+  // height before the first paint, and page-load is past that point.
+  document.addEventListener("astro:after-swap", installBannerSlide);
 </script>
