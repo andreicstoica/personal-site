@@ -1,7 +1,7 @@
 ---
 import Home from "../../components/home/Home.astro";
 import Nav from "../../components/nav/Nav.astro";
-import WeatherBannerFrame from "../../components/weather/WeatherBannerFrame.astro";
+import WeatherBanner from "../../components/weather/WeatherBanner.svelte";
 import RootLayout from "../../layouts/RootLayout.astro";
 import DocName from "../../proto/nav/DocName.svelte";
 import NavProto from "../../proto/nav/NavProto.svelte";
@@ -23,7 +23,7 @@ if (!import.meta.env.DEV) {
     <div class="proto-margin-links">
       <QuietLinks client:load className="margin-links" />
     </div>
-    <WeatherBannerFrame />
+    <WeatherBanner client:only="svelte" showLab={false} />
     <div class="proto-bar-nav">
       <Nav />
     </div>

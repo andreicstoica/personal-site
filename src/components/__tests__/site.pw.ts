@@ -48,9 +48,28 @@ test("Escape closes the gallery and returns focus to its thumbnail", async ({
 	await expect(thumbnail).toBeFocused();
 });
 
-test("the landscape reserves its height before hydration and while cycling", async ({
+test("the landscape slides down once and the caption reads as a sentence", async ({
 	page,
 }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	let slides = 0;
+	await page.exposeFunction("recordBannerSlide", () => {
+		slides += 1;
+	});
+	await page.addInitScript(() => {
+		document.addEventListener("transitionrun", (event) => {
+			if (
+				event.target instanceof HTMLElement &&
+				event.target.matches("[data-banner-frame]") &&
+				event.propertyName === "height"
+			) {
+				void (
+					window as Window & { recordBannerSlide?: () => Promise<void> }
+				).recordBannerSlide?.();
+			}
+		});
+	});
+
 	let releaseIsland = () => {};
 	const waitForRelease = new Promise<void>((resolve) => {
 		releaseIsland = resolve;
@@ -64,21 +83,37 @@ test("the landscape reserves its height before hydration and while cycling", asy
 		await page.goto("/about", { waitUntil: "domcontentloaded" });
 		const frame = page.getByRole("region", { name: "Interactive landscape" });
 		const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
-		const before = await breadcrumb.boundingBox();
-		expect((await frame.boundingBox())?.height).toBeGreaterThan(0);
+		const before = await breadcrumb.evaluate(
+			(el) => el.getBoundingClientRect().y,
+		);
+		expect((await frame.boundingBox())?.height).toBe(0);
 		releaseIsland();
 
 		const time = frame.getByRole("button", { name: /next time of day/ });
-		const place = frame.getByRole("button", { name: /next place/ });
+		await expect.poll(() => slides).toBe(1);
+		await expect(frame).not.toHaveClass(/is-opening/);
 		await expect(time).toBeVisible();
-		expect(await breadcrumb.boundingBox()).toEqual(before);
+		const revealed = await breadcrumb.evaluate(
+			(el) => el.getBoundingClientRect().y,
+		);
+		expect(revealed).toBeGreaterThan(before);
+
+		const caption = frame.locator(".banner-caption");
+		const buttons = frame.getByRole("button");
+		const [weather, hour, place] = await buttons.allTextContents();
+		await expect(caption).toHaveText(`A ${weather} ${hour} at ${place}.`);
 
 		const timeBefore = await time.getAttribute("aria-label");
-		const placeBefore = await place.boundingBox();
-		await time.click();
+		await time.press("Enter");
 		await expect(time).not.toHaveAttribute("aria-label", timeBefore ?? "");
-		expect(await place.boundingBox()).toEqual(placeBefore);
-		expect(await breadcrumb.boundingBox()).toEqual(before);
+		const nextHour = await time.textContent();
+		await expect(caption).toHaveText(`A ${weather} ${nextHour} at ${place}.`);
+
+		await breadcrumb.getByRole("link", { name: "Andrei Stoica" }).click();
+		await expect(page).toHaveURL("/");
+		await expect(time).toBeVisible();
+		await expect(frame).not.toHaveClass(/is-opening/);
+		expect(slides).toBe(1);
 	} finally {
 		releaseIsland();
 	}

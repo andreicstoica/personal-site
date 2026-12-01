@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { type SiteNameBox, siteNameShouldMorph } from "./siteNameTransition";
+import {
+	type SiteNameBox,
+	settledBannerHeight,
+	siteNameShouldMorph,
+} from "./siteNameTransition";
 
 const visible: SiteNameBox = {
 	scrollTop: 0,
@@ -48,5 +52,25 @@ describe("siteNameShouldMorph", () => {
 		expect(siteNameShouldMorph({ ...visible, width: 0, height: 0 })).toBe(
 			false,
 		);
+	});
+});
+
+describe("settledBannerHeight", () => {
+	test("stays collapsed until the reveal starts, so both snapshots match", () => {
+		expect(
+			settledBannerHeight({ slid: false, opened: false, bodyHeight: 331 }),
+		).toBe(null);
+		expect(
+			settledBannerHeight({ slid: true, opened: false, bodyHeight: 0 }),
+		).toBe(null);
+	});
+
+	test("commits the measured body once the reveal has started", () => {
+		expect(
+			settledBannerHeight({ slid: true, opened: true, bodyHeight: 331 }),
+		).toBe(331);
+		expect(
+			settledBannerHeight({ slid: false, opened: true, bodyHeight: 331 }),
+		).toBe(331);
 	});
 });
