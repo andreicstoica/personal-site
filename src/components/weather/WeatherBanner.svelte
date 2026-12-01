@@ -17,6 +17,7 @@
     saveReading,
   } from "../../lib/weather/session";
   import {
+    type SceneParts,
     type ColorMode,
     fallbackReading,
     type Place,
@@ -28,22 +29,12 @@
     type Weather,
     weatherApiSchema,
   } from "../../lib/weather/scene";
+  import SceneLabel from "./SceneLabel.svelte";
+
   let { showLab }: { showLab: boolean } = $props();
   let WeatherLab = $state<typeof import("./WeatherLab.svelte").default | null>(null);
 
-  // Past this, a cold lookup opens on the fallback scene. The slide pushes the
-  // page down, so a late open is worse than a brief weather swap.
   const REVEAL_DEADLINE_MS = 1200;
-
-  // The latch covers a layout script that binds after this fires; the layout
-  // owns the open attribute so the slide class is on before the height changes
-  // (SiteLayout.astro).
-  function announceBannerOpen(): void {
-    const scope = window as Window & { __weatherBannerOpened?: boolean };
-    if (scope.__weatherBannerOpened) return;
-    scope.__weatherBannerOpened = true;
-    window.dispatchEvent(new Event("weather-banner:ready"));
-  }
 
   function browserStorage(): Storage | null {
     try {
@@ -104,7 +95,6 @@
   $effect(() => {
     if (revealed || !framePainted || !(readingSettled || revealDeadline)) return;
     revealed = true;
-    announceBannerOpen();
   });
 
   $effect(() => {
@@ -260,8 +250,6 @@
       if (cancelled || !surface) return;
       motionQuery.addEventListener("change", resume);
       document.addEventListener("visibilitychange", resume);
-      // The collapsed frame can be outside the observer's visible area.
-      // Its first paint must not wait for the reveal that this paint unlocks.
       if (!document.hidden) paint();
       resume();
     };
@@ -344,8 +332,7 @@
   });
 </script>
 
-<!-- The layout measures this body, caption included, to open the frame. -->
-<div data-banner-body inert={!revealed}>
+<div class="banner-body" class:revealed inert={!revealed}>
 <div
   bind:this={slotEl}
   class="banner-slot"
@@ -363,30 +350,15 @@
     class="banner-canvas"
     aria-hidden="true"
     data-renderer="webgl"
-    style="width: 100%;"
   ></canvas>
 </div>
-<!-- Each word cycles its part of the scene, the same as a click on the sky,
-     sun, or land, and is the keyboard and screen reader way to do it. -->
+<!-- The caption gives keyboard access to the same controls as the canvas. -->
 <p class="banner-caption">
-  A <button
-    type="button"
-    class="banner-caption-word"
-    aria-label="{caption.weather}, next weather"
-    onclick={() => advance("sky")}>{caption.weather}</button
-  >
-  <button
-    type="button"
-    class="banner-caption-word"
-    aria-label="{caption.time}, next time of day"
-    onclick={() => advance("sun")}>{caption.time}</button
-  >
-  at <button
-    type="button"
-    class="banner-caption-word"
-    aria-label="{caption.place}, next place"
-    onclick={() => advance("land")}>{caption.place}</button
-  >.
+  <span class="banner-caption-line">
+    A {@render captionControl("weather", "sky", "next weather")}
+    {@render captionControl("time", "sun", "next time of day")}
+    at {@render captionControl("place", "land", "next place", ".")}
+  </span>
 </p>
 </div>
 
@@ -404,21 +376,53 @@
   />
 {/if}
 
+{#snippet captionControl(
+  field: keyof SceneParts,
+  target: BannerTarget,
+  action: string,
+  suffix = "",
+)}
+  <button
+    type="button"
+    class="banner-caption-word"
+    aria-label="{caption[field]}, {action}"
+    onclick={() => advance(target)}
+  >
+    <SceneLabel part={field} {suffix}>
+      <span class="banner-caption-label">{caption[field] + suffix}</span>
+    </SceneLabel>
+  </button>
+{/snippet}
+
 <style>
+  .banner-body {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) var(--banner-caption-height);
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--duration-media) var(--ease-out);
+  }
+
+  .banner-body.revealed {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .banner-body {
+      transition: none;
+    }
+  }
+
   .banner-slot {
     width: 100%;
     min-width: 0;
     display: block;
-    /* Keep the canvas at its full ratio while the outer frame slides open. */
-    aspect-ratio: 160 / 48;
     /* Quick repeat taps cycle the scene instead of zooming the page. */
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }
 
-  /* The page's own background, over the frame's sunken placeholder. The end
-     padding keeps the underline inside the frame, which clips. */
   .banner-caption {
     padding-block: 0.375rem 0.25rem;
     background: var(--color-bg-primary);
@@ -430,27 +434,38 @@
     user-select: none;
   }
 
-  /* The site's link mark: dotted, solid on hover. */
+  .banner-caption-line {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25em;
+    white-space: nowrap;
+  }
+
   .banner-caption-word {
     position: relative;
+    text-align: start;
+    touch-action: manipulation;
+    transition: color var(--duration-ui) var(--ease-out);
+  }
+
+  /* The site's link mark: dotted, solid on hover. */
+  .banner-caption-label {
     text-decoration-line: underline;
     text-decoration-style: dotted;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.3em;
     text-decoration-color: color-mix(in oklch, currentColor 50%, transparent);
-    touch-action: manipulation;
-    transition: color var(--duration-ui) var(--ease-out);
   }
 
   /* A 32px target on a 16px line, short of the banner above. */
   .banner-caption-word::before {
     content: "";
     position: absolute;
-    inset: -0.5rem -0.125rem;
+    inset: -0.5rem 0;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .banner-caption-word:hover {
+    .banner-caption-word:hover .banner-caption-label {
       color: var(--color-text-primary);
       text-decoration-style: solid;
       text-decoration-color: currentColor;
@@ -459,8 +474,7 @@
 
   .banner-canvas {
     display: block;
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 160 / 48;
+    width: 100%;
+    height: 100%;
   }
 </style>

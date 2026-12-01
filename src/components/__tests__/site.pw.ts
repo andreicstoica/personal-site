@@ -47,3 +47,73 @@ test("Escape closes the gallery and returns focus to its thumbnail", async ({
 	await expect(dialog).toBeHidden();
 	await expect(thumbnail).toBeFocused();
 });
+
+test("the landscape reserves its height before hydration and while cycling", async ({
+	page,
+}) => {
+	let releaseIsland = () => {};
+	const waitForRelease = new Promise<void>((resolve) => {
+		releaseIsland = resolve;
+	});
+	await page.route("**/_astro/WeatherBanner.*.js", async (route) => {
+		await waitForRelease;
+		await route.continue();
+	});
+
+	try {
+		await page.goto("/about", { waitUntil: "domcontentloaded" });
+		const frame = page.getByRole("region", { name: "Interactive landscape" });
+		const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+		const before = await breadcrumb.boundingBox();
+		expect((await frame.boundingBox())?.height).toBeGreaterThan(0);
+		releaseIsland();
+
+		const time = frame.getByRole("button", { name: /next time of day/ });
+		const place = frame.getByRole("button", { name: /next place/ });
+		await expect(time).toBeVisible();
+		expect(await breadcrumb.boundingBox()).toEqual(before);
+
+		const timeBefore = await time.getAttribute("aria-label");
+		const placeBefore = await place.boundingBox();
+		await time.click();
+		await expect(time).not.toHaveAttribute("aria-label", timeBefore ?? "");
+		expect(await place.boundingBox()).toEqual(placeBefore);
+		expect(await breadcrumb.boundingBox()).toEqual(before);
+	} finally {
+		releaseIsland();
+	}
+});
+
+test("the lightbox sizes an image before its full-size source arrives", async ({
+	page,
+}) => {
+	let releaseImage = () => {};
+	const waitForRelease = new Promise<void>((resolve) => {
+		releaseImage = resolve;
+	});
+	await page.route("**/images/fractal-1.webp", async (route) => {
+		await waitForRelease;
+		await route.continue();
+	});
+
+	try {
+		await page.goto("/projects/blob-game");
+		const thumbnail = page
+			.getByRole("button", { name: "Open Blob Game image" })
+			.first();
+		await thumbnail.scrollIntoViewIfNeeded();
+		await expect(
+			thumbnail.locator("xpath=ancestor::astro-island[1]"),
+		).not.toHaveAttribute("ssr");
+		await thumbnail.click();
+
+		const image = page.getByRole("dialog").getByRole("img");
+		const before = await image.boundingBox();
+		expect(before?.width).toBeGreaterThan(0);
+		releaseImage();
+		await expect(image).toHaveJSProperty("complete", true);
+		expect(await image.boundingBox()).toEqual(before);
+	} finally {
+		releaseImage();
+	}
+});

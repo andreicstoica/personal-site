@@ -11,7 +11,7 @@
   } from "../../lib/chatTypes";
   import { revealSection, watchIntent } from "../../lib/guidePage";
   import { explorePrompts, starterPrompts } from "../../lib/guidePrompts";
-  import { GUIDE_STORAGE_KEY } from "../../lib/guideState";
+  import { GUIDE_OPEN_PARAM, GUIDE_STORAGE_KEY } from "../../lib/guideState";
   import {
     failureNotice,
     groupTurns,
@@ -579,9 +579,9 @@
 
   function openFromUrl(): void {
     const url = new URL(window.location.href);
-    if (url.searchParams.get("chat") !== "1") return;
+    if (url.searchParams.get(GUIDE_OPEN_PARAM) !== "1") return;
     open = true;
-    url.searchParams.delete("chat");
+    url.searchParams.delete(GUIDE_OPEN_PARAM);
     // Keep Astro's history metadata: it tracks the index it needs to tell a
     // push from a traverse, and replacing it with {} breaks that.
     window.history.replaceState(
@@ -801,7 +801,7 @@
           </span>
         </button>
       {:else}
-        <span class="text-sm font-medium text-[var(--color-text-primary)]">Ask Andrei</span>
+        <span class="guide-heading text-sm font-medium text-[var(--color-text-primary)]">Ask Andrei</span>
       {/if}
       <div class="flex items-center gap-1">
         {#if messages.length > 0 || sending}
@@ -1358,6 +1358,12 @@
       border-block-end: 1px solid var(--color-divider);
     }
 
+    .guide-heading {
+      display: flex;
+      align-items: center;
+      min-height: var(--guide-bar-row-height);
+    }
+
     /* Minimized: the same slide as open and close, stopped where only the
        header shows above the home indicator. */
     .guide-dock[data-open="true"][data-minimized="true"] .guide-panel {
@@ -1367,6 +1373,10 @@
     }
   }
 
+  .guide-header {
+    --guide-bar-row-height: 2.75rem;
+  }
+
   .guide-bar {
     position: relative;
     display: flex;
@@ -1374,7 +1384,7 @@
     align-items: center;
     gap: 0.625rem;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--guide-bar-row-height);
     text-align: start;
     color: var(--color-text-secondary);
     touch-action: manipulation;

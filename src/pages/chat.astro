@@ -1,3 +1,5 @@
 ---
-return Astro.redirect("/?chat=1");
+import { GUIDE_OPEN_PARAM } from "../lib/guideState";
+
+return Astro.redirect(`/?${GUIDE_OPEN_PARAM}=1`);
 ---

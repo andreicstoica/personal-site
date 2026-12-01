@@ -36,7 +36,6 @@
   let dragging = $state(false);
   let viewportW = $state(0);
   let viewportH = $state(0);
-  let videoRatios = $state<Record<number, number>>({});
   let dialogRef = $state<HTMLDivElement | null>(null);
   let mediaRef = $state<HTMLElement | null>(null);
   let thumbRefs = $state<HTMLButtonElement[]>([]);
@@ -57,7 +56,6 @@
   function ratioAt(i: number): number {
     const media = images[i];
     if (!media) return 16 / 9;
-    if (media.kind === "video" && videoRatios[i] !== undefined) return videoRatios[i];
     return media.width && media.height ? media.width / media.height : 16 / 9;
   }
 
@@ -328,9 +326,6 @@
   function onVideoMetadata(event: Event) {
     const video = event.currentTarget;
     if (!(video instanceof HTMLVideoElement)) return;
-    if (index !== null && video.videoWidth > 0 && video.videoHeight > 0) {
-      videoRatios[index] = video.videoWidth / video.videoHeight;
-    }
     if (videoStartAt > 0 && Number.isFinite(video.duration)) {
       video.currentTime = Math.min(videoStartAt, Math.max(0, video.duration - 0.1));
     }
@@ -504,6 +499,10 @@
           class="image-inspect-slide"
           class:is-dragging={dragging}
           data-from={slideFrom}
+          style:--inspect-ratio={ratioAt(index)}
+          style:--inspect-natural-width={current.kind === "image" && current.width
+            ? `${current.width}px`
+            : undefined}
           style:transform={dragX ? `translateX(${dragX}px)` : undefined}
         >
           {#if current.kind === "video"}

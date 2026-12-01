@@ -98,9 +98,9 @@
 	--elevation-gallery-media: 0 0 50px rgb(var(--black-rgb) / 0.3), 0 25px 50px -12px rgb(var(--black-rgb) / 0.25), 0 20px 25px -5px rgb(var(--black-rgb) / 0.1);
 
 	/* Fonts */
-	--font-sans: "Geist", system-ui, sans-serif;
-	--font-mono: "Geist Mono", monospace;
-	--font-serif: "Geist Serif", serif;
+	--font-sans: "Site Geist", system-ui, sans-serif;
+	--font-mono: "Site Geist Mono", monospace;
+	--font-serif: "Site Geist Serif", serif;
 	letter-spacing: -0.01em;
 
 	/* Type scale */
@@ -907,18 +907,16 @@ a {
 	border: 0;
 	padding: 0;
 	cursor: zoom-out;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	max-width: var(--inspect-max-w);
-	max-height: var(--inspect-max-h);
+}
+
+.image-inspect-trigger,
+.image-inspect-media {
+	width: 100%;
+	height: 100%;
 }
 
 .image-inspect-media {
-	max-width: var(--inspect-max-w);
-	max-height: var(--inspect-max-h);
-	width: auto;
-	height: auto;
+	display: block;
 	object-fit: contain;
 }
 
@@ -928,6 +926,13 @@ a {
 }
 
 .image-inspect-slide {
+	width: min(
+		var(--inspect-natural-width, var(--inspect-max-w)),
+		var(--inspect-max-w),
+		var(--inspect-max-h) * var(--inspect-ratio)
+	);
+	aspect-ratio: var(--inspect-ratio);
+	flex: none;
 	display: flex;
 	align-items: center;
 	justify-content: center;

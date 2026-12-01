@@ -3,11 +3,11 @@
 /** Core font files, which the layout preloads. */
 export const FONT_PRELOADS = {
 	lumber: "/fonts/lumber-core.4c6d43c9a9.woff2",
-	geistSans: "/fonts/geist-sans-core.dc009fd1cb.woff2",
-	geistItalic: "/fonts/geist-italic-core.f41e2858ba.woff2",
+	geistSans: "/fonts/geist-sans-core.22746beae3.woff2",
+	geistItalic: "/fonts/geist-italic-core.deaf7cdc94.woff2",
 	geistMono: "/fonts/geist-mono-core.9c15631101.woff2",
-	geistSerif: "/fonts/geist-serif-core.b73d8febe1.woff2",
-	geistSans500: "/fonts/geist-sans-500-core.3c349c6b67.woff2",
-	geistSans600: "/fonts/geist-sans-600-core.b2811b811c.woff2",
-	geistSans700: "/fonts/geist-sans-700-core.b2c2537690.woff2",
+	geistSerif: "/fonts/geist-serif-core.8d565a16ed.woff2",
+	geistSans500: "/fonts/geist-sans-500-core.16a6594b7c.woff2",
+	geistSans600: "/fonts/geist-sans-600-core.ead40b3ca2.woff2",
+	geistSans700: "/fonts/geist-sans-700-core.3927538913.woff2",
 } as const;

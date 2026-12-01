@@ -2,42 +2,26 @@
   import type { PixelarticonName } from "../../icons/pixelarticons";
   import { bannerLink } from "../../lib/weather/bannerLink.svelte";
   import type { BannerTarget } from "../../lib/weather/interact";
-  import { captionWords } from "../../lib/weather/scene";
+  import { captionWords, type SceneParts } from "../../lib/weather/scene";
   import Icon from "../ui/Icon.svelte";
+  import SceneLabel from "../weather/SceneLabel.svelte";
 
   /** Called after each change, so the panel can show the banner on a phone,
    *  where the sheet covers it. */
   let { onchange }: { onchange?: () => void } = $props();
 
-  type Control = {
+  const scene = $derived(bannerLink.scene);
+  const words = $derived(scene ? captionWords(scene) : null);
+  const controls = $derived([
+    { target: "sky", icon: scene?.weather === "clear" ? "sun" : "cloud", field: "weather", part: "weather" },
+    { target: "sun", icon: scene?.time === "night" ? "moon" : scene?.time === "day" ? "sun" : "clock", field: "time", part: "time of day" },
+    { target: "land", icon: "map-pin", field: "place", part: "place" },
+  ] satisfies {
     target: BannerTarget;
     icon: PixelarticonName;
-    word: string;
+    field: keyof SceneParts;
     part: string;
-  };
-
-  // The caption's words in the caption's order: "A clear night at Smith Rock, OR."
-  const controls = $derived.by((): Control[] => {
-    const scene = bannerLink.scene;
-    if (!scene) return [];
-    const words = captionWords(scene);
-    return [
-      {
-        target: "sky",
-        icon: scene.weather === "clear" ? "sun" : "cloud",
-        word: words.weather,
-        part: "weather",
-      },
-      {
-        target: "sun",
-        icon:
-          scene.time === "night" ? "moon" : scene.time === "day" ? "sun" : "clock",
-        word: words.time,
-        part: "time of day",
-      },
-      { target: "land", icon: "map-pin", word: words.place, part: "place" },
-    ];
-  });
+  }[]);
 
   function change(target: BannerTarget): void {
     bannerLink.advance?.(target);
@@ -45,22 +29,20 @@
   }
 </script>
 
-{#if controls.length > 0}
-  <div class="guide-scene" role="group" aria-label="Banner scene">
-    {#each controls as control (control.target)}
-      <button
-        type="button"
-        class="guide-scene-part"
-        aria-label="{control.word}, next {control.part}"
-        onclick={() => change(control.target)}
-      >
-        <Icon name={control.icon} class="size-3 shrink-0" />
-        <span>{control.word}</span>
-        <Icon name="repeat" class="guide-scene-cycle size-3 shrink-0" />
-      </button>
-    {/each}
-  </div>
-{/if}
+<div class="guide-scene" class:waiting={!words} inert={!words} role="group" aria-label="Banner scene">
+  {#each controls as control (control.target)}
+    <button
+      type="button"
+      class="guide-scene-part"
+      aria-label={words ? `${words[control.field]}, next ${control.part}` : undefined}
+      onclick={() => change(control.target)}
+    >
+      <Icon name={control.icon} class="size-3 shrink-0" />
+      <SceneLabel part={control.field}>{words?.[control.field]}</SceneLabel>
+      <Icon name="repeat" class="guide-scene-cycle size-3 shrink-0" />
+    </button>
+  {/each}
+</div>
 
 <style>
   /* One row when it fits. On a narrow reply the place wraps under weather and
@@ -74,6 +56,10 @@
     max-width: 100%;
     border: 1px solid var(--color-divider);
     background: var(--color-divider);
+  }
+
+  .guide-scene.waiting {
+    visibility: hidden;
   }
 
   .guide-scene-part {

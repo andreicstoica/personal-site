@@ -182,7 +182,7 @@ Layered Oregon landscape strip. Mounted in `SiteLayout` as `client:only="svelte"
 - Night stars have varied sizes and brightness. Golden-ratio offsets scatter them inside a coarse two-pixel lattice. Hashed phases and speeds drive a gentle bounded sine twinkle on the shared elapsed clock. Each star stays inside its cell; reduced motion holds varied static brightness at time zero. Stars pass through the same final dither at DPR 1 and 2.
 - The sun uses a Gaussian core and wider radial glow. Golden hour has a larger warm bloom and daylight a gentle halo. The moon has an 8.4-logical-pixel disc, about 1.6 times the daylight sun reference diameter, with a stepped uneven limb, four dark maria, and a dim halo. CPU and WebGL share its radius and crater layout. Final quantization preserves the solid disc and crater contrast.
 - `bannerSurface.ts` provides a still CPU fallback with the same terrain and lighting table when WebGL is unavailable. It approximates fog and radial sun or moon light, then uses the same 24-level Bayer quantizer at the displayed size. It uses a separate 2D canvas, including after shader initialization failure, and repaints on scene or size changes. The fallback remains still and does not draw rain, birds, or cloud animation.
-- Enter: `SiteLayout` starts the banner frame collapsed. After the first painted frame and the weather reading settle (1.2-second cap), the frame slides open once over `--duration-media` with `--ease-in-out`, pushing the page down. Later route changes open it immediately. Reduced motion skips the slide. The resulting first-load layout shift is intentional.
+- `WeatherBannerFrame.astro` reserves the canvas ratio and caption height in the server HTML. After the first frame and the weather reading settle (1.2-second cap), the landscape fades in. With reduced motion, it appears at once. The caption measures every label in each control to keep the targets in place as the scene changes.
 - Place and last reading persist in `sessionStorage` (`oregon-banner-place-v1`, `oregon-banner-reading-v1`), so a reload doesn't re-pick the place
 - The canvas carries an `aria-label` from `sceneLabel()`, so the scene reads as text
 - `transition:persist="weather-banner"` keeps it mounted while the page body swaps
@@ -192,9 +192,7 @@ Layered Oregon landscape strip. Mounted in `SiteLayout` as `client:only="svelte"
 ### Usage
 
 ```astro
-<div class="banner-frame">
-  <WeatherBanner client:only="svelte" showLab={showLab} transition:persist="weather-banner" />
-</div>
+<WeatherBannerFrame showLab={showLab} />
 ```
 
 ## FloatingChat (the guide)

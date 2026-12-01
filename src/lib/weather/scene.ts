@@ -75,6 +75,18 @@ const WEATHER_ADJECTIVE: Record<Weather, string> = {
 	fog: "foggy",
 };
 
+const TIME_LABEL: Record<TimeOfDay, string> = {
+	day: "day",
+	"golden-hour": "golden hour",
+	night: "night",
+};
+
+export const CAPTION_LABELS = {
+	weather: Object.values(WEATHER_ADJECTIVE),
+	time: Object.values(TIME_LABEL),
+	place: Object.values(PLACE_LABEL),
+};
+
 /** The parts of a scene a visitor can change. */
 export type SceneParts = Pick<Scene, "place" | "weather" | "time">;
 
@@ -86,7 +98,7 @@ export function captionWords(scene: SceneParts): {
 } {
 	return {
 		weather: WEATHER_ADJECTIVE[scene.weather],
-		time: scene.time === "golden-hour" ? "golden hour" : scene.time,
+		time: TIME_LABEL[scene.time],
 		place: PLACE_LABEL[scene.place],
 	};
 }
