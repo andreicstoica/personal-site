@@ -2,8 +2,8 @@
 // code on a running dev server, so the card always matches the hero.
 //
 //   bun run dev            # in another terminal
-//   bun run og [--place bend-plateau] [--weather clear] [--time golden-hour]
-//              [--focus 0.65]
+//   bun run og [--place columbia-gorge] [--weather clear] [--time golden-hour]
+//              [--focus 0]
 //
 // The card is the scene alone. Unfurlers print the title and description next
 // to it, so text in the image would repeat them. Unfurlers also cache a card
@@ -17,14 +17,17 @@ import type * as BannerSurface from "../../src/lib/weather/bannerSurface";
 const { values } = parseArgs({
 	options: {
 		url: { type: "string", default: "http://localhost:4321/" },
-		place: { type: "string", default: "bend-plateau" },
+		place: { type: "string", default: "columbia-gorge" },
 		weather: { type: "string", default: "clear" },
 		time: { type: "string", default: "golden-hour" },
 		start: { type: "string", default: "0" },
 		seconds: { type: "string", default: "8" },
 		fade: { type: "string", default: "1" },
 		// Where the card's window sits across the wider banner: 0 left, 1 right.
-		focus: { type: "string", default: "0.65" },
+		focus: { type: "string", default: "0" },
+		// Seconds into the scene for og.png. Pick one where the birds' wings
+		// read as a V, not mid-flap.
+		still: { type: "string", default: "0.25" },
 	},
 });
 
@@ -164,7 +167,7 @@ const still = await page.evaluate(
 		const og = (window as unknown as { __og: OgApi }).__og;
 		return og.compose(og.sample(t));
 	},
-	{ t: start + fadeFrames / FPS },
+	{ t: Number(values.still) },
 );
 await writeFile(join(root, "public/og.png"), png(still));
 await browser.close();
