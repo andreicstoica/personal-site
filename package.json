@@ -15,6 +15,7 @@
 		"test:smoke": "playwright test",
 		"guide:eval": "bun scripts/guide-eval.ts",
 		"fonts": "uv run scripts/fonts/subset.py",
+		"og": "bun scripts/og/capture.ts",
 		"verify": "biome check --error-on-warnings src/ && bun run lint:ui && astro check && svelte-check --tsconfig ./tsconfig.json && bun test && astro build && bun scripts/check-build.ts"
 	},
 	"dependencies": {
