@@ -26,8 +26,6 @@ const preloads = [
 // Unfurlers need absolute URLs. `site` is set in astro.config.
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
-// Discord plays the loop; X, Slack, and LinkedIn show the still.
-const ogVideo = new URL("/og.mp4", Astro.site);
 ---
 
 <!doctype html>
@@ -47,13 +45,8 @@ const ogVideo = new URL("/og.mp4", Astro.site);
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="A dithered pixel scene of Multnomah Falls in the Columbia River Gorge at golden hour"
+      content="Andrei on a couch with a laptop and plush animals, dithered in blue"
     />
-    <meta property="og:video" content={ogVideo} />
-    <meta property="og:video:secure_url" content={ogVideo} />
-    <meta property="og:video:type" content="video/mp4" />
-    <meta property="og:video:width" content="1200" />
-    <meta property="og:video:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
