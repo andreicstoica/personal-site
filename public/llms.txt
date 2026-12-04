@@ -1,0 +1,17 @@
+# Andrei Stoica
+
+> I'm a builder with a background in product, VC, design, and full-stack development. I work best shaping early ideas through quick iteration with others, especially when exploring new technologies.
+
+Lately I’ve been exploring simpler and more intuitive AI interface design, and have been writing about it on my [blog](https://blog.andrei.bio/). I care about how things feel and the side effects systems create, not just how they function.
+
+## Start here
+
+- [Work and projects](https://www.andrei.bio/): Work history and selected projects.
+- [Outside work](https://www.andrei.bio/about): Art exhibits, cooking, running, tennis, and making coffee for friends.
+- [People and ideas](https://www.andrei.bio/canon): The people and work that inspire me.
+
+## Optional
+
+- [Colophon](https://www.andrei.bio/colophon): How this site is built.
+- [Fitness](https://www.andrei.bio/fitness): Running and the outdoors.
+- [.plan](https://www.andrei.bio/plan.txt): A short personal note.
