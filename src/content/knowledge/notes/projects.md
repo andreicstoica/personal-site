@@ -10,7 +10,7 @@ Selected projects, newest cluster from the Fractal AI accelerator (2025) and fre
 ## Refract
 resource: /projects/refract
 
-The journal that collaborates with you to go deeper. Refract engages with writing in real time, asking questions that spark reflection, then highlights themes afterward. Built with the AI SDK, embeddings, browser text-area APIs, and React/Next.js. Live: https://refract.andrei.bio. GitHub: https://github.com/andreicstoica/refract
+The journal that collaborates with you to go deeper. Refract engages with writing in real time, asking questions that spark reflection, then highlights themes afterward. Built with the AI SDK, embeddings, browser text-area APIs, and React/Next.js. Live: https://lab.andrei.bio/projects/refract. GitHub: https://github.com/andreicstoica/refract
 
 He describes two AI features that don't require prompting, a writing-first UI, and contextual responses. Hard parts were keeping the writer in control, making the conversation feel supportive, and balancing latency so nudges aren't stale. Implementation notes: Next.js App Router, Framer Motion and GSAP, Vercel AI SDK, a custom DOM-mirror over an infinite text area, an engine that watches topic, punctuation, and time before nudging, and clustered embeddings that get labeled into themes.
 
