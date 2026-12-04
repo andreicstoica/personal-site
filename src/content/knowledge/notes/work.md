@@ -5,7 +5,7 @@ description: "How he describes himself, then his work history, one section per r
 resource: /
 ---
 
-Andrei describes himself as a builder with a background in product, venture, design, and full-stack development. He works best taking a strong idea and iterating quickly with others. Lately he has been exploring reflective AI tools with simple interfaces, and writing about that on blog.andrei.bio.
+Andrei describes himself as a builder with a background in product, venture, design, and full-stack development. He works best taking a strong idea and iterating quickly with others. Lately he has been exploring reflective AI tools with simple interfaces, writing about that on blog.andrei.bio, and posting experiments at lab.andrei.bio.
 
 ## Liftoff
 resource: /
