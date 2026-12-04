@@ -11,6 +11,7 @@ export const socialIconKinds = [
 	"mail",
 	"terminal",
 	"balloon",
+	"flask",
 ] as const;
 
 export type SocialIcon = (typeof socialIconKinds)[number];
@@ -20,6 +21,11 @@ export type SocialLink = NavItem & {
 };
 
 export const socialNavItems: SocialLink[] = [
+	{
+		href: "https://lab.andrei.bio",
+		label: "Lab",
+		icon: "flask",
+	},
 	{
 		href: "https://github.com/andreicstoica/",
 		label: "GitHub",
