@@ -8,9 +8,13 @@ const OUTPUT = join(import.meta.dir, "../.vercel/output");
 const STATIC_DIR = join(OUTPUT, "static");
 const port = Number(process.env.PORT ?? 4322);
 
-const { default: handler } = await import(
-	join(OUTPUT, "functions/_render.func/dist/server/entry.mjs")
-);
+// The adapter decides where the entry lands inside the function bundle, and
+// that path moves between adapter versions; its own config names it.
+const FUNCTION_DIR = join(OUTPUT, "functions/_render.func");
+const { handler: entry } = await Bun.file(
+	join(FUNCTION_DIR, ".vc-config.json"),
+).json();
+const { default: handler } = await import(join(FUNCTION_DIR, entry));
 
 // Vercel sets IP geo headers on every request. Stand in with the default so
 // /api/weather resolves the same way it does in production.
