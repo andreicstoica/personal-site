@@ -38,8 +38,7 @@ export function experienceTypeStyles(type: ExperienceType): string {
 	const palette = experienceTypePalette(type);
 	// line-height 1.6 parts wrapped fragments into separate stacked bars with
 	// breathing room instead of one merged slab — but the wrapping cell needs
-	// `leading-none` too, or the inherited 1.55 strut wins and shifts the stack
-	// (docs/usage.md).
+	// `leading-none` too, or the inherited 1.55 strut shifts the stack.
 	return `background-color: var(${palette.bg}); color: ${palette.text}; box-decoration-break: clone; -webkit-box-decoration-break: clone; font-size: 0.875rem; font-weight: 400; line-height: 1.6; display: inline; padding: 0.2rem 0.1rem;`;
 }
 

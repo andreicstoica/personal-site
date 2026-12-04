@@ -1,8 +1,92 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 
 test.beforeEach(async ({ page }) => {
 	await page.route("**/api/weather", (route) => route.fulfill({ status: 503 }));
 });
+
+test("link preview metadata matches the served image", async ({
+	page,
+	request,
+}) => {
+	await page.goto("/about");
+	const og = (property: string) =>
+		page.locator(`meta[property="og:${property}"]`);
+	await expect(og("image")).toHaveAttribute("content", /^https:\/\//);
+	await expect(og("image:alt")).not.toHaveAttribute("content", "");
+	const url = await og("image").getAttribute("content");
+	const response = await request.get(new URL(url ?? "").pathname);
+	expect(response.ok()).toBe(true);
+	const { width, height } = await sharp(await response.body()).metadata();
+	await expect(og("image:width")).toHaveAttribute("content", String(width));
+	await expect(og("image:height")).toHaveAttribute("content", String(height));
+	await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+		"content",
+		url ?? "",
+	);
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+	test(`experience chips and primary buttons preserve text contrast in ${colorScheme} mode`, async ({
+		page,
+	}) => {
+		await page.emulateMedia({ colorScheme });
+		await page.goto("/");
+		await page.evaluate(() => {
+			const button = document.createElement("button");
+			button.className = "btn-primary";
+			button.textContent = "Primary button";
+			document.body.append(button);
+		});
+		const pairs = await page
+			.locator(".row-chip, .btn-primary")
+			.evaluateAll((nodes) => {
+				const canvas = document.createElement("canvas");
+				canvas.width = canvas.height = 1;
+				const context = canvas.getContext("2d");
+				if (!context) throw new Error("Cannot measure rendered colors");
+
+				function luminance(context: CanvasRenderingContext2D, color: string) {
+					context.clearRect(0, 0, 1, 1);
+					context.fillStyle = color;
+					context.fillRect(0, 0, 1, 1);
+					const [red = 0, green = 0, blue = 0, alpha] = context.getImageData(
+						0,
+						0,
+						1,
+						1,
+					).data;
+					if (alpha !== 255)
+						throw new Error(`Expected an opaque color: ${color}`);
+					const linear = (channel: number) => {
+						const srgb = channel / 255;
+						return srgb <= 0.04045
+							? srgb / 12.92
+							: ((srgb + 0.055) / 1.055) ** 2.4;
+					};
+					return (
+						0.2126 * linear(red) +
+						0.7152 * linear(green) +
+						0.0722 * linear(blue)
+					);
+				}
+
+				return nodes.map((node) => {
+					const { color, backgroundColor } = getComputedStyle(node);
+					const ink = luminance(context, color);
+					const fill = luminance(context, backgroundColor);
+					return {
+						label: node.textContent?.trim(),
+						ratio: (Math.max(ink, fill) + 0.05) / (Math.min(ink, fill) + 0.05),
+					};
+				});
+			});
+		expect(pairs.length).toBeGreaterThan(1);
+		for (const { label, ratio } of pairs) {
+			expect(ratio, label).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+}
 
 test("internal navigation keeps the guide open and preserves its draft", async ({
 	page,
@@ -26,6 +110,11 @@ test("internal navigation keeps the guide open and preserves its draft", async (
 	await expect(page).toHaveURL("/");
 	await expect(guide).toBeVisible();
 	await expect(message).toHaveValue(draft);
+	await expect(guide.getByRole("log").locator("[aria-live]")).toHaveCount(0);
+	await message.focus();
+	await page.keyboard.press("Escape");
+	await expect(guide).toBeHidden();
+	await expect(launcher).toBeFocused();
 });
 
 test("Escape closes the gallery and returns focus to its thumbnail", async ({
@@ -46,6 +135,37 @@ test("Escape closes the gallery and returns focus to its thumbnail", async ({
 
 	await expect(dialog).toBeHidden();
 	await expect(thumbnail).toBeFocused();
+});
+
+test("the gallery keeps its controls in place and returns focus to the selected thumbnail", async ({
+	page,
+}) => {
+	await page.goto("/projects/blob-game");
+	const gallery = page.getByRole("group", { name: "Blob Game media gallery" });
+	const thumbnails = gallery.getByRole("button", {
+		name: "Open Blob Game image",
+	});
+	await thumbnails.first().scrollIntoViewIfNeeded();
+	await expect(
+		gallery.locator("xpath=ancestor::astro-island[1]"),
+	).not.toHaveAttribute("ssr");
+	await thumbnails.first().press("Enter");
+
+	const dialog = page.getByRole("dialog", { name: "Blob Game image" });
+	const previous = dialog.getByRole("button", { name: "Previous image" });
+	const next = dialog.getByRole("button", { name: "Next image" });
+	await expect(next).toBeVisible();
+	const placement = await next.boundingBox();
+	await expect(previous).toHaveAttribute("aria-disabled", "true");
+	await page.keyboard.press("ArrowLeft");
+	await expect(dialog.getByText(/^Image 1 of /)).toHaveCount(1);
+	await page.keyboard.press("ArrowRight");
+	await expect(dialog.getByText(/^Image 2 of /)).toHaveCount(1);
+	expect(await next.boundingBox()).toEqual(placement);
+
+	await page.keyboard.press("Escape");
+	await expect(dialog).toBeHidden();
+	await expect(thumbnails.nth(1)).toBeFocused();
 });
 
 test("the landscape slides down once and the caption reads as a sentence", async ({

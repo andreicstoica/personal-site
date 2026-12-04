@@ -31,24 +31,30 @@ Body text.
 		expect(fileStem("../content/knowledge/notes/canon.md")).toBe("canon");
 	});
 
-	test("every file in the library names its type", () => {
-		const files = readdirSync(library, { recursive: true })
-			.map(String)
-			.filter((name) => name.endsWith(".md"));
-		expect(files.length).toBeGreaterThan(30);
+	test.each([
+		{ folder: "notes", type: "note" },
+		{ folder: "posts", type: "post" },
+		{ folder: "posts/archive", type: "post" },
+	])("$folder contains $type files with titles", ({ folder, type }) => {
+		const dir = path.join(library, folder);
+		const files = readdirSync(dir).filter((name) => name.endsWith(".md"));
+		expect(files.length).toBeGreaterThan(0);
 		for (const name of files) {
 			const file = parseKnowledgeFile(
-				readFileSync(path.join(library, name), "utf8"),
+				readFileSync(path.join(dir, name), "utf8"),
 			);
-			expect([name, textField(file, "type")]).toEqual([
-				name,
-				expect.stringMatching(/^(index|note|post)$/),
-			]);
-			if (textField(file, "type") !== "index")
-				expect([name, textField(file, "title")]).toEqual([
-					name,
-					expect.any(String),
-				]);
+			expect(textField(file, "type"), name).toBe(type);
+			expect(textField(file, "title"), name).toBeTruthy();
+			if (folder === "posts") {
+				expect(textField(file, "resource"), name).toMatch(
+					/^https:\/\/blog\.andrei\.bio\/p\/[^/]+$/,
+				);
+				const timestamp = textField(file, "timestamp");
+				if (timestamp) expect(timestamp, name).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+			}
+			if (folder === "posts/archive") {
+				expect(textField(file, "resource"), name).toBeUndefined();
+			}
 		}
 	});
 });

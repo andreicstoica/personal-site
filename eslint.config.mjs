@@ -8,18 +8,19 @@ import svelteParser from 'svelte-eslint-parser';
 
 import { preferSize } from './scripts/eslint/prefer-size.mjs';
 
+const noPageImports = {
+	group: ['**/pages/**'],
+	message:
+		'Pages compose components and layouts, never the reverse. Move the shared code down a layer.',
+};
+
 /** @type {import('eslint').Linter.RulesRecord} */
-const noUpwardImports = {
-	'no-restricted-imports': [
+const typeDiscipline = {
+	'no-restricted-syntax': [
 		'error',
 		{
-			patterns: [
-				{
-					group: ['**/pages/**'],
-					message:
-						'Pages compose components and layouts, never the reverse. Move the shared code down a layer.',
-				},
-			],
+			selector: 'TSAnyKeyword',
+			message: 'Use unknown and narrow it before use.',
 		},
 	],
 };
@@ -38,7 +39,8 @@ export default defineConfig([
 			'shadcn/no-raw-colors': 'error',
 			'shadcn/no-unknown-classes': 'error',
 			'local/prefer-size': 'error',
-			...noUpwardImports,
+			'no-restricted-imports': ['error', { patterns: [noPageImports] }],
+			...typeDiscipline,
 		},
 		languageOptions: {
 			parser: svelteParser,
@@ -53,7 +55,19 @@ export default defineConfig([
 		plugins: { local: { rules: { 'prefer-size': preferSize } } },
 		rules: {
 			'local/prefer-size': 'error',
-			...noUpwardImports,
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						noPageImports,
+						{
+							group: ['**/Icon.svelte'],
+							message: 'Use Icon.astro in Astro templates.',
+						},
+					],
+				},
+			],
+			...typeDiscipline,
 		},
 		languageOptions: {
 			parser: astroParser,
