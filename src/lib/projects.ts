@@ -250,6 +250,7 @@ export const projects: Record<string, Project> = {
 			],
 		},
 		links: {
+			demo: "https://refract.andrei.bio",
 			github: "https://github.com/andreicstoica/refract",
 		},
 		images: [
