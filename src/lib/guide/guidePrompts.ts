@@ -1,4 +1,4 @@
-import type { PixelarticonName } from "../icons/pixelarticons";
+import type { PixelarticonName } from "../../icons/pixelarticons";
 import { isConversational } from "./memorySelect";
 
 export type StarterPrompt = { text: string; icon: PixelarticonName };

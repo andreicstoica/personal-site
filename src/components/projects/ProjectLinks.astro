@@ -34,14 +34,6 @@ const links: ProjectLink[] = [
 				className: "btn-secondary-custom",
 			}
 		: null,
-	project.links.website
-		? {
-				href: project.links.website,
-				label: "Website",
-				icon: "link",
-				className: "btn-secondary-custom",
-			}
-		: null,
 ].filter((link): link is ProjectLink => link !== null);
 ---
 

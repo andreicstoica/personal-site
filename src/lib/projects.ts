@@ -1,8 +1,7 @@
 import type { Project } from "./types";
 
-export const projects: Record<string, Project> = {
+const projectData: Record<string, Omit<Project, "id">> = {
 	"blob-game": {
-		id: "blob-game",
 		title: "Blob Game",
 		description:
 			"A clicker game built with TypeScript and React where players grow a blob by clicking and purchasing upgrades. The game includes multiple upgrade paths, achievements, and satisfying visual feedback.",
@@ -38,7 +37,6 @@ export const projects: Record<string, Project> = {
 		images: ["fractal-1.webp", "blob.webm", "blob-end.webp", "blob-level.webp"],
 	},
 	courtly: {
-		id: "courtly",
 		title: "Courtly",
 		description:
 			"A tennis focused website and app that generates customized AI-powered training routines for players. Featuring personalized workout plans, adaptive difficulty based on player performance, and collectible medals for NYC area courts.",
@@ -90,7 +88,6 @@ export const projects: Record<string, Project> = {
 		video: "https://youtube.com/shorts/HFRVCUYEce0",
 	},
 	"algos-visualized": {
-		id: "algos-visualized",
 		title: "Algos, Visualized",
 		description:
 			"An interactive algorithm visualizer that brings computer science concepts to life through smooth animations and user interaction. Built with Framer Motion and CSS animations, it helps users understand Quick Sort, Dijkstra's, and Convex Hull through visual representation.",
@@ -117,7 +114,6 @@ export const projects: Record<string, Project> = {
 		images: ["algos-sort.webp", "algos-dijkstra.webp", "algos-hull.webp"],
 	},
 	"tarot-chat": {
-		id: "tarot-chat",
 		title: "Daily Tarot",
 		description:
 			"A daily tarot reading chat website that helps users understand and reflect on their tarot readings. Built with React, NextJS, shadcn components, and theVercel AI SDK.",
@@ -154,7 +150,6 @@ export const projects: Record<string, Project> = {
 		images: ["tarot-home.webp", "tarot-message.webp", "tarot-response.webm"],
 	},
 	"stance-health": {
-		id: "stance-health",
 		title: "Stance Health",
 		description: "Chronic health therapy med-tech startup.",
 		technologies: [
@@ -190,7 +185,6 @@ export const projects: Record<string, Project> = {
 		images: ["stance-health-1.webp"],
 	},
 	"holdfast-network": {
-		id: "holdfast-network",
 		title: "Holdfast Network",
 		description:
 			"A platform that helps acquaculture professionals collaborate on research, specifically for physical resources. Generates formatted PDFs to support NOAA requirements.",
@@ -217,7 +211,6 @@ export const projects: Record<string, Project> = {
 		},
 	},
 	refract: {
-		id: "refract",
 		title: "Refract",
 		description:
 			"The journal that collaborates with you to go deeper. Refract engages with your writing in real time, asking thoughtful questions that spark reflection. When you finish, it highlights themes in your words.",
@@ -264,12 +257,12 @@ export const projects: Record<string, Project> = {
 	},
 };
 
-const getProject = (id: string): Project | undefined => {
-	return projects[id];
-};
+const projects: Record<string, Project> = Object.fromEntries(
+	Object.entries(projectData).map(([id, project]) => [id, { id, ...project }]),
+);
 
-const getAllProjects = (): Project[] => {
-	return Object.values(projects);
-};
+const getProject = (id: string): Project | undefined => projects[id];
+
+const getAllProjects = (): Project[] => Object.values(projects);
 
 export { getAllProjects, getProject };

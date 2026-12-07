@@ -183,11 +183,7 @@ const { crumb, parent } = Astro.props;
 <script>
   import { settledBannerHeight, siteNameShouldMorph } from "../../lib/siteNameTransition";
 
-  const scope = window as Window & {
-    __siteNameVt?: boolean;
-    __weatherBannerSlid?: boolean;
-    __weatherBannerOpened?: boolean;
-  };
+  const scope = window;
 
   // Once per document. ClientRouter re-runs this module on each swap; a second
   // listener would stamp the banner again after the snapshot.

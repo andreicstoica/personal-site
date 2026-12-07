@@ -43,6 +43,7 @@ describe("Mount Hood orchard sway", () => {
 		expect(base).toBeLessThan(0.1);
 	});
 	test("calm gaps and time zero hold the static orchard", () => {
+		expect(Number.isNaN(frontCrownEdge(0))).toBe(false);
 		for (let slot = 0; slot < 4; slot++)
 			expect(frontCrownEdge(2 + slot * GUST_SLOT + 6)).toBe(frontCrownEdge(0));
 	});

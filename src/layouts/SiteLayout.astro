@@ -3,7 +3,7 @@ import FloatingChat from "../components/chat/FloatingChat.svelte";
 import SiteFooter from "../components/footer/SiteFooter.astro";
 import Nav from "../components/nav/Nav.astro";
 import WeatherBanner from "../components/weather/WeatherBanner.svelte";
-import { GUIDE_OPEN_PARAM, GUIDE_STORAGE_KEY } from "../lib/guideState";
+import { GUIDE_OPEN_PARAM, GUIDE_STORAGE_KEY } from "../lib/guide/guideState";
 import type { NavItem } from "../lib/navLinks";
 import RootLayout from "./RootLayout.astro";
 
@@ -157,10 +157,7 @@ const isHome = Astro.url.pathname === "/";
     });
     // Ready is the island's signal; slid survives ClientRouter swaps so later
     // pages open at once instead of replaying the slide.
-    const scope = window as Window & {
-      __weatherBannerOpened?: boolean;
-      __weatherBannerSlid?: boolean;
-    };
+    const scope = window;
     const slideOnce = (): void => {
       if (scope.__weatherBannerSlid) return;
       scope.__weatherBannerSlid = true;

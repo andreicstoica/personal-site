@@ -16,20 +16,20 @@ import {
 	type PageSection,
 } from "./siteSections";
 
-const pageFiles = import.meta.glob("../content/pages/*.md", {
+const pageFiles = import.meta.glob("../../content/pages/*.md", {
 	eager: true,
 	query: "?raw",
 	import: "default",
 });
 
 // Posts at the top of the folder only; `posts/archive` has no URLs to cite.
-const postFiles = import.meta.glob("../content/knowledge/posts/*.md", {
+const postFiles = import.meta.glob("../../content/knowledge/posts/*.md", {
 	eager: true,
 	query: "?raw",
 	import: "default",
 });
 
-const noteFiles = import.meta.glob("../content/knowledge/notes/*.md", {
+const noteFiles = import.meta.glob("../../content/knowledge/notes/*.md", {
 	eager: true,
 	query: "?raw",
 	import: "default",

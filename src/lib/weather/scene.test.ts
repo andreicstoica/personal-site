@@ -122,6 +122,7 @@ describe("layered terrain", () => {
 						throw new Error(`${place}: gap at ${x},${y}`);
 					entered ||= covered;
 				}
+				expect(entered).toBe(true);
 			}
 		}
 		// Haystack: a narrow summit, a near-vertical left face, the jutting corner

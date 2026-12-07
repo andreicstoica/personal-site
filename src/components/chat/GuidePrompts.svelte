@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { StarterPrompt } from "../../lib/guidePrompts";
+  import type { StarterPrompt } from "../../lib/guide/guidePrompts";
   import Icon from "../ui/Icon.svelte";
 
   /** Questions the visitor can send with one click; the label is the exact

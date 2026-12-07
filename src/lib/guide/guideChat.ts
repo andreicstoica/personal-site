@@ -1,7 +1,7 @@
 import { Chat } from "@ai-sdk/svelte";
 import { DefaultChatTransport } from "ai";
+import type { SceneParts } from "../weather/scene";
 import type { ChatTurn, GuideUIMessage } from "./chatTypes";
-import type { SceneParts } from "./weather/scene";
 
 export type GuideChat = Chat<GuideUIMessage>;
 

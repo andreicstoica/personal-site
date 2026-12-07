@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SourceCard } from "../../lib/guideTurn";
+  import type { SourceCard } from "../../lib/guide/guideTurn";
   import Icon from "../ui/Icon.svelte";
 
   /** A source under a reply: a page of this site, or a blog post that opens

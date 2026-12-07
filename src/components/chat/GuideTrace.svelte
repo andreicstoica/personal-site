@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { currentStep, type GuideStep } from "../../lib/guideTurn";
+  import { currentStep, type GuideStep } from "../../lib/guide/guideTurn";
   import Icon from "../ui/Icon.svelte";
   import GuideSteps from "./GuideSteps.svelte";
 

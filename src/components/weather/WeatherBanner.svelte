@@ -39,9 +39,8 @@
   // owns the open attribute so the slide class is on before the height changes
   // (SiteLayout.astro).
   function announceBannerOpen(): void {
-    const scope = window as Window & { __weatherBannerOpened?: boolean };
-    if (scope.__weatherBannerOpened) return;
-    scope.__weatherBannerOpened = true;
+    if (window.__weatherBannerOpened) return;
+    window.__weatherBannerOpened = true;
     window.dispatchEvent(new Event("weather-banner:ready"));
   }
 

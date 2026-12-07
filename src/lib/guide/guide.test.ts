@@ -331,6 +331,7 @@ describe("page sections", () => {
 		expect(namedPage("The rest is on my Colophon page.")?.href).toBe(
 			"/colophon",
 		);
+		expect(namedPage("The rest is on the Canon page.")?.href).toBe("/canon");
 		expect(namedPage("More in my Dyson post.")).toBeNull();
 		expect(namedPage("The rest is on my Projects page.")).toBeNull();
 	});

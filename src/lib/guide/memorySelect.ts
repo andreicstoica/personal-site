@@ -1,5 +1,5 @@
+import { getAllProjects } from "../projects";
 import { parseKnowledgeFile, textField } from "./knowledge";
-import { getAllProjects } from "./projects";
 
 export type MemorySection = {
 	id: string;
@@ -87,9 +87,14 @@ export function slug(value: string): string {
 	return normalized || "section";
 }
 
+export function escapeRegExp(value: string): string {
+	return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function mentions(haystack: string, alias: string): boolean {
-	const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	return new RegExp(`(?:^|\\b)${escaped}(?:\\b|$)`, "i").test(haystack);
+	return new RegExp(`(?:^|\\b)${escapeRegExp(alias)}(?:\\b|$)`, "i").test(
+		haystack,
+	);
 }
 
 export function routeByHref(href: string): SiteRoute | undefined {

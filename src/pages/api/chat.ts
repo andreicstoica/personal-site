@@ -15,15 +15,15 @@ import type {
 	ChatTurn,
 	GuideMetadata,
 	GuideUIMessage,
-} from "../../lib/chatTypes";
+} from "../../lib/guide/chatTypes";
 import {
 	guideNotes,
 	guidePassages,
 	guidePosts,
 	guideSearch,
 	pageSections,
-} from "../../lib/guideContent";
-import { historyDateRange } from "../../lib/guideHistory";
+} from "../../lib/guide/guideContent";
+import { historyDateRange } from "../../lib/guide/guideHistory";
 import {
 	GUIDE_REASONING,
 	guideModel,
@@ -31,22 +31,22 @@ import {
 	type Outage,
 	outageOf,
 	servedBy,
-} from "../../lib/guideModel";
+} from "../../lib/guide/guideModel";
 import {
 	buildSystemPrompt,
 	HISTORY_REPLY_INSTRUCTIONS,
 	notesOpenPage,
 	notesText,
 	OUTAGE_NOTICE,
-} from "../../lib/guideReply";
-import type { SearchHit } from "../../lib/guideSearch";
-import { guideTools } from "../../lib/guideTools";
+} from "../../lib/guide/guideReply";
+import type { SearchHit } from "../../lib/guide/guideSearch";
+import { guideTools } from "../../lib/guide/guideTools";
 import {
 	isBannerQuestion,
 	isConversational,
 	routeByHref,
-} from "../../lib/memorySelect";
-import { linkedPage, namedPage } from "../../lib/siteSections";
+} from "../../lib/guide/memorySelect";
+import { linkedPage, namedPage } from "../../lib/guide/siteSections";
 import { PLACES, TIMES, WEATHERS } from "../../lib/weather/scene";
 
 const turnSchema = z.object({

@@ -5,7 +5,7 @@ import {
 	guideModel,
 	guideModelId,
 	outageOf,
-} from "../../lib/guideModel";
+} from "../../lib/guide/guideModel";
 
 function json(body: unknown, status: number): Response {
 	return new Response(JSON.stringify(body), {
