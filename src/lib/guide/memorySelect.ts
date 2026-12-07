@@ -1,5 +1,5 @@
+import { getAllProjects } from "../projects";
 import { parseKnowledgeFile, textField } from "./knowledge";
-import { getAllProjects } from "./projects";
 
 export type MemorySection = {
 	id: string;

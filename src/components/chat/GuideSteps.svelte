@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { GuideStep } from "../../lib/guideTurn";
+  import type { GuideStep } from "../../lib/guide/guideTurn";
   import Icon from "../ui/Icon.svelte";
 
   /** `live` animates rows as they arrive. A finished chain renders still, so

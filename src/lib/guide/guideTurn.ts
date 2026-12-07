@@ -1,4 +1,4 @@
-import type { PixelarticonName } from "../icons/pixelarticons";
+import type { PixelarticonName } from "../../icons/pixelarticons";
 import type {
 	ContextSummary,
 	GuideMetadata,

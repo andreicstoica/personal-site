@@ -1,3 +1,4 @@
+import { captionWords, type SceneParts } from "../weather/scene";
 import type { OpenPageOutput } from "./chatTypes";
 import type { Outage } from "./guideModel";
 import type { GuideDoc, SearchHit } from "./guideSearch";
@@ -12,7 +13,6 @@ import {
 	socialKind,
 } from "./memorySelect";
 import type { PageSection } from "./siteSections";
-import { captionWords, type SceneParts } from "./weather/scene";
 
 function siteMap(
 	sectionsByPath: Readonly<Record<string, readonly PageSection[]>>,

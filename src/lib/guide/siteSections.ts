@@ -1,6 +1,6 @@
+import { experiences } from "../experience";
+import { parseMarkdownContent } from "../markdownUtils";
 import type { OpenPageOutput } from "./chatTypes";
-import { experiences } from "./experience";
-import { parseMarkdownContent } from "./markdownUtils";
 import { escapeRegExp, routeByHref, siteRoutes, slug } from "./memorySelect";
 
 /** A part of a page the guide can scroll to. `id` is the element id. */

@@ -2,16 +2,16 @@
   import { onMount, tick } from "svelte";
   import { navigate } from "astro:transitions/client";
   import { modalFocus } from "../../lib/modalFocus";
-  import type { GuideChat } from "../../lib/guideChat";
+  import type { GuideChat } from "../../lib/guide/guideChat";
   import {
     turnText,
     type ChatTurn,
     type GuideUIMessage,
-  } from "../../lib/chatTypes";
-  import { revealSection, watchIntent } from "../../lib/guidePage";
-  import { KEEP_MESSAGES, readStoredThread, writeStoredThread } from "../../lib/guideStore";
-  import { explorePrompts, starterPrompts } from "../../lib/guidePrompts";
-  import { GUIDE_OPEN_PARAM, GUIDE_STORAGE_KEY } from "../../lib/guideState";
+  } from "../../lib/guide/chatTypes";
+  import { revealSection, watchIntent } from "../../lib/guide/guidePage";
+  import { KEEP_MESSAGES, readStoredThread, writeStoredThread } from "../../lib/guide/guideStore";
+  import { explorePrompts, starterPrompts } from "../../lib/guide/guidePrompts";
+  import { GUIDE_OPEN_PARAM, GUIDE_STORAGE_KEY } from "../../lib/guide/guideState";
   import {
     failureNotice,
     groupTurns,
@@ -23,8 +23,8 @@
     type PageCall,
     type PageMove,
     type ReplyView,
-  } from "../../lib/guideTurn";
-  import { routeByHref } from "../../lib/memorySelect";
+  } from "../../lib/guide/guideTurn";
+  import { routeByHref } from "../../lib/guide/memorySelect";
   import Icon from "../ui/Icon.svelte";
   import GuidePrompts from "./GuidePrompts.svelte";
   import GuideCard from "./GuideCard.svelte";
@@ -96,7 +96,7 @@
    *  then a restored thread renders from `stored`. */
   let chat = $state.raw<GuideChat | null>(null);
   let chatLoad: Promise<GuideChat> | undefined;
-  let renderChatMarkdown = $state<typeof import("../../lib/chatMarkdown").renderChatMarkdown | null>(null);
+  let renderChatMarkdown = $state<typeof import("../../lib/guide/chatMarkdown").renderChatMarkdown | null>(null);
   let renderStreamingChatMarkdown = $state<typeof renderChatMarkdown>(null);
   /** Replaced whole, never mutated, so it stays a plain array. */
   let stored = $state.raw<GuideUIMessage[]>([]);
@@ -106,8 +106,8 @@
 
   function loadChat(): Promise<GuideChat> {
     chatLoad ??= Promise.all([
-      import("../../lib/guideChat"),
-      import("../../lib/chatMarkdown").then((module) => {
+      import("../../lib/guide/guideChat"),
+      import("../../lib/guide/chatMarkdown").then((module) => {
         renderChatMarkdown = module.renderChatMarkdown;
         void module.loadStreamingChatMarkdown()
           .then((render) => {
