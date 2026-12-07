@@ -1,7 +1,7 @@
 import type { Scene, TimeOfDay } from "./scene";
 
 export type Rgb = readonly [number, number, number];
-export type Lighting = {
+type Lighting = {
 	zenith: Rgb;
 	horizon: Rgb;
 	ambient: Rgb;
@@ -13,7 +13,7 @@ export type Lighting = {
 };
 
 /** Linear shader inputs; the fallback uses this same sky and land light. */
-export const LIGHTING: Record<TimeOfDay, Lighting> = {
+const LIGHTING: Record<TimeOfDay, Lighting> = {
 	day: {
 		flashLight: [0.72, 0.82, 1],
 		flashCool: [0.48, 0.68, 1],
@@ -47,7 +47,7 @@ export const LIGHTING: Record<TimeOfDay, Lighting> = {
 };
 
 /** Linear scale on dark-mode night sky and land light, in place of 0.88. */
-export const DARK_NIGHT_LIFT = 1.35;
+const DARK_NIGHT_LIFT = 1.35;
 
 export function mix(a: Rgb, b: Rgb, t: number): Rgb {
 	const amount = Math.min(1, Math.max(0, t));

@@ -1,5 +1,5 @@
 import MiniSearch from "minisearch";
-import { type KnowledgeFile, listField, textField } from "./knowledge";
+import { clip, type KnowledgeFile, listField, textField } from "./knowledge";
 import type { MemorySection } from "./memorySelect";
 
 /** One searchable source: a memory note (a site path) or a post (a URL). */
@@ -94,7 +94,7 @@ const STOP = new Set(
 
 /** Paragraph-aligned chunks, so a hit quotes whole thoughts. A long
  *  paragraph becomes its own chunk rather than being cut mid-sentence. */
-export function chunkText(text: string, max = CHUNK_CHARS): string[] {
+function chunkText(text: string): string[] {
 	const paragraphs = text
 		.split(/\n\s*\n/)
 		.map((paragraph) => paragraph.trim())
@@ -102,7 +102,7 @@ export function chunkText(text: string, max = CHUNK_CHARS): string[] {
 	const chunks: string[] = [];
 	let current = "";
 	for (const paragraph of paragraphs) {
-		if (current && current.length + paragraph.length + 2 > max) {
+		if (current && current.length + paragraph.length + 2 > CHUNK_CHARS) {
 			chunks.push(current);
 			current = "";
 		}
@@ -110,11 +110,6 @@ export function chunkText(text: string, max = CHUNK_CHARS): string[] {
 	}
 	if (current) chunks.push(current);
 	return chunks;
-}
-
-function clip(text: string, max: number): string {
-	if (text.length <= max) return text;
-	return `${text.slice(0, max).trimEnd()}…`;
 }
 
 /** A word in at most this many posts is rare: a name, a place, a product.

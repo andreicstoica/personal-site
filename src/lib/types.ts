@@ -1,4 +1,9 @@
-import type { StitchCorner } from "./crossStitch";
+export type StitchCorner =
+	| "top-left"
+	| "top-right"
+	| "bottom-left"
+	| "bottom-right";
+
 export const EXPERIENCE_TYPES = [
 	"personal",
 	"work",

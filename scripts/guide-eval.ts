@@ -81,9 +81,19 @@ async function ask(target: URL, test: EvalCase): Promise<string> {
 			"-d",
 			body,
 		],
-		{ stdout: "pipe", stderr: "ignore" },
+		{ stdout: "pipe", stderr: "pipe" },
 	);
-	return new Response(run.stdout).text();
+	const text = await new Response(run.stdout).text();
+	await run.exited;
+	if (run.exitCode !== 0) {
+		// An expired login or a dead deployment reports as an "empty reply"
+		// otherwise, which hides the real cause.
+		const cause = (await new Response(run.stderr).text()).trim();
+		throw new Error(
+			`vercel curl failed (${run.exitCode})${cause ? `: ${cause}` : ""}`,
+		);
+	}
+	return text;
 }
 
 type Result = { id: string; kind: string; ms: number; turn: Turn; failures: string[] };

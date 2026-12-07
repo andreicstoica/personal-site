@@ -68,15 +68,39 @@ export function parseStream(body: string): Turn {
 				break;
 			case "data-passages":
 				turn.passages = Array.isArray(data?.posts)
-					? data.posts.map((post: { title?: string }) => String(post.title))
+					? data.posts
+							.filter(
+								(post): post is { title?: string } =>
+									typeof post === "object" && post !== null,
+							)
+							.map((post) =>
+								typeof post.title === "string" ? post.title : "(untitled)",
+							)
 					: [];
 				break;
 			case "data-notice":
 				turn.notice = String(data?.text ?? "");
 				break;
-			case "message-metadata":
-				Object.assign(turn, chunk.messageMetadata);
+			case "message-metadata": {
+				// Copy the known keys, so an unexpected field cannot overwrite the
+				// parsed text or tool lists.
+				const meta = chunk.messageMetadata as Record<string, unknown>;
+				for (const key of ["model", "provider"] as const) {
+					if (typeof meta[key] === "string") turn[key] = meta[key] as string;
+				}
+				for (const key of [
+					"ms",
+					"inputTokens",
+					"cachedTokens",
+					"outputTokens",
+				] as const) {
+					const value = meta[key];
+					if (typeof value === "number" && Number.isFinite(value)) {
+						turn[key] = value;
+					}
+				}
 				break;
+			}
 		}
 	}
 	if (turn.tools.includes("show_scene_controls")) turn.scene = true;
@@ -93,7 +117,7 @@ const URL_OR_PATH = /https?:\/\/|(?:^|\s)\/[a-z]+(?:\/|\b)/;
 
 /** gpt-oss sets non-breaking spaces and hyphens and curly quotes, so facts
  *  are matched on plain text. */
-export function plain(text: string): string {
+function plain(text: string): string {
 	return text
 		.replace(/[\u00a0\u2007\u2009\u202f]/g, " ")
 		.replace(/[\u2010\u2011\u2012\u2013]/g, "-")

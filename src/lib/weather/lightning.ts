@@ -7,6 +7,9 @@ const DOUBLE_CHANCE = 0.15;
 export const BOLT_SEGMENTS = 10;
 const BOLT_TOP = 1;
 const BOLT_STEP = 2.8;
+
+import { BANNER_WIDTH } from "./buffer";
+
 /** A double's branch leaves the first channel at vertex 3 to 5 of 10, above most ridges. */
 const SPLIT_MIN = 3;
 const SPLIT_SPAN = 3;
@@ -14,7 +17,6 @@ const SPLIT_SPAN = 3;
 const REACH_MIN = 6;
 const REACH_SPAN = 8;
 const SCENE_MARGIN = 4;
-const SCENE_WIDTH = 160;
 
 /** Full brightness holds for less than one 60 Hz frame, then decays. */
 const HOLD = 0.012;
@@ -88,7 +90,7 @@ export function branchPath(
 				: 1;
 	const reach = REACH_MIN + random(2, seed) * REACH_SPAN;
 	let target = rootX + side * reach;
-	if (target < SCENE_MARGIN || target > SCENE_WIDTH - SCENE_MARGIN) {
+	if (target < SCENE_MARGIN || target > BANNER_WIDTH - SCENE_MARGIN) {
 		side = -side;
 		target = rootX + side * reach;
 	}

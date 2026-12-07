@@ -1,14 +1,7 @@
-import { APICallError, gateway, type LanguageModel } from "ai";
+import { gateway, type LanguageModel } from "ai";
 
 /** Why a model call failed, as far as the visitor needs to know. */
 export type Outage = "budget" | "busy" | "error";
-
-export function outageFor(status: number): Outage {
-	// 402: spend cap or credit exhausted. 429: rate limit, retry later.
-	if (status === 402) return "budget";
-	if (status === 429) return "busy";
-	return "error";
-}
 
 /** The guide's one setting: the AI Gateway model it calls, such as
  *  openai/gpt-oss-120b. Unset, the guide answers from its notes. The
@@ -43,16 +36,23 @@ export function servedBy(metadata: unknown): string | undefined {
 	return typeof host === "string" ? host : undefined;
 }
 
+/** The HTTP status an error-like value carries, when it does. */
+export function statusCodeOf(error: unknown): number | undefined {
+	if (
+		typeof error !== "object" ||
+		error === null ||
+		!("statusCode" in error) ||
+		typeof error.statusCode !== "number"
+	)
+		return undefined;
+	return error.statusCode;
+}
+
 /** Maps a failed model call to what the visitor is told. */
 export function outageOf(error: unknown): Outage {
-	if (APICallError.isInstance(error) && error.statusCode !== undefined)
-		return outageFor(error.statusCode);
-	if (
-		typeof error === "object" &&
-		error !== null &&
-		"statusCode" in error &&
-		typeof error.statusCode === "number"
-	)
-		return outageFor(error.statusCode);
+	const status = statusCodeOf(error);
+	// 402: spend cap or credit exhausted. 429: rate limit, retry later.
+	if (status === 402) return "budget";
+	if (status === 429) return "busy";
 	return "error";
 }

@@ -1,5 +1,5 @@
 import type { UIMessage } from "ai";
-import type { SiteHistoryOutput } from "./guideHistory";
+import { HISTORY_MONTHS, type SiteHistoryOutput } from "./guideHistory";
 
 export type ReadPostOutput = {
 	title: string;
@@ -94,7 +94,7 @@ export function turnText(message: GuideUIMessage): string {
 		.trim();
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -122,8 +122,8 @@ function parseOpenPage(value: unknown): OpenPageOutput | null {
 }
 
 /** Restores one stored part, or drops it. Only finished tool calls survive:
- *  a call cut off by a reload has nothing left to show. Post bodies and
- *  search excerpts are dropped to keep storage small. */
+ *  a call cut off by a reload has nothing left to show. Post bodies are
+ *  dropped to keep storage small. */
 function parsePart(value: unknown): GuidePart | null {
 	if (!isRecord(value)) return null;
 	if (value.type === "step-start") return { type: "step-start" };
@@ -204,27 +204,22 @@ function parsePart(value: unknown): GuidePart | null {
 		)
 			return null;
 		const changes = output.changes
-			.filter(isRecord)
-			.filter(
-				(item) =>
-					typeof item.number === "number" &&
-					typeof item.title === "string" &&
-					typeof item.date === "string" &&
-					item.url ===
-						`https://github.com/andreicstoica/personal-site/pull/${item.number}`,
-			)
-			.map((item) => ({
-				number: item.number as number,
-				title: item.title as string,
-				url: item.url as string,
-				date: item.date as string,
+			.filter(isChange)
+			.map(({ number, title, url, date }) => ({
+				number,
+				title,
+				url,
+				date,
 				summary: "",
 			}));
 		return {
 			type: "tool-query_site_history",
 			toolCallId,
 			state: "output-available",
-			input: { months: typeof input.months === "number" ? input.months : 6 },
+			input: {
+				months:
+					typeof input.months === "number" ? input.months : HISTORY_MONTHS,
+			},
 			output: {
 				repository: "andreicstoica/personal-site",
 				from: output.from,
@@ -291,8 +286,21 @@ function parsePostRef(value: unknown): ReadPostOutput | null {
 	};
 }
 
-function parseMetadata(value: unknown): GuideMetadata | null {
-	if (!isRecord(value)) return null;
+/** A stored PR change without its summary body. */
+function isChange(item: unknown): item is SiteHistoryOutput["changes"][number] {
+	return (
+		isRecord(item) &&
+		typeof item.number === "number" &&
+		typeof item.title === "string" &&
+		typeof item.url === "string" &&
+		item.url ===
+			`https://github.com/andreicstoica/personal-site/pull/${item.number}` &&
+		typeof item.date === "string"
+	);
+}
+
+function parseMetadata(value: unknown): GuideMetadata {
+	if (!isRecord(value)) return {};
 	const metadata: GuideMetadata = {};
 	if (typeof value.model === "string") metadata.model = value.model;
 	if (typeof value.provider === "string") metadata.provider = value.provider;
@@ -328,7 +336,7 @@ export function parseStoredMessages(value: unknown): GuideUIMessage[] | null {
 			id: item.id,
 			role: item.role,
 			parts,
-			...(metadata ? { metadata } : {}),
+			...(Object.keys(metadata).length > 0 ? { metadata } : {}),
 		});
 	}
 	return messages;

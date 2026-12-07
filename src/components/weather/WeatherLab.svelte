@@ -4,6 +4,7 @@
     PLACE_LABEL,
     PLACES,
     TIMES,
+    TIME_LABEL,
     WEATHERS,
     type ColorMode,
     type Place,
@@ -52,7 +53,6 @@
   <label>
     place
     <select
-      id="lab-place"
       value={place}
       onchange={(event) => choose(event, PLACES, onPlace)}
     >
@@ -64,7 +64,6 @@
   <label>
     weather
     <select
-      id="lab-weather"
       value={weather}
       onchange={(event) => choose(event, WEATHERS, onWeather)}
     >
@@ -76,19 +75,17 @@
   <label>
     time
     <select
-      id="lab-time"
       value={time}
       onchange={(event) => choose(event, TIMES, onTime)}
     >
       {#each TIMES as option}
-        <option value={option}>{option === "golden-hour" ? "golden hour" : option}</option>
+        <option value={option}>{TIME_LABEL[option]}</option>
       {/each}
     </select>
   </label>
   <label>
     color
     <select
-      id="lab-color"
       value={colorMode}
       onchange={(event) => choose(event, colorChoices, onColorMode)}
     >

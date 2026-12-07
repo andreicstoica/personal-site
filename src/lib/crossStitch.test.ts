@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { cornerPiece, type Leg, type StitchCorner } from "./crossStitch";
+import { cornerPiece, type Leg } from "./crossStitch";
+import type { StitchCorner } from "./types";
 
 const CORNERS: StitchCorner[] = [
 	"top-left",

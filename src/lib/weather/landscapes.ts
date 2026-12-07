@@ -533,8 +533,9 @@ export function material(
 				const within = bandPosition - bandNumber;
 				const bandBlend = smoothstep(0.78, 1, within);
 				color = mix(
-					PAINTED_BANDS[bandIndex] ?? [151, 68, 48],
-					PAINTED_BANDS[nextBand] ?? [184, 88, 50],
+					// SAFETY: the double modulo above keeps both indices inside PAINTED_BANDS.
+					PAINTED_BANDS[bandIndex] as Rgb,
+					PAINTED_BANDS[nextBand] as Rgb,
 					bandBlend,
 				);
 				const subBand = 0.5 + 0.5 * Math.sin(contour * 17 + x * 0.045);

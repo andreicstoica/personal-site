@@ -219,11 +219,11 @@ describe('hit-slop through the parsers', () => {
 	test('offers a suggestion that stays inside the class quotes', () => {
 		const code = '<button class="size-4" onclick={go}>x</button>';
 		const [message] = run('hit-slop', code, 'astro');
-		expect(message).toBeDefined();
-		expect(message?.suggestions?.[0]?.desc).toBe(
+		if (!message) throw new Error('hit-slop reported nothing');
+		expect(message.suggestions?.[0]?.desc).toBe(
 			'Add `relative after:absolute after:-inset-1`',
 		);
-		expect(applySuggestion(message!, code)).toBe(
+		expect(applySuggestion(message, code)).toBe(
 			'<button class="size-4 relative after:absolute after:-inset-1" onclick={go}>x</button>',
 		);
 	});
@@ -273,6 +273,7 @@ describe('the project config', () => {
 			expect(rules?.['local/focus-visible']?.[0]).toBe(2);
 			expect(rules?.['local/hit-slop']?.[0]).toBe(1);
 			expect(rules?.['local/prefer-dvh']?.[0]).toBe(1);
+			expect(rules?.['local/prefer-size']?.[0]).toBe(2);
 			expect(rules?.['local/no-hardcoded-values']).toEqual([
 				1,
 				{ allow: ['max-w-[46rem]'] },

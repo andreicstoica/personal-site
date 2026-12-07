@@ -1,132 +1,40 @@
 import { getProject } from "./projects";
-import type { Project } from "./types";
 
 const PROJECT_REFERENCE_REGEX = /\{\{project:([^}]+)\}\}/g;
 
-interface ParsedProjectReference {
-	originalText: string;
-	projectId: string;
-	project: Project | undefined;
-	startIndex: number;
-	endIndex: number;
-}
-
-export function extractProjectIds(description: string): string[] {
-	const ids: string[] = [];
-	for (const match of description.matchAll(PROJECT_REFERENCE_REGEX)) {
-		const id = match[1];
-		if (id) ids.push(id);
-	}
-	return ids;
-}
-
-export function parseProjectReferences(
-	description: string,
-): ParsedProjectReference[] {
-	const references: ParsedProjectReference[] = [];
-
-	for (const match of description.matchAll(PROJECT_REFERENCE_REGEX)) {
-		const projectId = match[1];
-		if (!projectId || match.index === undefined) continue;
-
-		references.push({
-			originalText: match[0],
-			projectId,
-			project: getProject(projectId),
-			startIndex: match.index,
-			endIndex: match.index + match[0].length,
-		});
-	}
-
-	return references;
-}
-
+/** Replaces each `{{project:id}}` with a link to that project's page, or a
+ *  visible placeholder when the id names no project. */
 export function replaceProjectReferencesWithHTML(description: string): string {
-	const references = parseProjectReferences(description);
-
-	if (references.length === 0) {
-		return description;
-	}
-
-	references.sort((a, b) => b.startIndex - a.startIndex);
+	const references = [...description.matchAll(PROJECT_REFERENCE_REGEX)]
+		.map((match) => {
+			const projectId = match[1];
+			if (!projectId || match.index === undefined) return null;
+			return {
+				projectId,
+				startIndex: match.index,
+				endIndex: match.index + match[0].length,
+			};
+		})
+		.filter((reference) => reference !== null)
+		.sort((a, b) => b.startIndex - a.startIndex);
 
 	let result = description;
 
-	for (const ref of references) {
-		if (ref.project) {
-			const linkHTML = `<a href="/projects/${ref.projectId}" class="project-link">${ref.project.title}</a>`;
-
-			result =
-				result.substring(0, ref.startIndex) +
-				linkHTML +
-				result.substring(ref.endIndex);
-		} else {
-			if (typeof console !== "undefined") {
-				console.warn(
-					`Project not found: ${ref.projectId}. Displaying as plain text.`,
-				);
-			}
-
-			const fallbackHTML = `<span class="project-missing" title="Project data not available">${ref.projectId}</span>`;
-
-			result =
-				result.substring(0, ref.startIndex) +
-				fallbackHTML +
-				result.substring(ref.endIndex);
-		}
-	}
-
-	return result;
-}
-
-export function validateProjectReferences(description: string): {
-	isValid: boolean;
-	missingProjects: string[];
-} {
-	const projectIds = extractProjectIds(description);
-	const missingProjects: string[] = [];
-
-	for (const projectId of projectIds) {
-		const project = getProject(projectId);
-		if (!project) {
-			missingProjects.push(projectId);
-		}
-	}
-
-	return {
-		isValid: missingProjects.length === 0,
-		missingProjects,
-	};
-}
-
-export function getReferencedProjects(description: string): Project[] {
-	const projectIds = extractProjectIds(description);
-	const projects: Project[] = [];
-
-	for (const projectId of projectIds) {
-		const project = getProject(projectId);
+	for (const reference of references) {
+		const project = getProject(reference.projectId);
+		let replacement: string;
 		if (project) {
-			projects.push(project);
+			replacement = `<a href="/projects/${reference.projectId}" class="project-link">${project.title}</a>`;
+		} else {
+			console.warn(
+				`Project not found: ${reference.projectId}. Displaying as plain text.`,
+			);
+			replacement = `<span class="project-missing" title="Project data not available">${reference.projectId}</span>`;
 		}
-	}
-
-	return projects;
-}
-
-export function convertMarkdownLinksToProjectReferences(
-	description: string,
-	linkToProjectIdMap: Record<string, string>,
-): string {
-	let result = description;
-	const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-
-	for (const match of description.matchAll(markdownLinkRegex)) {
-		const linkUrl = match[2];
-		if (!linkUrl) continue;
-		const projectId = linkToProjectIdMap[linkUrl];
-		if (projectId) {
-			result = result.replace(match[0], `{{project:${projectId}}}`);
-		}
+		result =
+			result.substring(0, reference.startIndex) +
+			replacement +
+			result.substring(reference.endIndex);
 	}
 
 	return result;

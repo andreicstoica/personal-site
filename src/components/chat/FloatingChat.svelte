@@ -4,6 +4,7 @@
   import { modalFocus } from "../../lib/modalFocus";
   import type { GuideChat } from "../../lib/guideChat";
   import {
+    isRecord,
     parseStoredMessages,
     turnText,
     type ChatTurn,
@@ -238,10 +239,6 @@
     const asked = turns.flatMap((turn) => (turn.question ? [turnText(turn.question)] : []));
     return explorePrompts(topic, asked);
   });
-
-  function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
 
   function parseMoved(value: unknown): Record<string, PageMove> {
     if (!isRecord(value)) return {};
@@ -673,7 +670,6 @@
   }
 
   $effect(() => {
-    if (!hydrated || sending) return;
     persistThread();
   });
 

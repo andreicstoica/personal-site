@@ -2,10 +2,10 @@
   import {
     cornerPiece,
     type Leg,
-    type StitchCorner,
     THREAD_COLOR,
     type Thread,
   } from "../../lib/crossStitch";
+  import type { StitchCorner } from "../../lib/types";
 
   let { corner }: { corner: StitchCorner } = $props();
 

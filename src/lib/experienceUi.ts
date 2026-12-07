@@ -1,3 +1,4 @@
+import { assertNever } from "./assertNever";
 import { EXPERIENCE_TYPES, type ExperienceType } from "./types";
 
 export function usesDisplayFont(name: string): boolean {
@@ -11,7 +12,7 @@ export function rowEasterEgg(name: string): "latte" | "heartbeat" | undefined {
 	return undefined;
 }
 
-export function displayFontStyle(name: string): string {
+function displayFontStyle(name: string): string {
 	return usesDisplayFont(name) ? 'font-family: "LumberSans";' : "";
 }
 
@@ -34,7 +35,7 @@ export function nameBreakParts(name: string): string[] {
 	return name.split(/(?<=[A-Z]{2,})(?=[A-Z][a-z])|(?<=[a-z])(?=[A-Z])/);
 }
 
-export function experienceTypeStyles(type: ExperienceType): string {
+function experienceTypeStyles(type: ExperienceType): string {
 	const palette = experienceTypePalette(type);
 	// line-height 1.6 parts wrapped fragments into separate stacked bars with
 	// breathing room instead of one merged slab — but the wrapping cell needs
@@ -76,9 +77,7 @@ function experienceTypePalette(type: ExperienceType): {
 			return { bg: "--tag-school", text: "var(--tag-school-text)" };
 		case "other":
 			return { bg: "--tag-other", text: "var(--tag-other-text)" };
-		default: {
-			const _exhaustive: never = type;
-			return _exhaustive;
-		}
+		default:
+			return assertNever(type);
 	}
 }

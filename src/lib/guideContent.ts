@@ -9,10 +9,7 @@ import {
 	type SearchHit,
 } from "./guideSearch";
 import { fileStem, parseKnowledgeFile } from "./knowledge";
-import { loadMemorySections } from "./memory";
-
-export { loadMemorySections as guideNotes };
-
+import { type MemorySection, parseMemoryMarkdown } from "./memorySelect";
 import {
 	experienceSections,
 	markdownSections,
@@ -32,10 +29,31 @@ const postFiles = import.meta.glob("../content/knowledge/posts/*.md", {
 	import: "default",
 });
 
+const noteFiles = import.meta.glob("../content/knowledge/notes/*.md", {
+	eager: true,
+	query: "?raw",
+	import: "default",
+});
+
+/** The guide's notes: one section per note heading, for the prompt and the
+ *  notes fallback. */
+export function guideNotes(): MemorySection[] {
+	const sections: MemorySection[] = [];
+	for (const [path, raw] of Object.entries(noteFiles)) {
+		if (typeof raw !== "string") continue;
+		sections.push(...parseMemoryMarkdown(raw, fileStem(path)));
+	}
+	return sections;
+}
+
 function pageBody(slug: string): string {
 	const raw = pageFiles[`../content/pages/${slug}.md`];
-	if (typeof raw !== "string") return "";
-	return raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+	if (typeof raw !== "string") {
+		// A typo'd slug would answer from an empty page with no signal.
+		console.warn(`No content page named "${slug}"`);
+		return "";
+	}
+	return parseKnowledgeFile(raw).body;
 }
 
 /** Sections the guide can scroll to, by path. Every id here must exist on
@@ -69,10 +87,7 @@ export function guidePosts(): GuideDoc[] {
 }
 
 export function guideSearch(): GuideSearch {
-	search ??= createGuideSearch([
-		...noteDocs(loadMemorySections()),
-		...guidePosts(),
-	]);
+	search ??= createGuideSearch([...noteDocs(guideNotes()), ...guidePosts()]);
 	return search;
 }
 

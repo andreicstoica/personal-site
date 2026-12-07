@@ -1,5 +1,7 @@
 import { z } from "astro/zod";
 
+/** The site-history tool's months input caps at this and defaults to it. */
+export const HISTORY_MONTHS = 6;
 const REPOSITORY = "andreicstoica/personal-site";
 const issueSchema = z.object({
 	number: z.number().int(),
@@ -68,7 +70,9 @@ export async function querySiteHistory(
 	now = new Date(),
 ) {
 	const through = now.toISOString().slice(0, 10);
-	const oldest = monthsAgo(now, 6);
+	// The cache loads the tool's full window, so any months input inside it
+	// filters from what is already loaded.
+	const oldest = monthsAgo(now, HISTORY_MONTHS);
 	const key = `${oldest}:${through}`;
 	if (!cache || cache.key !== key || cache.expires <= Date.now()) {
 		const result = loadHistory(oldest, through);

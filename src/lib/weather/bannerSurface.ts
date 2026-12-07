@@ -40,10 +40,16 @@ export function mountBanner(canvas: HTMLCanvasElement): BannerFrame | null {
 	if (gl) {
 		canvas.dataset.renderer = "webgl";
 		let uploadedPlace: Scene["place"] | null = null;
+		let uploadedScene: Scene | null = null;
 		return {
 			resize: gl.resize,
 			frame(scene, timeSeconds) {
-				gl.setScene(scene);
+				// setScene recomputes the weather light, so only scene changes pay
+				// for it; the frame loop calls back with the same scene object.
+				if (scene !== uploadedScene) {
+					gl.setScene(scene);
+					uploadedScene = scene;
+				}
 				if (uploadedPlace !== scene.place) {
 					gl.upload(renderLayers(scene.place));
 					uploadedPlace = scene.place;
@@ -130,9 +136,10 @@ function createPlatePainter(canvas: HTMLCanvasElement): PlatePainter | null {
 				plate.width = image.width;
 				plate.height = image.height;
 			}
-			const copy = new Uint8ClampedArray(image.data);
+			// `image.data` is a fresh array from the renderer, so it can back the
+			// ImageData directly.
 			plateCtx.putImageData(
-				new ImageData(copy, image.width, image.height),
+				new ImageData(image.data, image.width, image.height),
 				0,
 				0,
 			);

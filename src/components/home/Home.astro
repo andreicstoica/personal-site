@@ -2,34 +2,13 @@
 import { personalStatement } from "../../lib/experience";
 import ExperienceTable from "./ExperienceTable.astro";
 
-// experience.ts holds the copy as one string; split it into its two paragraphs.
-const [intro = "", focus = ""] = personalStatement.split("<br><br>");
-
-const introCta = intro.replace(
-	"There's a short <a href='/about'>about</a>, mostly outside of work.",
-	"Get to know me <a class='lead-link' href='/about'>outside work</a>, or explore the <a class='lead-link' href='/canon'>people and ideas</a> that inspire me.",
-);
-
-// The second paragraph leads with the shorter AI line.
-const focusLead = focus
-	.replace(
-		"Lately I've been exploring reflective AI tools with a focus on simple interfaces that feel intuitive and well considered, and have been writing",
-		"Lately I’ve been exploring simpler and more intuitive AI interface design, and have been writing",
-	)
-	.replace(
-		"<a target='_blank' href='https://blog.andrei.bio/'>blog</a>",
-		"<a class='lead-link' target='_blank' rel='noopener' href='https://blog.andrei.bio/'>blog</a>",
-	)
-	.replace(
-		"<a target='_blank' href='https://lab.andrei.bio/'>lab</a>",
-		"<a class='lead-link' target='_blank' rel='noopener' href='https://lab.andrei.bio/'>lab</a>",
-	);
+const [intro = "", focus = ""] = personalStatement;
 ---
 
 <main id="main-content" class="flex flex-col gap-10 lg:gap-16">
   <div class="experience-inset mx-auto flex w-full max-w-[46rem] flex-col gap-5">
-    <p class="text-lead" set:html={introCta} />
-    <p class="text-lead" set:html={focusLead} />
+    <p class="text-lead" set:html={intro} />
+    <p class="text-lead" set:html={focus} />
   </div>
   <ExperienceTable />
 </main>

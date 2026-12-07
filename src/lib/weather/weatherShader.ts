@@ -34,7 +34,6 @@ uniform float uRainSpeed;
 uniform float uRainColumns;
 uniform float uRainLength;
 uniform float uFog;
-uniform float uShimmer;
 uniform float uLightning;
 uniform float uFlash, uFlashSecond, uFlashGlow, uFlashSeed, uGolden, uFlashSplit;
 uniform vec2 uBolt[11];
@@ -267,7 +266,6 @@ void main() {
     float veil = min(1.0, 0.28 + banks * band * 0.9);
     color = mix(color, uFogColor, uFog * fogBreath * veil * (1.0 - depth * 0.3));
   }
-  color += uDirect * uShimmer * 0.07 * sin(p.y * 6.0 + sin(p.x * 0.3 - uTime)) * (1.0 - sky);
 
   if (uRain > 0.001) {
     float gust = 0.5 + 0.3 * sin(uTime * 0.23) + 0.2 * sin(uTime * 0.071 + 1.7);

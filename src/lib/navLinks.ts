@@ -15,7 +15,7 @@ export const socialIconKinds = [
 
 export type SocialIcon = (typeof socialIconKinds)[number];
 
-export type SocialLink = NavItem & {
+type SocialLink = NavItem & {
 	icon: SocialIcon;
 };
 

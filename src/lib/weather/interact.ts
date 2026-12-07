@@ -1,5 +1,5 @@
 import { BANNER_HEIGHT, BANNER_WIDTH } from "./buffer";
-import { weatherEffect } from "./effects";
+import { sunVisibility, weatherEffect } from "./effects";
 import { material } from "./landscapes";
 import { layerOffsets } from "./motion";
 import { lighting } from "./palette";
@@ -23,7 +23,7 @@ export function bannerTarget(
 	sunRadius: number,
 ): BannerTarget {
 	const effect = weatherEffect(scene);
-	const visibility = 1 - Math.max(effect.cloud * 0.85, effect.fog);
+	const visibility = sunVisibility(effect);
 	const [sunX, sunY] = lighting(scene).sun;
 	const distance = Math.hypot(
 		x - sunX * BANNER_WIDTH,

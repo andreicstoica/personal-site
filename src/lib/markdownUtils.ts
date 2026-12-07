@@ -1,5 +1,3 @@
-// Parse markdown content to extract sections by headers
-
 function formatMarkdownLink(
 	_match: string,
 	text: string,
@@ -15,10 +13,10 @@ function formatMarkdownLink(
 		: text;
 	return `<a href="${href}" class="markdown-link"${externalAttrs}>${label}</a>`;
 }
+
 export function parseMarkdownContent(
 	content: string,
 ): { title: string; content: string }[] {
-	// Split by # headers
 	const sections = content.split(/^# /m).filter(Boolean);
 	return sections.map((section) => {
 		const lines = section.trim().split("\n");
@@ -32,7 +30,6 @@ export function parseMarkdownContent(
 	});
 }
 
-// Apply custom styling to markdown content
 export function styleMarkdownContent(content: string): string {
 	return content
 		.replace(/^## (.+)$/gm, '<h2 class="markdown-h2">$1</h2>')

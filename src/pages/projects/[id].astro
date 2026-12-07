@@ -9,12 +9,10 @@ export function getStaticPaths() {
 
 const { id } = Astro.params;
 const project = id ? getProject(id) : undefined;
-
-if (!project) {
-	return Astro.redirect("/404");
-}
 ---
 
-<SiteLayout title={project.title} description={project.description}>
-  <ProjectDisplay project={project} />
-</SiteLayout>
+{project && (
+  <SiteLayout title={project.title} description={project.description}>
+    <ProjectDisplay project={project} />
+  </SiteLayout>
+)}

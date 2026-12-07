@@ -1,10 +1,11 @@
 ---
 import { getEntry, render } from "astro:content";
-import MarkdownBody from "../components/content/MarkdownBody.astro";
 import MediaGallery from "../components/gallery/MediaGallery.astro";
 import ContentDocument from "../layouts/ContentDocument.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { aboutCrumb } from "../lib/navLinks";
+
+const DESCRIPTION = "Running and outdoor activities";
 
 const raceEntry = await getEntry("pages", "race");
 const outdoorsEntry = await getEntry("pages", "outdoors");
@@ -16,19 +17,19 @@ const OutdoorsContent = outdoors?.Content;
 
 <SiteLayout
   title="Fitness"
-  description="Running and outdoor activities"
+  description={DESCRIPTION}
   parent={aboutCrumb}
 >
   <ContentDocument title="Fitness">
     <div class="flex flex-col gap-6">
       <p class="text-lead">
-        Running and outdoor activities
+        {DESCRIPTION}
       </p>
 
-      <MarkdownBody>
+      <div class="markdown-body">
         {RaceContent && <RaceContent />}
         {OutdoorsContent && <OutdoorsContent />}
-      </MarkdownBody>
+      </div>
 
       <section>
         <h2 class="text-xl font-medium mb-4">

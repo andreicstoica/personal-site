@@ -23,7 +23,12 @@ export function randomPlace(): Place {
 	return PLACES[index] ?? "painted-hills";
 }
 
-export function loadOrCreatePlace(storage: Storage): Place {
+/** The storage calls this module makes, so tests can pass a narrow
+ *  double instead of a whole Storage. */
+export type SessionStorage = Pick<Storage, "getItem" | "setItem">;
+export type StorageReader = Pick<Storage, "getItem">;
+
+export function loadOrCreatePlace(storage: SessionStorage): Place {
 	const parsed = placeSchema.safeParse(storage.getItem(PLACE_KEY));
 	if (parsed.success) return parsed.data;
 	const place = randomPlace();
@@ -35,7 +40,7 @@ export function loadOrCreatePlace(storage: Storage): Place {
 	return place;
 }
 
-export function savePlace(storage: Storage, place: Place): void {
+export function savePlace(storage: SessionStorage, place: Place): void {
 	try {
 		storage.setItem(PLACE_KEY, place);
 	} catch {
@@ -44,7 +49,7 @@ export function savePlace(storage: Storage, place: Place): void {
 }
 
 export function loadReading(
-	storage: Storage,
+	storage: StorageReader,
 	nowMs: number = Date.now(),
 ): StoredReading | null {
 	const raw = storage.getItem(READING_KEY);
@@ -62,7 +67,7 @@ export function loadReading(
 }
 
 export function saveReading(
-	storage: Storage,
+	storage: SessionStorage,
 	reading: StoredReading,
 	nowMs: number = Date.now(),
 ): void {

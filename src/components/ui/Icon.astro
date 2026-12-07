@@ -7,15 +7,13 @@ import {
 interface Props {
 	name: PixelarticonName;
 	class?: string;
-	id?: string;
 }
 
-const { name, class: className = "w-6 h-6", id } = Astro.props;
+const { name, class: className = "w-6 h-6" } = Astro.props;
 const markup = pixelarticons[name];
 ---
 
 <svg
-	id={id}
 	class={className}
 	fill="currentColor"
 	xmlns="http://www.w3.org/2000/svg"
