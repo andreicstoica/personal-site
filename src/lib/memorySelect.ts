@@ -1,4 +1,5 @@
 import { parseKnowledgeFile, textField } from "./knowledge";
+import { getAllProjects } from "./projects";
 
 export type MemorySection = {
 	id: string;
@@ -13,7 +14,10 @@ export type SiteRoute = {
 	aliases: string[];
 };
 
-export const siteRoutes: readonly SiteRoute[] = [
+/** Routes the guide knows, with the words a visitor uses for them. Page
+ *  routes are hand-written; project routes derive from the project data, so
+ *  adding a project there adds its page here. */
+const PAGE_ROUTES: readonly SiteRoute[] = [
 	{
 		href: "/",
 		label: "Home",
@@ -39,47 +43,43 @@ export const siteRoutes: readonly SiteRoute[] = [
 		label: "Fitness",
 		aliases: ["fitness", "running", "outdoors", "hiking"],
 	},
-	{
-		href: "/projects/blob-game",
-		label: "Blob Game",
-		aliases: ["blob game", "blob", "sublobination"],
-	},
-	{
-		href: "/projects/courtly",
-		label: "Courtly",
-		aliases: ["courtly", "tennis app"],
-	},
-	{
-		href: "/projects/algos-visualized",
-		label: "Algos, Visualized",
-		aliases: ["algos visualized", "algos", "algorithm visualizer", "dijkstra"],
-	},
-	{
-		href: "/projects/tarot-chat",
-		label: "Daily Tarot",
-		aliases: ["daily tarot", "tarot"],
-	},
-	{
-		href: "/projects/stance-health",
-		label: "Stance Health",
-		aliases: ["stance health", "stance", "mystance"],
-	},
-	{
-		href: "/projects/holdfast-network",
-		label: "Holdfast Network",
-		aliases: ["holdfast", "aquaculture"],
-	},
-	{
-		href: "/projects/refract",
-		label: "Refract",
-		aliases: ["refract"],
-	},
+];
+
+/** Extra words for a project, beyond its title. */
+const PROJECT_ALIASES: Record<string, string[]> = {
+	"blob-game": ["blob game", "blob", "sublobination"],
+	courtly: ["tennis app"],
+	"algos-visualized": [
+		"algos visualized",
+		"algos",
+		"algorithm visualizer",
+		"dijkstra",
+	],
+	"tarot-chat": ["tarot"],
+	"stance-health": ["stance", "mystance"],
+	"holdfast-network": ["aquaculture"],
+};
+
+export const siteRoutes: readonly SiteRoute[] = [
+	...PAGE_ROUTES,
+	...getAllProjects().map((project) => ({
+		href: `/projects/${project.id}`,
+		label: project.title,
+		aliases: [
+			...new Set([
+				...(PROJECT_ALIASES[project.id] ?? []),
+				project.title.toLowerCase(),
+			]),
+		],
+	})),
 ];
 
 const NAV_INTENT =
 	/\b(show|open|take me|go to|navigate|visit|pull up|bring me|where (?:is|can i (?:find|see)))\b/i;
 
-function slug(value: string): string {
+/** Lowercase words joined by hyphens, the id Astro gives rendered markdown
+ *  headings for plain titles ("Running" → "running"). */
+export function slug(value: string): string {
 	const normalized = value
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
@@ -110,11 +110,15 @@ export function isBannerQuestion(message: string): boolean {
 
 const QUESTION_WORD = /\b(what|who|where|when|why|how|which|whose)\b/i;
 
-/** Reactions and continuations, matched anywhere, as the pre-rewrite
- *  chat route did. A long message that only contains one of these still
- *  asks something, so it stays with the agent. */
-const CONVERSATIONAL_PHRASE =
-	/\b(tell me more|go on|continue|what else|interesting|cool|nice|thanks|thank you|really|seriously|wow|amazing|fascinating)\b/i;
+const THANKS = /\b(?:thanks|thank you)\b/i;
+const PRAISE = /\b(?:cool|nice|amazing|fascinating|love)\b/i;
+
+/** A reaction or continuation, matched anywhere. A long message that only
+ *  contains one of these still asks something, so it stays with the agent. */
+const CONVERSATIONAL_PHRASE = new RegExp(
+	`${THANKS.source}|${PRAISE.source}|\\b(?:tell me more|go on|continue|what else|interesting|really|seriously|wow)\\b`,
+	"i",
+);
 
 const GREETING =
 	/^(?:hi|hello|hey|yo|sup|howdy|how are you|what'?s up|good morning|good evening|good afternoon)\b/i;
@@ -130,7 +134,20 @@ export function isGreeting(message: string): boolean {
 	return GREETING.test(message.trim());
 }
 
-/** The pre-rewrite prefilter: a greeting, a reaction, an acknowledgement,
+/** Which social reaction a message is, for the notes fallback's reply.
+ *  Greetings and thanks win over praise; an acknowledgement comes last. */
+export type SocialKind = "greeting" | "thanks" | "praise" | "ack";
+
+export function socialKind(message: string): SocialKind | undefined {
+	const trimmed = message.trim();
+	if (isGreeting(trimmed)) return "greeting";
+	if (THANKS.test(trimmed)) return "thanks";
+	if (PRAISE.test(trimmed)) return "praise";
+	if (isAcknowledgement(trimmed)) return "ack";
+	return undefined;
+}
+
+/** The notes fallback prefilter: a greeting, a reaction, an acknowledgement,
  *  or a short follow-up that is not a question. Those skip the model,
  *  which otherwise answers them by handing out banner controls. A banner
  *  question and a "show me" request stay with the agent. A single word

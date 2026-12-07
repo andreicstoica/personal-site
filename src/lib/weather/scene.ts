@@ -65,7 +65,7 @@ export function fallbackReading(): StoredReading {
 
 export function sceneLabel(scene: Scene): string {
 	const place = PLACE_LABEL[scene.place];
-	return `${place}, ${scene.time === "golden-hour" ? "golden hour" : scene.time}, ${scene.weather}`;
+	return `${place}, ${TIME_LABEL[scene.time]}, ${scene.weather}`;
 }
 
 const WEATHER_ADJECTIVE: Record<Weather, string> = {
@@ -80,6 +80,7 @@ const TIME_LABEL: Record<TimeOfDay, string> = {
 	"golden-hour": "golden hour",
 	night: "night",
 };
+export { TIME_LABEL };
 
 export const CAPTION_LABELS = {
 	weather: Object.values(WEATHER_ADJECTIVE),

@@ -6,7 +6,7 @@ import type {
 	SceneControlsOutput,
 } from "./chatTypes";
 import { guidePosts, pageSections } from "./guideContent";
-import { querySiteHistory } from "./guideHistory";
+import { HISTORY_MONTHS, querySiteHistory } from "./guideHistory";
 import { siteRoutes } from "./memorySelect";
 import { resolveOpenPage } from "./siteSections";
 
@@ -22,7 +22,12 @@ export function guideTools() {
 			description:
 				"Query merged pull requests in this site's public GitHub repository from the last six months. Use for recent changes, additions, and how the site evolved. Merged changes do not prove deployment.",
 			inputSchema: z.object({
-				months: z.number().int().min(1).max(6).default(6),
+				months: z
+					.number()
+					.int()
+					.min(1)
+					.max(HISTORY_MONTHS)
+					.default(HISTORY_MONTHS),
 				query: z
 					.string()
 					.max(100)

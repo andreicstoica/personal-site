@@ -41,7 +41,6 @@ const UNIFORMS = [
 	"uRainColumns",
 	"uRainLength",
 	"uFog",
-	"uShimmer",
 	"uLightning",
 	"uFlash",
 	"uFlashSecond",
@@ -201,8 +200,9 @@ export function createBannerGl(canvas: HTMLCanvasElement): BannerGl | null {
 			if (canvas.width !== width || canvas.height !== height) {
 				canvas.width = width;
 				canvas.height = height;
+				// Resizing the canvas resets the GL viewport.
+				gl.viewport(0, 0, width, height);
 			}
-			gl.viewport(0, 0, canvas.width, canvas.height);
 		},
 		draw(timeSeconds) {
 			if (!alive || plateWidth === 0) return;
@@ -245,7 +245,6 @@ export function createBannerGl(canvas: HTMLCanvasElement): BannerGl | null {
 			gl.uniform1f(uniform("uDitherSize"), ditherSize);
 			gl.uniform2fv(uniform("uSun"), light.sun);
 			gl.uniform1f(uniform("uNight"), current.time === "night" ? 1 : 0);
-			gl.viewport(0, 0, canvas.width, canvas.height);
 			gl.uniform1f(uniform("uTime"), timeSeconds);
 			gl.uniform1f(uniform("uSkyFrac"), effect.skyFrac);
 			gl.uniform1f(uniform("uCloud"), effect.cloud);
@@ -256,7 +255,6 @@ export function createBannerGl(canvas: HTMLCanvasElement): BannerGl | null {
 			gl.uniform1f(uniform("uRainColumns"), effect.rainColumns);
 			gl.uniform1f(uniform("uRainLength"), effect.rainLength);
 			gl.uniform1f(uniform("uFog"), effect.fog);
-			gl.uniform1f(uniform("uShimmer"), effect.shimmer);
 			gl.uniform1f(uniform("uLightning"), effect.lightning);
 			const lightning = lightningAt(timeSeconds);
 			gl.uniform1f(uniform("uFlash"), lightning.flash);

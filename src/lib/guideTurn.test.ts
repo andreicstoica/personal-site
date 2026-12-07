@@ -549,7 +549,6 @@ test("history keeps cited PR source cards and merge dates after restoring a thre
 	const restored = parseStoredMessages(
 		JSON.parse(JSON.stringify([message])),
 	)?.[0];
-	expect(restored).toBeDefined();
 	if (!restored) throw new Error("History message was not restored");
 	const view = replyView(restored);
 	expect(view.changes.map((change) => change.title)).toEqual(["Subset fonts"]);

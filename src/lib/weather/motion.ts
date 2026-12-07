@@ -2,9 +2,9 @@ import { BANNER_WIDTH } from "./buffer";
 import type { Place } from "./scene";
 
 export const OSCILLATION_PERIOD = 30;
-export const LAYER_AMPLITUDES = [0.75, 1.5, 3] as const;
+const LAYER_AMPLITUDES = [0.75, 1.5, 3] as const;
 // One extra logical pixel beyond the largest pan keeps filtering inside the atlas.
-export const ATLAS_MARGIN = 4;
+export const ATLAS_MARGIN = LAYER_AMPLITUDES[2] + 1;
 export const ATLAS_WIDTH = BANNER_WIDTH + ATLAS_MARGIN * 2;
 
 // The orchard gust already moves inside the Mount Hood scene; a full layer

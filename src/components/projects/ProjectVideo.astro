@@ -8,6 +8,7 @@ interface Props {
 
 const { project } = Astro.props;
 const video = project.video;
+// A YouTube short embeds by its /embed/ URL; anything else plays as a file.
 const isYoutube = Boolean(video?.includes("youtube.com"));
 const embedSrc = video?.includes("youtube.com/shorts/")
 	? video.replace("youtube.com/shorts/", "youtube.com/embed/")

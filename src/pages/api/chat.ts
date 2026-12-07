@@ -106,7 +106,7 @@ export const POST: APIRoute = async ({ request }) => {
 			const modelId = guideModelId();
 			// Conversational messages need no model: given no tools, gpt-oss
 			// printed a tool name into its hello, and given tools, it handed
-			// out banner controls. The check is the old prefilter: greetings,
+			// out banner controls. isConversational matches greetings,
 			// reactions, acknowledgements, and short follow-ups.
 			if (!modelId || isConversational(message)) {
 				writeNotesTurn(writer, message);

@@ -76,7 +76,8 @@ describe('hardcodedTokens', () => {
 	});
 
 	test('reports a type or radius length without a fix', () => {
-		expect(hardcodedTokens('text-[13px]')[0]?.replacement).toBeNull();
+		// A 4px step would fix a spacing prefix; text keeps its length.
+		expect(hardcodedTokens('text-[16px]')[0]?.replacement).toBeNull();
 		expect(hardcodedTokens('rounded-[8px]')[0]?.replacement).toBeNull();
 	});
 

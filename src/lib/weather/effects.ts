@@ -8,7 +8,7 @@ import type { Place, Scene, Weather } from "./scene";
  * Tune weather here. These numbers are uploaded as shader uniforms every frame.
  * Amounts are 0–1 unless noted. Speeds are cycles per second.
  */
-export const WEATHER_KNOBS = {
+const WEATHER_KNOBS = {
 	clearCloud: 0.28,
 	cloudyCloud: 0.78,
 	rainyCloud: 1,
@@ -22,12 +22,11 @@ export const WEATHER_KNOBS = {
 	rainColumns: 72,
 	rainLength: 0.055,
 	fogStrength: 0.8,
-	shimmer: 0.62,
 	dust: 0.75,
 	bubbles: 0.7,
 } as const;
 
-export type Vec3 = readonly [number, number, number];
+type Vec3 = readonly [number, number, number];
 
 export type WeatherEffect = {
 	skyFrac: number;
@@ -39,7 +38,6 @@ export type WeatherEffect = {
 	rainColumns: number;
 	rainLength: number;
 	fog: number;
-	shimmer: number;
 	lightning: number;
 	dust: number;
 	bubbles: number;
@@ -62,10 +60,12 @@ export function weatherEffect(scene: Scene): WeatherEffect {
 	};
 	const dust = placeCarriesDust(scene.place) ? WEATHER_KNOBS.dust : 0;
 	const bubbles = scene.place === "oregon-coast" ? WEATHER_KNOBS.bubbles : 0;
-	const effect = { ...shared, ...atmosphere(scene, dust, bubbles) };
-	if (scene.place === "bend-plateau" || scene.place === "columbia-gorge")
-		effect.shimmer = 0;
-	return effect;
+	return { ...shared, ...atmosphere(scene, dust, bubbles) };
+}
+
+/** How much of the sun disc shows through cloud and fog. */
+export function sunVisibility(effect: WeatherEffect): number {
+	return 1 - Math.max(effect.cloud * 0.85, effect.fog);
 }
 
 type Atmosphere = Pick<
@@ -76,7 +76,6 @@ type Atmosphere = Pick<
 	| "rain"
 	| "rainSpeed"
 	| "fog"
-	| "shimmer"
 	| "lightning"
 	| "dust"
 	| "bubbles"
@@ -92,7 +91,6 @@ function atmosphere(scene: Scene, dust: number, bubbles: number): Atmosphere {
 				rain: 0,
 				rainSpeed: 0,
 				fog: 0,
-				shimmer: 0,
 				lightning: 0,
 				dust,
 				bubbles,
@@ -105,7 +103,6 @@ function atmosphere(scene: Scene, dust: number, bubbles: number): Atmosphere {
 				rain: 0,
 				rainSpeed: 0,
 				fog: 0,
-				shimmer: 0,
 				lightning: 0,
 				dust: dust * 0.45,
 				bubbles,
@@ -118,7 +115,6 @@ function atmosphere(scene: Scene, dust: number, bubbles: number): Atmosphere {
 				rain: WEATHER_KNOBS.rainOpacity,
 				rainSpeed: WEATHER_KNOBS.rainSpeed,
 				fog: 0,
-				shimmer: 0,
 				lightning: scene.time === "night" ? 0.55 : 1,
 				dust: 0,
 				bubbles: bubbles * 0.35,
@@ -131,7 +127,6 @@ function atmosphere(scene: Scene, dust: number, bubbles: number): Atmosphere {
 				rain: 0,
 				rainSpeed: 0,
 				fog: WEATHER_KNOBS.fogStrength,
-				shimmer: 0,
 				lightning: 0,
 				dust: 0,
 				bubbles: 0,

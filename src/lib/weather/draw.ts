@@ -1,6 +1,6 @@
 import { BANNER_HEIGHT, BANNER_WIDTH } from "./buffer";
 import { DITHER_CELL_CSS, quantize } from "./dither";
-import { weatherEffect } from "./effects";
+import { sunVisibility, weatherEffect } from "./effects";
 import { DETAIL, material, vistaWindow } from "./landscapes";
 import { moonColor } from "./moon";
 import { ATLAS_MARGIN, ATLAS_WIDTH, layerOffsets } from "./motion";
@@ -10,7 +10,7 @@ import type { Place, Scene } from "./scene";
 export type BannerImage = {
 	width: number;
 	height: number;
-	data: Uint8ClampedArray;
+	data: Uint8ClampedArray<ArrayBuffer>;
 };
 
 /** Three vertically packed RGBA layers. Color is unlit; alpha is coverage. */
@@ -59,7 +59,7 @@ export function renderPlate(
 		: golden
 			? [1, 0.72, 0.4]
 			: [1, 0.95, 0.8];
-	const visibility = 1 - Math.max(effect.cloud * 0.85, effect.fog);
+	const visibility = sunVisibility(effect);
 	for (let y = 0; y < height; y++) {
 		const ramp = Math.min(1, (y + 0.5) / height / 0.78);
 		const sky = mix(light.zenith, light.horizon, ramp * ramp * (3 - 2 * ramp));
@@ -86,8 +86,8 @@ export function renderPlate(
 			);
 			if (night) {
 				const moon = moonColor(
-					(uvX - light.sun[0]) * 160,
-					(uvY - light.sun[1]) * 48,
+					(uvX - light.sun[0]) * BANNER_WIDTH,
+					(uvY - light.sun[1]) * BANNER_HEIGHT,
 				);
 				if (moon) color = mix(color, moon, visibility);
 			}
@@ -144,26 +144,30 @@ export function renderPlate(
 	return { width, height, data };
 }
 
-/** Bound updates to animated material, preserving the static atlas elsewhere. */
+/** The places whose material animates, and the atlas rectangles to repaint,
+ *  in logical banner pixels: [layer, x, y, width, height]. */
+const REGIONS: Record<
+	Place,
+	readonly (readonly [number, number, number, number, number])[]
+> = {
+	"cascade-forest": [[2, 28, 34, 106, 14]],
+	"columbia-gorge": [
+		[1, 25, 20, 5, 16],
+		[1, 34, 35, 93, 7],
+	],
+	"oregon-coast": [
+		[0, -4, 22, 168, 11],
+		[1, -4, 28, 168, 9],
+		[2, 34, 41, 22, 7],
+	],
+	"painted-hills": [[1, -4, 23, 168, 17]],
+	"bend-plateau": [[1, 27, 33, 102, 11]],
+};
+
+/** Repaint the animated material in one place's regions, preserving the
+ *  static atlas elsewhere. */
 export function renderMotionPatches(place: Place, time: number) {
-	const regions: Record<
-		Place,
-		readonly (readonly [number, number, number, number, number])[]
-	> = {
-		"cascade-forest": [[2, 28, 34, 106, 14]],
-		"columbia-gorge": [
-			[1, 25, 20, 5, 16],
-			[1, 34, 35, 93, 7],
-		],
-		"oregon-coast": [
-			[0, -4, 22, 168, 11],
-			[1, -4, 28, 168, 9],
-			[2, 34, 41, 22, 7],
-		],
-		"painted-hills": [[1, -4, 23, 168, 17]],
-		"bend-plateau": [[1, 27, 33, 102, 11]],
-	};
-	return regions[place].map(([layer, left, top, w, h]) => {
+	return REGIONS[place].map(([layer, left, top, w, h]) => {
 		const width = w * DETAIL,
 			height = h * DETAIL;
 		const data = new Uint8ClampedArray(width * height * 4);

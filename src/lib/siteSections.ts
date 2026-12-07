@@ -1,22 +1,10 @@
 import type { OpenPageOutput } from "./chatTypes";
 import { experiences } from "./experience";
 import { parseMarkdownContent } from "./markdownUtils";
-import { routeByHref, siteRoutes } from "./memorySelect";
+import { routeByHref, siteRoutes, slug } from "./memorySelect";
 
 /** A part of a page the guide can scroll to. `id` is the element id. */
 export type PageSection = { id: string; label: string };
-
-/** Lowercase words joined by hyphens. Astro gives rendered markdown headings
- *  the same id for plain titles ("Running" → "running"), so one function
- *  covers both the custom section renderer and Astro's own headings. */
-export function sectionId(title: string): string {
-	return (
-		title
-			.toLowerCase()
-			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/^-|-$/g, "") || "section"
-	);
-}
 
 /** Canon headings are lowercase in the source and capitalized by CSS. */
 function sentenceCase(title: string): string {
@@ -28,13 +16,13 @@ export function markdownSections(body: string): PageSection[] {
 	return parseMarkdownContent(body)
 		.filter((section) => section.title.trim())
 		.map((section) => ({
-			id: sectionId(section.title),
+			id: slug(section.title),
 			label: sentenceCase(section.title),
 		}));
 }
 
 export function experienceRowId(name: string): string {
-	return `row-${sectionId(name)}`;
+	return `row-${slug(name)}`;
 }
 
 export function experienceSections(): PageSection[] {
@@ -45,7 +33,7 @@ export function experienceSections(): PageSection[] {
 }
 
 /** Matches a section by id or label, so "Movies" and "movies" both work. */
-export function findSection(
+function findSection(
 	sections: readonly PageSection[],
 	wanted: string,
 ): PageSection | undefined {
@@ -54,7 +42,7 @@ export function findSection(
 		(section) =>
 			section.id === key ||
 			section.label.toLowerCase() === key ||
-			section.id === sectionId(key),
+			section.id === slug(key),
 	);
 }
 

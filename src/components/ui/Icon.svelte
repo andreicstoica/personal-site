@@ -7,16 +7,13 @@
 	let {
 		name,
 		class: className = 'w-6 h-6',
-		id = undefined,
 	}: {
 		name: PixelarticonName;
 		class?: string;
-		id?: string;
 	} = $props();
 </script>
 
 <svg
-	{id}
 	class={className}
 	fill="currentColor"
 	xmlns="http://www.w3.org/2000/svg"

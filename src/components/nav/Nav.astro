@@ -9,7 +9,8 @@ interface Props {
 const { crumb, parent } = Astro.props;
 ---
 
-<header class:list={["site-nav", { "site-nav-home": !crumb }]}>
+<header class="site-nav">
+
   {
     crumb ? (
       <nav aria-label="Breadcrumb">

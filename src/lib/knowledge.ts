@@ -58,3 +58,9 @@ export function listField(file: KnowledgeFile, key: string): string[] {
 export function fileStem(path: string): string {
 	return path.replace(/^.*\//, "").replace(/\.md$/, "");
 }
+
+/** Cut text to a length, on a word edge, with an ellipsis. */
+export function clip(text: string, max: number): string {
+	if (text.length <= max) return text;
+	return `${text.slice(0, max).trimEnd()}…`;
+}

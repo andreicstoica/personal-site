@@ -25,6 +25,7 @@ import {
 	matchRoute,
 	parseMemoryMarkdown,
 	routeByHref,
+	slug,
 } from "./memorySelect";
 import {
 	experienceSections,
@@ -32,7 +33,6 @@ import {
 	markdownSections,
 	namedPage,
 	resolveOpenPage,
-	sectionId,
 } from "./siteSections";
 
 const notesDir = path.resolve("src/content/knowledge/notes");
@@ -301,7 +301,7 @@ describe("page sections", () => {
 	test("experience rows have unique ids", () => {
 		const ids = experienceSections().map((section) => section.id);
 		expect(new Set(ids).size).toBe(ids.length);
-		expect(ids).toContain(`row-${sectionId("Liftoff")}`);
+		expect(ids).toContain(`row-${slug("Liftoff")}`);
 	});
 
 	test("a reply's first site link becomes the page it points to", () => {
@@ -357,10 +357,12 @@ describe("guide model", () => {
 	});
 
 	test("MODEL_ID turns the model on; unset or blank, the notes answer", () => {
-		process.env.MODEL_ID = " openai/gpt-oss-120b ";
-		expect(guideModelId()).toBe("openai/gpt-oss-120b");
+		delete process.env.MODEL_ID;
+		expect(guideModelId()).toBeUndefined();
 		process.env.MODEL_ID = " ";
 		expect(guideModelId()).toBeUndefined();
+		process.env.MODEL_ID = " openai/gpt-oss-120b ";
+		expect(guideModelId()).toBe("openai/gpt-oss-120b");
 	});
 
 	test("the model is the gateway's, by id", () => {

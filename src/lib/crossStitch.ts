@@ -1,8 +1,4 @@
-export type StitchCorner =
-	| "top-left"
-	| "top-right"
-	| "bottom-left"
-	| "bottom-right";
+import type { StitchCorner } from "./types";
 
 export type Thread = "madder" | "black";
 
@@ -51,7 +47,7 @@ export type Leg = {
 	row: number;
 };
 
-export type StitchPiece = { width: number; height: number; legs: Leg[] };
+type StitchPiece = { width: number; height: number; legs: Leg[] };
 
 /**
  * Legs in sewing order, mirrored into the given corner. Rows run outward

@@ -20,7 +20,6 @@ import {
 import {
 	captionWords,
 	classifyWeather,
-	fallbackReading,
 	PLACES,
 	type StoredReading,
 	sceneLabel,
@@ -292,16 +291,14 @@ describe("place motion and merged clear weather", () => {
 		expect(birdsAllowed("clear", 0)).toBe(true);
 		expect(birdsAllowed("fog", 0)).toBe(true);
 	});
-	test("clear codes and stale sunny cache use clear fallback", () => {
+	test("clear codes and malformed cached readings return null", () => {
 		expect(classifyWeather(0)).toBe("clear");
 		expect(classifyWeather(1)).toBe("clear");
 		const storage = {
 			getItem: () =>
 				JSON.stringify({ weather: "sunny", sunrise: null, sunset: null }),
-		} as unknown as Storage;
-		expect(loadReading(storage) ?? fallbackReading()).toEqual(
-			fallbackReading(),
-		);
+		};
+		expect(loadReading(storage)).toBeNull();
 	});
 	test("cached reading expires so a long-lived tab does not paint night at noon", () => {
 		const reading: StoredReading = {
@@ -313,7 +310,7 @@ describe("place motion and merged clear weather", () => {
 		const storage = {
 			getItem: (key: string) => items.get(key) ?? null,
 			setItem: (key: string, value: string) => void items.set(key, value),
-		} as unknown as Storage;
+		};
 		const savedAt = 10_000_000;
 		saveReading(storage, reading, savedAt);
 		expect(loadReading(storage, savedAt + READING_MAX_AGE_MS)).toEqual(reading);

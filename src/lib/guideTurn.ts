@@ -7,6 +7,7 @@ import type {
 	OpenPageOutput,
 	ReadPostOutput,
 } from "./chatTypes";
+import { statusCodeOf } from "./guideModel";
 
 export type GuideStep = {
 	icon: PixelarticonName;
@@ -491,10 +492,7 @@ export function groupTurns(messages: readonly GuideUIMessage[]): Turn[] {
  *  bot check (403) and the firewall's rate limit (429) each get advice that
  *  fits; anything else gets a retry. */
 export function failureNotice(error: unknown): string {
-	const status =
-		typeof error === "object" && error !== null && "statusCode" in error
-			? error.statusCode
-			: undefined;
+	const status = statusCodeOf(error);
 	if (status === 429)
 		return "Lots of questions from this connection. Try again in a few minutes.";
 	if (status === 403)

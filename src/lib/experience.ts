@@ -1,7 +1,11 @@
 import type { Experience } from "./types";
 
-export const personalStatement =
-	"I'm a builder with a background in product, VC, design, and full-stack development. I work best shaping early ideas through quick iteration with others, especially when exploring new technologies. There's a short <a href='/about'>about</a>, mostly outside of work.<br><br>Lately I've been exploring reflective AI tools with a focus on simple interfaces that feel intuitive and well considered, and have been writing about it on my <a target='_blank' href='https://blog.andrei.bio/'>blog</a> and posting experiments in my <a target='_blank' href='https://lab.andrei.bio/'>lab</a>. I care about how things feel and the side effects systems create, not just how they function.";
+/** The home page's two lead paragraphs. Links carry their classes here, so
+ *  the copy renders as written. */
+export const personalStatement: [intro: string, focus: string] = [
+	`I'm a builder with a background in product, VC, design, and full-stack development. I work best shaping early ideas through quick iteration with others, especially when exploring new technologies. Get to know me <a class='lead-link' href='/about'>outside work</a>, or explore the <a class='lead-link' href='/canon'>people and ideas</a> that inspire me.`,
+	`Lately I’ve been exploring simpler and more intuitive AI interface design, and have been writing about it on my <a class='lead-link' target='_blank' rel='noopener' href='https://blog.andrei.bio/'>blog</a> and posting experiments in my <a class='lead-link' target='_blank' rel='noopener' href='https://lab.andrei.bio/'>lab</a>. I care about how things feel and the side effects systems create, not just how they function.`,
+];
 
 export const experiences: Experience[] = [
 	{

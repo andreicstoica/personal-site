@@ -1,24 +1,18 @@
 import type { OpenPageOutput } from "./chatTypes";
 import type { Outage } from "./guideModel";
 import type { GuideDoc, SearchHit } from "./guideSearch";
+import { clip } from "./knowledge";
 import {
-	isAcknowledgement,
 	isConversational,
-	isGreeting,
 	isNavigationIntent,
 	type MemorySection,
 	matchRoute,
 	type SiteRoute,
 	siteRoutes,
+	socialKind,
 } from "./memorySelect";
 import type { PageSection } from "./siteSections";
 import { captionWords, type SceneParts } from "./weather/scene";
-
-function clip(body: string, max: number): string {
-	const trimmed = body.trim();
-	if (trimmed.length <= max) return trimmed;
-	return `${trimmed.slice(0, max).trimEnd()}…`;
-}
 
 function siteMap(
 	sectionsByPath: Readonly<Record<string, readonly PageSection[]>>,
@@ -55,8 +49,7 @@ function postList(posts: readonly GuideDoc[]): string {
 
 /** Everything the guide knows fits in about 5,000 tokens, so it rides in the
  *  prompt and most answers need no tool call. Post bodies are the exception:
- *  read_post loads one when a question needs more than its title. The page
- *  the visitor is on comes last, so the rest is one fixed, cacheable prefix. */
+ *  read_post loads one when a question needs more than its title. */
 export function buildSystemPrompt(context: {
 	notes: readonly MemorySection[];
 	posts: readonly GuideDoc[];
@@ -149,12 +142,16 @@ export function notesText(
 	results: readonly SearchHit[],
 ): string {
 	if (isConversational(message)) {
-		if (isGreeting(message))
-			return "Hello. Ask about Andrei's writing, the people he looks up to, or how this site was built.";
-		if (/\b(?:thanks|thank you)\b/i.test(message)) return "You're welcome!";
-		if (/\b(?:cool|nice|amazing|love)\b/i.test(message))
-			return "Glad you like the site!";
-		if (isAcknowledgement(message)) return "Got it.";
+		switch (socialKind(message)) {
+			case "greeting":
+				return "Hello. Ask about Andrei's writing, the people he looks up to, or how this site was built.";
+			case "thanks":
+				return "You're welcome!";
+			case "praise":
+				return "Glad you like the site!";
+			case "ack":
+				return "Got it.";
+		}
 		return "Ask about anything else: his writing, the people he looks up to, or how this site was built.";
 	}
 	const best = results[0];

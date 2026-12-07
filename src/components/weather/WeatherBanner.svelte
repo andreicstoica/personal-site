@@ -351,18 +351,11 @@
   class="banner-slot"
   role="img"
   aria-label={label}
-  data-banner-slot
-  data-place={scene.place}
-  data-weather={scene.weather}
-  data-time={scene.time}
-  data-color={scene.colorMode}
-  data-ready={revealed}
 >
   <canvas
     bind:this={canvasEl}
     class="banner-canvas"
     aria-hidden="true"
-    data-renderer="webgl"
     style="width: 100%;"
   ></canvas>
 </div>
