@@ -9,6 +9,7 @@
     type GuideUIMessage,
   } from "../../lib/guide/chatTypes";
   import { revealSection, watchIntent } from "../../lib/guide/guidePage";
+  import { PEEK, ThreadScroll } from "../../lib/guide/threadScroll.svelte";
   import { KEEP_MESSAGES, readStoredThread, writeStoredThread } from "../../lib/guide/guideStore";
   import { explorePrompts, starterPrompts } from "../../lib/guide/guidePrompts";
   import { GUIDE_OPEN_PARAM, GUIDE_STORAGE_KEY } from "../../lib/guide/guideState";
@@ -35,12 +36,6 @@
   const storageKey = GUIDE_STORAGE_KEY;
   /** The route gets the last 9 messages: four exchanges and the new question. */
   const SEND = 9;
-  /** How much of the previous turn stays visible above a new question. */
-  const PEEK = 40;
-  /** The thread's vertical padding (py-3), and how near the end of a reply
-   *  counts as "at the live edge". */
-  const THREAD_PAD = 12;
-  const EDGE = 8;
   const THINKING: GuideStep = { icon: "lightbulb", label: "Thinking", status: "active" };
   const EMPTY_VIEW: ReplyView = {
     trace: [],
@@ -148,18 +143,13 @@
   const sending = $derived(starting || status === "submitted" || status === "streaming");
   const turns = $derived(groupTurns(messages));
   const turnCount = $derived(turns.length);
-  /** The end of the latest reply is out of view: show "Jump to latest". */
-  let latestHidden = $state(false);
-  /** The reader is at the live edge, so a streaming reply keeps its end in
-   *  view. Not reactive: only the scroll and resize handlers read it. */
-  let following = true;
-  /** False while a send's own scroll to the new question runs, so following
-   *  does not fight it. */
-  let settled = true;
-  /** True until a reloaded thread has its scroll place back. */
-  let holdScroll = true;
-  /** Scroll offset from the last session, applied once the thread is laid out. */
-  let pendingScroll: number | null = null;
+  const threadScroll = new ThreadScroll({
+    thread: () => threadRef,
+    hasMessages: () => messages.length > 0,
+    sending: () => sending,
+    persist: () => persistThread(),
+    focusComposer: () => focusComposer(),
+  });
   const viewing = $derived(routeByHref(pagePath));
   /** Phones only: the sheet is down to its header so the page shows. */
   let minimized = $state(false);
@@ -237,117 +227,6 @@
     return explorePrompts(topic, asked);
   });
 
-  /** Puts the last question near the top of the thread, with a little of
-   *  the turn before it still in view. */
-  function anchorLastTurn(behavior: ScrollBehavior): void {
-    const last = threadRef?.querySelector<HTMLElement>("[data-turn]:last-of-type");
-    if (!threadRef || !last) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    threadRef.scrollTo({
-      top: Math.max(0, last.offsetTop - PEEK),
-      behavior: reduce ? "auto" : behavior,
-    });
-  }
-
-  /** The latest turn's content, without the room its turn reserves below. */
-  function latestBody(): HTMLElement | null {
-    return threadRef?.querySelector<HTMLElement>("[data-turn]:last-of-type [data-turn-body]") ?? null;
-  }
-
-  /** How far the bottom of the latest turn (reply, cards, follow-ups) sits
-   *  below what the thread shows; zero or less when it is in view. */
-  function endOverflow(): number {
-    const body = latestBody();
-    if (!threadRef || !body) return 0;
-    const view = threadRef.getBoundingClientRect();
-    return body.getBoundingClientRect().bottom - (view.bottom - THREAD_PAD);
-  }
-
-  function measureLatest(): void {
-    latestHidden = messages.length > 0 && endOverflow() > EDGE;
-  }
-
-  /** At the bottom, keep following; scrolled away, stop. The reader's own
-   *  scroll decides, never the content. */
-  let scrollPersist: ReturnType<typeof setTimeout> | undefined;
-  function onThreadScroll(): void {
-    if (settled) following = endOverflow() <= EDGE;
-    measureLatest();
-    if (holdScroll) return;
-    clearTimeout(scrollPersist);
-    scrollPersist = setTimeout(() => persistThread(), 200);
-  }
-
-  /** A click or key in the thread (opening the trace, say) is the reader
-   *  taking over: what they opened stays put, and the arrow offers the way
-   *  back down. */
-  function onThreadIntent(): void {
-    following = false;
-  }
-
-  /** A selection in the thread is reading in progress: stop moving. */
-  function onSelectionChange(): void {
-    const selection = document.getSelection();
-    if (
-      selection?.isCollapsed === false &&
-      selection.anchorNode &&
-      threadRef?.contains(selection.anchorNode)
-    ) {
-      following = false;
-    }
-  }
-
-  /** The latest turn grows: a streaming reply, then cards and follow-ups. While
-   *  the reader follows, keep its bottom in view; tokens move instantly, the
-   *  later arrivals glide. Held through the reload restore, so that scroll
-   *  does not yank the thread to the end before the saved place is back. */
-  function onLatestResize(): void {
-    if (holdScroll) return;
-    if (settled && following && threadRef) {
-      const overflow = endOverflow();
-      if (overflow > 0) {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        threadRef.scrollTo({
-          top: threadRef.scrollTop + overflow,
-          behavior: sending || reduce ? "auto" : "smooth",
-        });
-      }
-    }
-    measureLatest();
-  }
-
-  /** Back to the latest reply: the whole turn from its question when it fits,
-   *  else the bottom of the turn, follow-ups included. Following resumes. */
-  function jumpToLatest(): void {
-    const body = latestBody();
-    const turn = body?.parentElement;
-    if (!threadRef || !body || !turn) return;
-    // The pill unmounts on click; keep focus in the panel.
-    focusComposer();
-    following = true;
-    const fits = body.offsetHeight + PEEK <= threadRef.clientHeight - THREAD_PAD * 2;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    threadRef.scrollTo({
-      top: fits ? Math.max(0, turn.offsetTop - PEEK) : threadRef.scrollTop + endOverflow(),
-      behavior: reduce ? "auto" : "smooth",
-    });
-  }
-
-  /** Runs once the thread's current scroll settles. */
-  function afterScroll(run: () => void): void {
-    const thread = threadRef;
-    if (!thread) return;
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      thread.removeEventListener("scrollend", finish);
-      run();
-    };
-    thread.addEventListener("scrollend", finish);
-    setTimeout(finish, 600);
-  }
-
   // Outside clicks move focus to the clicked element before this runs, so the
   // focus hand-back below only has to cover closes triggered from inside.
   function closeGuide() {
@@ -421,13 +300,7 @@
         return tick();
       })
       .then(() => {
-        settled = false;
-        following = true;
-        anchorLastTurn("smooth");
-        afterScroll(() => {
-          settled = true;
-          measureLatest();
-        });
+        threadScroll.followNewQuestion();
       })
       .catch(() => {
         // The SDK chunk failed to load (offline, or a stale deploy).
@@ -575,15 +448,12 @@
       stored = saved.messages;
       moved = saved.moved;
       open = saved.open;
-      pendingScroll = saved.scroll;
+      threadScroll.restoring(saved.scroll);
       // A restored reply is not new; its follow-ups show without the wait.
       const last = groupTurns(saved.messages).at(-1);
       if (last?.reply) exploreTurn = last.id;
-      // Don't follow until the saved place is back. Following from the top
-      // would scroll the thread before the restore and then fight it.
-      following = false;
     } else {
-      holdScroll = false;
+      threadScroll.fresh();
     }
     onPageLoad();
     // The island no longer remounts, so mount-time work that navigation can
@@ -612,9 +482,6 @@
   // Written when a turn settles, not on every streamed token.
   function persistThread(): void {
     if (!hydrated || sending) return;
-    // While the reload restore is in flight, keep the saved offset. Writing
-    // the still-zero scrollTop would forget where the reader was.
-    const scroll = holdScroll ? pendingScroll : (threadRef?.scrollTop ?? null);
     // SAFETY: a snapshot is a plain copy of the same messages; the type only
     // wraps them in a recursive Snapshot<> that the compiler cannot unwind.
     const plain = $state.snapshot(messages) as GuideUIMessage[];
@@ -622,7 +489,7 @@
       open,
       messages: plain,
       moved,
-      scroll,
+      scroll: threadScroll.offset(),
     });
   }
 
@@ -648,32 +515,13 @@
   // turn is added.
   $effect(() => {
     void turnCount;
-    const thread = threadRef;
-    const body = latestBody();
-    if (!thread || !body) {
-      latestHidden = false;
-      return;
-    }
-    const observer = new ResizeObserver(onLatestResize);
-    observer.observe(body);
-    observer.observe(thread);
-    document.addEventListener("selectionchange", onSelectionChange);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("selectionchange", onSelectionChange);
-    };
+    void threadRef;
+    return threadScroll.observe();
   });
 
-  // Clicks and keys inside the thread hand control to the reader (onThreadIntent).
   $effect(() => {
-    const thread = threadRef;
-    if (!thread) return;
-    thread.addEventListener("pointerdown", onThreadIntent);
-    thread.addEventListener("keydown", onThreadIntent);
-    return () => {
-      thread.removeEventListener("pointerdown", onThreadIntent);
-      thread.removeEventListener("keydown", onThreadIntent);
-    };
+    void threadRef;
+    return threadScroll.listen();
   });
 
   $effect(() => {
@@ -694,23 +542,7 @@
     // Formatting changes scroll geometry, but must not take focus back.
     if (!renderChatMarkdown && turns.some((turn) => turn.reply)) return;
     anchoredOnce = true;
-    void tick().then(() => {
-      requestAnimationFrame(() => {
-        const thread = threadRef;
-        if (!thread) {
-          holdScroll = false;
-          return;
-        }
-        if (pendingScroll !== null) thread.scrollTop = pendingScroll;
-        else {
-          const overflow = endOverflow();
-          if (overflow > 0) thread.scrollTop += overflow;
-        }
-        following = endOverflow() <= EDGE;
-        holdScroll = false;
-        measureLatest();
-      });
-    });
+    void threadScroll.placeAfterReload();
   });
 </script>
 
@@ -789,7 +621,7 @@
       style:--guide-peek="{PEEK}px"
       role="log"
       aria-busy={sending}
-      onscroll={onThreadScroll}
+      onscroll={threadScroll.onScroll}
     >
       {#each turns as turn, index (turn.id)}
         {@const isLast = index === turns.length - 1}
@@ -872,14 +704,14 @@
         </div>
       {/each}
     </div>
-    {#if latestHidden}
+    {#if threadScroll.latestHidden}
       <button
         type="button"
         class="guide-latest"
         data-streaming={sending}
         aria-label={sending ? "Still writing. Jump to the latest reply" : "Jump to the latest reply"}
         title="Jump to latest"
-        onclick={jumpToLatest}
+        onclick={threadScroll.jumpToLatest}
       >
         <Icon name="arrow-down" class="size-4" />
       </button>
