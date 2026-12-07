@@ -4,13 +4,12 @@
   import { modalFocus } from "../../lib/modalFocus";
   import type { GuideChat } from "../../lib/guideChat";
   import {
-    isRecord,
-    parseStoredMessages,
     turnText,
     type ChatTurn,
     type GuideUIMessage,
   } from "../../lib/chatTypes";
   import { revealSection, watchIntent } from "../../lib/guidePage";
+  import { KEEP_MESSAGES, readStoredThread, writeStoredThread } from "../../lib/guideStore";
   import { explorePrompts, starterPrompts } from "../../lib/guidePrompts";
   import { GUIDE_OPEN_PARAM, GUIDE_STORAGE_KEY } from "../../lib/guideState";
   import {
@@ -34,9 +33,7 @@
   import GuideTrace from "./GuideTrace.svelte";
 
   const storageKey = GUIDE_STORAGE_KEY;
-  /** sessionStorage keeps the last 30 messages; the route gets the last 9,
-   *  four exchanges and the new question. */
-  const KEEP = 30;
+  /** The route gets the last 9 messages: four exchanges and the new question. */
   const SEND = 9;
   /** How much of the previous turn stays visible above a new question. */
   const PEEK = 40;
@@ -127,8 +124,8 @@
           ...bannerSceneParts(),
         }),
         onFinish: (message, completed) => {
-          if (instance.messages.length > KEEP) {
-            instance.messages = instance.messages.slice(-KEEP);
+          if (instance.messages.length > KEEP_MESSAGES) {
+            instance.messages = instance.messages.slice(-KEEP_MESSAGES);
           }
           if (!completed) return;
           scheduleExplore();
@@ -239,39 +236,6 @@
     const asked = turns.flatMap((turn) => (turn.question ? [turnText(turn.question)] : []));
     return explorePrompts(topic, asked);
   });
-
-  function parseMoved(value: unknown): Record<string, PageMove> {
-    if (!isRecord(value)) return {};
-    const out: Record<string, PageMove> = {};
-    for (const [id, how] of Object.entries(value)) {
-      if (how === "opened" || how === "scrolled") out[id] = how;
-    }
-    return out;
-  }
-
-  function readStored(): {
-    open: boolean;
-    messages: GuideUIMessage[];
-    moved: Record<string, PageMove>;
-    /** Where the thread was scrolled. Absent in threads saved before this. */
-    scroll: number | null;
-  } | null {
-    try {
-      const raw = sessionStorage.getItem(storageKey);
-      if (!raw) return null;
-      const parsed: unknown = JSON.parse(raw);
-      if (!isRecord(parsed) || typeof parsed.open !== "boolean") return null;
-      const messages = parseStoredMessages(parsed.messages);
-      if (!messages) return null;
-      const scroll =
-        typeof parsed.scroll === "number" && parsed.scroll >= 0
-          ? parsed.scroll
-          : null;
-      return { open: parsed.open, messages, moved: parseMoved(parsed.moved), scroll };
-    } catch {
-      return null;
-    }
-  }
 
   /** Puts the last question near the top of the thread, with a little of
    *  the turn before it still in view. */
@@ -606,7 +570,7 @@
     // Persisting the island means later navigations keep the same element, and
     // this flag never has to come back.
     noSlide = true;
-    const saved = readStored();
+    const saved = readStoredThread(sessionStorage, storageKey);
     if (saved) {
       stored = saved.messages;
       moved = saved.moved;
@@ -645,28 +609,21 @@
     };
   });
 
-  // Written when a turn settles, not on every streamed token. Private-mode and
-  // storage-quota failures are not worth breaking an effect over; the guide
-  // just stops surviving a reload.
+  // Written when a turn settles, not on every streamed token.
   function persistThread(): void {
     if (!hydrated || sending) return;
-    const snapshot = $state.snapshot(messages).slice(-KEEP);
     // While the reload restore is in flight, keep the saved offset. Writing
     // the still-zero scrollTop would forget where the reader was.
     const scroll = holdScroll ? pendingScroll : (threadRef?.scrollTop ?? null);
-    try {
-      sessionStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          open,
-          messages: snapshot,
-          moved,
-          ...(scroll !== null ? { scroll } : {}),
-        }),
-      );
-    } catch {
-      // Storage unavailable.
-    }
+    // SAFETY: a snapshot is a plain copy of the same messages; the type only
+    // wraps them in a recursive Snapshot<> that the compiler cannot unwind.
+    const plain = $state.snapshot(messages) as GuideUIMessage[];
+    writeStoredThread(sessionStorage, storageKey, {
+      open,
+      messages: plain,
+      moved,
+      scroll,
+    });
   }
 
   $effect(() => {
