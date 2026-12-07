@@ -157,10 +157,7 @@ const isHome = Astro.url.pathname === "/";
     });
     // Ready is the island's signal; slid survives ClientRouter swaps so later
     // pages open at once instead of replaying the slide.
-    const scope = window as Window & {
-      __weatherBannerOpened?: boolean;
-      __weatherBannerSlid?: boolean;
-    };
+    const scope = window;
     const slideOnce = (): void => {
       if (scope.__weatherBannerSlid) return;
       scope.__weatherBannerSlid = true;

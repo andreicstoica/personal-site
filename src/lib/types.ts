@@ -30,7 +30,6 @@ export interface Project {
 	links: {
 		demo?: string;
 		github?: string;
-		website?: string;
 	};
 	images?: string[];
 	video?: string;

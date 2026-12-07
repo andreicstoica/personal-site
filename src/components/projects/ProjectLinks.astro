@@ -1,7 +1,7 @@
 ---
 import type { PixelarticonName } from "../../icons/pixelarticons";
 import type { Project } from "../../lib/types";
-import Icon from "../ui/Icon.astro";
+import Icon from "../ui/Icon.svelte";
 import ProjectSection from "./ProjectSection.astro";
 
 interface Props {
@@ -31,14 +31,6 @@ const links: ProjectLink[] = [
 				href: project.links.github,
 				label: "GitHub",
 				icon: "github",
-				className: "btn-secondary-custom",
-			}
-		: null,
-	project.links.website
-		? {
-				href: project.links.website,
-				label: "Website",
-				icon: "link",
 				className: "btn-secondary-custom",
 			}
 		: null,

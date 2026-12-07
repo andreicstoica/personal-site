@@ -1,7 +1,7 @@
 import type { OpenPageOutput } from "./chatTypes";
 import { experiences } from "./experience";
 import { parseMarkdownContent } from "./markdownUtils";
-import { routeByHref, siteRoutes, slug } from "./memorySelect";
+import { escapeRegExp, routeByHref, siteRoutes, slug } from "./memorySelect";
 
 /** A part of a page the guide can scroll to. `id` is the element id. */
 export type PageSection = { id: string; label: string };
@@ -87,13 +87,14 @@ export function linkedPage(
 }
 
 /** The page a reply's pointer line names in plain words, such as "The rest
- *  is on my Canon page.", matched against the route labels. */
+ *  is on the Canon page." Matched against the route labels, so a post
+ *  pointer or an unknown page names nothing. */
 export function namedPage(text: string): OpenPageOutput | null {
-	const lines = text.trim().split("\n");
-	const last = lines.at(-1) ?? "";
-	const match = /\bmy (.+?) page\b/i.exec(last);
-	if (!match?.[1]) return null;
-	const name = match[1].trim().toLowerCase();
-	const route = siteRoutes.find((item) => item.label.toLowerCase() === name);
+	const last = text.trim().split("\n").at(-1) ?? "";
+	const route = siteRoutes.find((item) =>
+		new RegExp(`\\b(?:my|the) ${escapeRegExp(item.label)} page\\b`, "i").test(
+			last,
+		),
+	);
 	return route ? { href: route.href, label: route.label } : null;
 }
