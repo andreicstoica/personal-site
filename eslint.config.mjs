@@ -6,7 +6,7 @@ import * as astroParser from 'astro-eslint-parser';
 import { defineConfig } from 'eslint/config';
 import svelteParser from 'svelte-eslint-parser';
 
-import { preferSize } from './scripts/eslint/prefer-size.mjs';
+import { local } from './scripts/eslint/index.mjs';
 
 const noPageImports = {
 	group: ['**/pages/**'],
@@ -25,6 +25,18 @@ const typeDiscipline = {
 	],
 };
 
+// The rules that read class strings the way this project writes them. A rule
+// that cannot see a call site is worse than no rule, so these run on the
+// template, not only on the `<script>` block.
+/** @type {import('eslint').Linter.RulesRecord} */
+const craft = {
+	'local/focus-visible': 'error',
+	'local/hit-slop': 'warn',
+	// 46rem is the reading measure: the site's line-length cap, with no scale step.
+	'local/no-hardcoded-values': ['warn', { allow: ['max-w-[46rem]'] }],
+	'local/prefer-dvh': 'warn',
+};
+
 export default defineConfig([
 	{
 		ignores: ['dist/**', 'node_modules/**', '.astro/**'],
@@ -33,7 +45,7 @@ export default defineConfig([
 		files: ['src/components/**/*.svelte'],
 		plugins: {
 			shadcn,
-			local: { rules: { 'prefer-size': preferSize } },
+			local,
 		},
 		rules: {
 			'shadcn/no-raw-colors': 'error',
@@ -41,6 +53,7 @@ export default defineConfig([
 			'local/prefer-size': 'error',
 			'no-restricted-imports': ['error', { patterns: [noPageImports] }],
 			...typeDiscipline,
+			...craft,
 		},
 		languageOptions: {
 			parser: svelteParser,
@@ -52,7 +65,7 @@ export default defineConfig([
 		// rules cannot read, so no-unknown-classes and no-raw-colors report
 		// every local class. Only the class-shape and import rules run here.
 		files: ['src/**/*.astro'],
-		plugins: { local: { rules: { 'prefer-size': preferSize } } },
+		plugins: { local },
 		rules: {
 			'local/prefer-size': 'error',
 			'no-restricted-imports': [
@@ -68,6 +81,7 @@ export default defineConfig([
 				},
 			],
 			...typeDiscipline,
+			...craft,
 		},
 		languageOptions: {
 			parser: astroParser,
