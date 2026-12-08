@@ -11,9 +11,17 @@ interface Props {
 	title: string;
 	description?: string;
 	parent?: NavItem;
+	showBanner?: boolean;
+	showFooter?: boolean;
 }
 
-const { title, description, parent } = Astro.props;
+const {
+	title,
+	description,
+	parent,
+	showBanner = true,
+	showFooter = true,
+} = Astro.props;
 const showLab = import.meta.env.DEV;
 const isHome = Astro.url.pathname === "/";
 ---
@@ -52,21 +60,33 @@ const isHome = Astro.url.pathname === "/";
           delete next.dataset.guide;
         }
         delete next.dataset.guideInstant;
-        if (live.dataset.weatherBanner === "open") next.dataset.weatherBanner = "open";
-        else delete next.dataset.weatherBanner;
+        const hasBanner = Boolean(event.newDocument.querySelector("[data-banner-frame]"));
+        if (hasBanner && live.dataset.weatherBanner === "open") {
+          next.dataset.weatherBanner = "open";
+        } else {
+          delete next.dataset.weatherBanner;
+          if (!hasBanner) {
+            window.__weatherBannerSlid = false;
+            window.__weatherBannerOpened = false;
+          }
+        }
       });
     })();
   </script>
   <div class="col-span-12 h-full min-h-0 overflow-y-auto" data-page-scroll>
     <div class="flex min-h-full flex-col">
       <div class="site-column">
-        <div class="banner-frame" data-banner-frame role="region" aria-label="Interactive landscape">
-          <WeatherBanner
-            client:only="svelte"
-            showLab={showLab}
-            transition:persist="weather-banner"
-          />
-        </div>
+        {
+          showBanner && (
+            <div class="banner-frame" data-banner-frame role="region" aria-label="Interactive landscape">
+              <WeatherBanner
+                client:only="svelte"
+                showLab={showLab}
+                transition:persist="weather-banner"
+              />
+            </div>
+          )
+        }
         <Nav crumb={isHome ? undefined : title} parent={parent} />
       </div>
       <div class="site-column flex flex-1 flex-col">
@@ -75,7 +95,7 @@ const isHome = Astro.url.pathname === "/";
         >
           <slot />
         </div>
-        <SiteFooter />
+        {showFooter && <SiteFooter />}
       </div>
     </div>
   </div>

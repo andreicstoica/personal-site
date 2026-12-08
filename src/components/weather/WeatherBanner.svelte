@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SceneCaption from "./SceneCaption.svelte";
   import { untrack } from "svelte";
   import { mountBanner, whenBannerReady } from "../../lib/weather/bannerSurface";
   import { bannerLink } from "../../lib/weather/bannerLink.svelte";
@@ -360,26 +361,14 @@
 </div>
 <!-- Each word cycles its part of the scene, the same as a click on the sky,
      sun, or land, and is the keyboard and screen reader way to do it. -->
-<p class="banner-caption">
-  A <button
-    type="button"
-    class="banner-caption-word"
-    aria-label="{caption.weather}, next weather"
-    onclick={() => advance("sky")}>{caption.weather}</button
-  >
-  <button
-    type="button"
-    class="banner-caption-word"
-    aria-label="{caption.time}, next time of day"
-    onclick={() => advance("sun")}>{caption.time}</button
-  >
-  at <button
-    type="button"
-    class="banner-caption-word"
-    aria-label="{caption.place}, next place"
-    onclick={() => advance("land")}>{caption.place}</button
-  >.
-</p>
+<SceneCaption
+  weather={caption.weather}
+  time={caption.time}
+  connector="at"
+  subject={caption.place}
+  subjectLabel="next place"
+  onAdvance={advance}
+/>
 </div>
 
 {#if labVisible && WeatherLab}
@@ -407,46 +396,6 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-  }
-
-  /* The page's own background, over the frame's sunken placeholder. The end
-     padding keeps the underline inside the frame, which clips. */
-  .banner-caption {
-    padding-block: 0.375rem 0.25rem;
-    background: var(--color-bg-primary);
-    color: var(--color-text-secondary);
-    font-size: var(--text-xs);
-    font-style: italic;
-    line-height: 1rem;
-    text-align: center;
-    user-select: none;
-  }
-
-  /* The site's link mark: dotted, solid on hover. */
-  .banner-caption-word {
-    position: relative;
-    text-decoration-line: underline;
-    text-decoration-style: dotted;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.3em;
-    text-decoration-color: color-mix(in oklch, currentColor 50%, transparent);
-    touch-action: manipulation;
-    transition: color var(--duration-ui) var(--ease-out);
-  }
-
-  /* A 32px target on a 16px line, short of the banner above. */
-  .banner-caption-word::before {
-    content: "";
-    position: absolute;
-    inset: -0.5rem -0.125rem;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .banner-caption-word:hover {
-      color: var(--color-text-primary);
-      text-decoration-style: solid;
-      text-decoration-color: currentColor;
-    }
   }
 
   .banner-canvas {

@@ -1,0 +1,50 @@
+---
+import Trailhead404 from "../components/weather/Trailhead404.svelte";
+import ContentDocument from "../layouts/ContentDocument.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+---
+
+<SiteLayout
+  title="404"
+  description="Page not found."
+  showBanner={false}
+  showFooter={false}
+>
+  <ContentDocument title="Page not found">
+    <div class="not-found">
+      <Trailhead404 client:load />
+      <div class="flex max-w-prose flex-col gap-4">
+        <p class="text-lead">
+          Sorry, this path isn't on the map. We seem to have hit a dead end.
+        </p>
+        <p class="m-0">
+          <a href="/" class="not-found-home">Go back home</a>
+        </p>
+      </div>
+    </div>
+  </ContentDocument>
+</SiteLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    padding-top: var(--spacing-sm);
+  }
+
+  .not-found-home {
+    position: relative;
+    display: inline-block;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    touch-action: manipulation;
+    transition: color var(--duration-ui) var(--ease-out);
+  }
+
+  .not-found-home::before {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.375rem;
+  }
+</style>
