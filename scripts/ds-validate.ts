@@ -273,6 +273,56 @@ function validateFile(
 				message: `Raw color "${raw}" in CSS. ${suggestColorRole(raw, roleColors)}`,
 			});
 		}
+
+		// Raw mix-blend-mode: plus-lighter (must use --blend-muted or --blend-on-color)
+		for (const m of cleaned.matchAll(/mix-blend-mode\s*:\s*plus-lighter\b/g)) {
+			const absOffset = region.offset + (m.index ?? 0);
+			const line = lineNumberAt(content, absOffset);
+			findings.push({
+				file: relPath,
+				line,
+				rule: "ds/blend-mode-opacity",
+				source: m[0],
+				message:
+					"Raw `mix-blend-mode: plus-lighter` clips to white in light mode. Use `var(--blend-muted)` on themed surfaces or `var(--blend-on-color)` on dark/saturated grounds (DESIGN.md).",
+			});
+		}
+
+		// Fractional opacity in static CSS rules must pair with --blend-muted or --blend-on-color
+		const withoutKeyframes = cleaned.replace(
+			/@keyframes\s+[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g,
+			(block) => block.replace(/[^\n]/g, " "),
+		);
+		for (const block of withoutKeyframes.matchAll(
+			/([^{}@]+)\{([^{}]+)\}/g,
+		)) {
+			const selector = (block[1] ?? "").trim();
+			const body = block[2] ?? "";
+			if (
+				/:disabled\b|aria-disabled="true"|\.closing\b|\.cursor-pixel\b/.test(
+					selector,
+				)
+			) {
+				continue;
+			}
+			const opMatch = body.match(/\bopacity\s*:\s*(0?\.\d+)\b/);
+			if (!opMatch?.[1]) continue;
+			const opVal = Number.parseFloat(opMatch[1]);
+			if (opVal <= 0 || opVal >= 1) continue;
+			if (/mix-blend-mode\s*:\s*var\(--blend-(?:muted|on-color)\)/.test(body)) {
+				continue;
+			}
+			const absOffset =
+				region.offset + (block.index ?? 0) + (opMatch.index ?? 0);
+			const line = lineNumberAt(content, absOffset);
+			findings.push({
+				file: relPath,
+				line,
+				rule: "ds/blend-mode-opacity",
+				source: `${selector} { opacity: ${opMatch[1]} }`,
+				message: `Fractional opacity (${opMatch[1]}) without blend mode dulls to gray in dark mode. Pair with \`mix-blend-mode: var(--blend-muted)\` (or \`var(--blend-on-color)\` on dark/saturated grounds).`,
+			});
+		}
 	}
 
 	// 2. var(--...) references across the whole file

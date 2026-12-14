@@ -2,7 +2,10 @@
 import MarkdownSections from "../content/MarkdownSections.astro";
 import ImageGallery from "../gallery/ImageGallery.svelte";
 import MediaGallery from "../gallery/MediaGallery.astro";
+import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
+import Select from "../ui/Select.astro";
+import Tag from "../ui/Tag.astro";
 
 const sampleMarkdown = `## Stack layout
 
@@ -21,27 +24,40 @@ Paired headings sit side by side on wide viewports and stack cleanly on phones.`
 
 	<div class="ks-grid">
 		<div class="ks-cell">
+			<span class="ks-label">Button.astro &amp; Select.astro (shared 44px height, 0px corners)</span>
+			<div class="ks-inline ks-wrap">
+				<Button variant="primary">
+					<Icon name="github" class="size-4 shrink-0" />
+					View source on GitHub
+				</Button>
+				<Button variant="secondary">Read project notes</Button>
+				<Button variant="personal">Personal project</Button>
+				<Button variant="primary" disabled>Saving changes</Button>
+				<Select ariaLabel="Filter experience by type">
+					<option value="">All</option>
+					<option value="work">Work</option>
+					<option value="personal">Personal</option>
+				</Select>
+			</div>
+		</div>
+
+		<div class="ks-cell">
+			<span class="ks-label">Tag.astro (all category variants)</span>
+			<div class="ks-inline ks-wrap">
+				<Tag variant="neutral">TypeScript, Svelte</Tag>
+				<Tag variant="work">work</Tag>
+				<Tag variant="personal">personal</Tag>
+				<Tag variant="school">school</Tag>
+				<Tag variant="other">other</Tag>
+			</div>
+		</div>
+
+		<div class="ks-cell">
 			<span class="ks-label">Icon.astro (sizes; Icon.svelte shown in section 5)</span>
 			<div class="ks-inline">
 				<Icon name="directions" class="size-3 shrink-0" />
 				<Icon name="directions" class="size-4 shrink-0" />
 				<Icon name="directions" class="size-5 shrink-0" />
-			</div>
-		</div>
-
-		<div class="ks-cell">
-			<span class="ks-label">Global actions (.btn-primary, .btn-secondary, select)</span>
-			<div class="ks-inline ks-wrap">
-				<button type="button" class="btn-primary">
-					<Icon name="github" class="size-4 shrink-0" />
-					View source on GitHub
-				</button>
-				<button type="button" class="btn-secondary">Read project notes</button>
-				<select aria-label="Filter experience by type" class="ks-select">
-					<option value="">All</option>
-					<option value="work">Work</option>
-					<option value="personal">Personal</option>
-				</select>
 			</div>
 		</div>
 
@@ -134,16 +150,5 @@ Paired headings sit side by side on wide viewports and stack cleanly on phones.`
 
 	.ks-wrap {
 		flex-wrap: wrap;
-	}
-
-	.ks-select {
-		min-height: 2.75rem;
-		padding-inline: var(--spacing-xs);
-		border: 1px solid var(--color-divider);
-		background: var(--color-bg-primary);
-		color: var(--color-text-primary);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		text-transform: uppercase;
 	}
 </style>

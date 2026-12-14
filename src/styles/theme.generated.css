@@ -10,6 +10,7 @@
 	--gray-300: #cccccc;
 	--gray-350: #c4c4c4;
 	--gray-400: #999999;
+	--gray-450: #6f6f6f;
 	--gray-500: #666666;
 	--gray-800: #272727;
 	--slate-600: oklch(0.42 0.009 255);
@@ -29,7 +30,7 @@
 	--color-divider: var(--gray-350);
 	--color-text-primary: var(--gray-800);
 	--color-text-secondary: var(--gray-500);
-	--color-text-muted: var(--gray-400);
+	--color-text-muted: var(--gray-450);
 	--color-text-on-primary: rgb(var(--white-rgb));
 	--color-scrollbar-thumb: var(--color-text-muted);
 	--color-primary: var(--blue-500);
@@ -78,7 +79,6 @@
 	--spacing-md: 1.5rem;
 	--spacing-lg: 2rem;
 	--page-padding-inline: clamp(1rem, 4vw, 2rem);
-	--radius-md: 0.5rem;
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 	--duration-ui: 180ms;
@@ -94,9 +94,12 @@
 		--color-divider: var(--slate-600);
 		--color-text-primary: var(--gray-150);
 		--color-text-secondary: var(--gray-300);
+		--color-text-muted: var(--gray-400);
 		--color-scrollbar-thumb: var(--color-text-secondary);
 		--color-primary-text: var(--blue-300);
 		--blend-muted: plus-lighter;
+		--elevation-button-hover: inset 0 1px 0 rgb(var(--white-rgb) / 0.12), 0 4px 12px rgb(var(--black-rgb) / 0.4);
+		--elevation-guide-launcher: inset 0 1px 0 rgb(var(--white-rgb) / 0.14), 0 8px 24px rgb(var(--black-rgb) / 0.45);
 		--elevation-drawer: inset 1px 0 0 rgb(var(--white-rgb) / 0.1);
 		--drawer-shade: rgb(var(--black-rgb) / 0.4);
 		--elevation-sheet: inset 0 1px 0 rgb(var(--white-rgb) / 0.08), 0 -12px 36px rgb(var(--black-rgb) / 0.55);
@@ -110,9 +113,12 @@
 	--color-divider: var(--slate-600);
 	--color-text-primary: var(--gray-150);
 	--color-text-secondary: var(--gray-300);
+	--color-text-muted: var(--gray-400);
 	--color-scrollbar-thumb: var(--color-text-secondary);
 	--color-primary-text: var(--blue-300);
 	--blend-muted: plus-lighter;
+	--elevation-button-hover: inset 0 1px 0 rgb(var(--white-rgb) / 0.12), 0 4px 12px rgb(var(--black-rgb) / 0.4);
+	--elevation-guide-launcher: inset 0 1px 0 rgb(var(--white-rgb) / 0.14), 0 8px 24px rgb(var(--black-rgb) / 0.45);
 	--elevation-drawer: inset 1px 0 0 rgb(var(--white-rgb) / 0.1);
 	--drawer-shade: rgb(var(--black-rgb) / 0.4);
 	--elevation-sheet: inset 0 1px 0 rgb(var(--white-rgb) / 0.08), 0 -12px 36px rgb(var(--black-rgb) / 0.55);

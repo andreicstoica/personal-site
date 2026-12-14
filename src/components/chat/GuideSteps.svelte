@@ -130,6 +130,7 @@
     translate: -0.5px 0;
     background: var(--color-text-muted);
     opacity: 0.5;
+    mix-blend-mode: var(--blend-muted);
     transform-origin: top;
   }
 

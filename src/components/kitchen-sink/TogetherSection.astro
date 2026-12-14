@@ -1,7 +1,9 @@
 ---
 import MarkdownSections from "../content/MarkdownSections.astro";
 import MediaGallery from "../gallery/MediaGallery.astro";
+import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
+import Tag from "../ui/Tag.astro";
 
 const togetherBody = `## Overview
 
@@ -21,20 +23,20 @@ Built as an interactive exploration of how weather shaders, typography, and low-
 		<header class="ks-screen-head">
 			<div class="ks-screen-title-row">
 				<h3 class="page-title ks-no-margin">Refract</h3>
-				<span class="ks-tag">personal</span>
+				<Tag variant="personal">personal</Tag>
 			</div>
 			<p class="text-lead ks-no-margin">
 				A lightweight optical playground and project showcase assembled exclusively from the tokens and components above.
 			</p>
 			<div class="ks-screen-actions">
-				<a href="/projects/refract" class="btn-primary">
+				<Button variant="primary" href="/projects/refract">
 					<Icon name="external-link" class="size-4 shrink-0" />
 					Open project page
-				</a>
-				<a href="/about" class="btn-secondary">
+				</Button>
+				<Button variant="secondary" href="/about">
 					<Icon name="book-open" class="size-4 shrink-0" />
 					Read background
-				</a>
+				</Button>
 			</div>
 		</header>
 
@@ -89,15 +91,6 @@ Built as an interactive exploration of how weather shaders, typography, and low-
 
 	.ks-no-margin {
 		margin: 0;
-	}
-
-	.ks-tag {
-		padding: 0.125rem var(--spacing-xs);
-		background: var(--tag-personal);
-		color: var(--tag-personal-text);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		text-transform: uppercase;
 	}
 
 	.ks-screen-actions {

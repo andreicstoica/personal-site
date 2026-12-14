@@ -1,0 +1,50 @@
+---
+interface Props {
+	variant?: "neutral" | "work" | "personal" | "school" | "other";
+	class?: string;
+}
+
+const { variant = "neutral", class: className } = Astro.props;
+---
+
+<span class:list={["ui-tag", `ui-tag-${variant}`, className]}>
+	<slot />
+</span>
+
+<style>
+	.ui-tag {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.125rem var(--spacing-xs);
+		border-radius: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		line-height: var(--leading-normal);
+		text-transform: uppercase;
+	}
+
+	.ui-tag-neutral {
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+	}
+
+	.ui-tag-work {
+		background: var(--tag-work);
+		color: var(--tag-work-text);
+	}
+
+	.ui-tag-personal {
+		background: var(--tag-personal);
+		color: var(--tag-personal-text);
+	}
+
+	.ui-tag-school {
+		background: var(--tag-school);
+		color: var(--tag-school-text);
+	}
+
+	.ui-tag-other {
+		background: var(--tag-other);
+		color: var(--tag-other-text);
+	}
+</style>

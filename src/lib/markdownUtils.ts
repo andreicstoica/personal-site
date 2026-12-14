@@ -17,7 +17,8 @@ function formatMarkdownLink(
 export function parseMarkdownContent(
 	content: string,
 ): { title: string; content: string }[] {
-	const sections = content.split(/^# /m).filter(Boolean);
+	const splitRe = /^# /m.test(content) ? /^# /m : /^## /m;
+	const sections = content.split(splitRe).filter(Boolean);
 	return sections.map((section) => {
 		const lines = section.trim().split("\n");
 		const sectionTitle = lines[0] ?? "";

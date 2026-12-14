@@ -11,6 +11,7 @@ primitives:
     300: "#cccccc"
     350: "#c4c4c4"
     400: "#999999"
+    450: "#6f6f6f"
     500: "#666666"
     800: "#272727"
   slate:
@@ -36,7 +37,7 @@ roles:
     color-divider: "gray.350"
     color-text-primary: "gray.800"
     color-text-secondary: "gray.500"
-    color-text-muted: "gray.400"
+    color-text-muted: "gray.450"
     color-text-on-primary: "rgb(var(--white-rgb))"
     color-scrollbar-thumb: "var(--color-text-muted)"
     color-primary: "blue.500"
@@ -72,9 +73,12 @@ roles:
     color-divider: "slate.600"
     color-text-primary: "gray.150"
     color-text-secondary: "gray.300"
+    color-text-muted: "gray.400"
     color-scrollbar-thumb: "var(--color-text-secondary)"
     color-primary-text: "blue.300"
     blend-muted: "plus-lighter"
+    elevation-button-hover: "inset 0 1px 0 rgb(var(--white-rgb) / 0.12), 0 4px 12px rgb(var(--black-rgb) / 0.4)"
+    elevation-guide-launcher: "inset 0 1px 0 rgb(var(--white-rgb) / 0.14), 0 8px 24px rgb(var(--black-rgb) / 0.45)"
     elevation-drawer: "inset 1px 0 0 rgb(var(--white-rgb) / 0.1)"
     drawer-shade: "rgb(var(--black-rgb) / 0.4)"
     elevation-sheet: "inset 0 1px 0 rgb(var(--white-rgb) / 0.08), 0 -12px 36px rgb(var(--black-rgb) / 0.55)"
@@ -98,7 +102,6 @@ tokens:
   spacing-md: "1.5rem"
   spacing-lg: "2rem"
   page-padding-inline: "clamp(1rem, 4vw, 2rem)"
-  radius-md: "0.5rem"
   ease-out: "cubic-bezier(0.23, 1, 0.32, 1)"
   ease-in-out: "cubic-bezier(0.77, 0, 0.175, 1)"
   duration-ui: "180ms"
@@ -166,14 +169,22 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
 - **`--leading-tight`** (`1.25`), **`--leading-normal`** (`1.5`), **`--leading-relaxed`** (`1.58`), **`--tracking-tight`** (`-0.015em`): Line height and display tracking.
   - Use: Tight for headings, normal for UI/body, relaxed for long-form prose.
 
-## Spacing, radius, elevation & motion
+## Spacing, shape & elevation
 
 - **`--spacing-xs`** (`0.5rem`), **`--spacing-sm`** (`1rem`), **`--spacing-md`** (`1.5rem`), **`--spacing-lg`** (`2rem`), **`--page-padding-inline`**: Core layout spacing scale and responsive page gutter.
   - Use: Component padding, gaps, and page margins.
-- **`--radius-md`** (`0.5rem`): Only rounded corner token.
-  - Use: Standalone action buttons (`.btn-primary`, `.btn-secondary`). Everything else stays sharp (`0`).
-- **`--elevation-{button-hover,guide-launcher,gallery-media,drawer,sheet}`**, **`--drawer-shade`**, **`--blend-{on-color,muted}`**: Layered shadows, docked drawer depth, and additive blending on dark/saturated grounds.
+- **Shape (`0` everywhere)**: Every surface, card, button, tag, input, and overlay uses sharp `0` corners.
+  - Avoid: Rounded `border-radius` values on UI controls or cards.
+- **`--elevation-{button-hover,guide-launcher,gallery-media,drawer,sheet}`**, **`--drawer-shade`**: Layered shadows and docked drawer depth (with lit top/edge hairlines in dark mode).
   - Use: Floating controls, lightbox media, docked drawer, mobile sheet.
+
+## Blending & translucency
+
+- **`--blend-muted`** *(light: `normal`, dark: `plus-lighter`)*: Additive blending for dimmed text, icons, and rules on themed surfaces.
+  - Use: Always pair fractional `opacity` (`0 < opacity < 1`) on dimmed text, icons, or hairlines with `mix-blend-mode: var(--blend-muted)` so dark mode blends additively instead of dulling to gray.
+  - Avoid: Bare fractional `opacity` without `mix-blend-mode: var(--blend-muted)`, or raw `mix-blend-mode: plus-lighter` (which clips to white in light mode).
+- **`--blend-on-color`** *(light/dark: `plus-lighter`)*: Additive blending for translucent light text/icons over always-dark or saturated grounds (e.g. lightbox scrim).
+
 ## Motion & timing
 
 - **`--duration-ui`** (`180ms`), **`--duration-drawer`** (`220ms`), **`--duration-media`** (`400ms`), **`--ease-out`**, **`--ease-in-out`**: Standard transition timing.
@@ -183,7 +194,7 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
 
 Reusable design-system components live in:
 
-- `src/components/ui` — `Icon.svelte`, `Icon.astro`
+- `src/components/ui` — `Icon.svelte`, `Icon.astro`, `Button.astro`, `Tag.astro`, `Select.astro`
 - `src/components/gallery` — `MediaGallery.astro`, `ImageGallery.svelte`
 - `src/components/content` — `CollectionPage.astro`, `MarkdownSections.astro`
 

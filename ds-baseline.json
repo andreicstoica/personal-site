@@ -1,5 +1,8 @@
 {
   "src/components/gallery/CrossStitch.svelte": {
+    "ds/blend-mode-opacity": {
+      ".stitch-ply { opacity: 0.55 }": 1
+    },
     "ds/raw-color": {
       "#c7cbd1": 1,
       "rgb(0 0 0 / 0.35)": 1

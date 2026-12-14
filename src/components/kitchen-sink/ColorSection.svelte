@@ -122,6 +122,7 @@
 		{ name: "--gray-300", used: true },
 		{ name: "--gray-350", used: true },
 		{ name: "--gray-400", used: true },
+		{ name: "--gray-450", used: true },
 		{ name: "--gray-500", used: true },
 		{ name: "--gray-800", used: true },
 		{ name: "--slate-600", used: true },

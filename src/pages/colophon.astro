@@ -1,6 +1,8 @@
 ---
 import CollectionPage from "../components/content/CollectionPage.astro";
 import MediaGallery from "../components/gallery/MediaGallery.astro";
+import KitchenSinkSpecimen from "../components/kitchen-sink/KitchenSinkSpecimen.astro";
+import Icon from "../components/ui/Icon.astro";
 import { aboutCrumb } from "../lib/navLinks";
 ---
 
@@ -20,4 +22,82 @@ import { aboutCrumb } from "../lib/navLinks";
       variant="desktop"
     />
   </div>
+
+  <details slot="after" class="colophon-specimen">
+    <summary class="colophon-specimen-toggle">
+      <span class="colophon-specimen-caret">
+        <Icon name="chevron-right" class="size-4 shrink-0" />
+      </span>
+      <span class="colophon-specimen-title">Design system specimen</span>
+      <span class="colophon-specimen-meta">tokens, type, icons &amp; components</span>
+    </summary>
+    <div class="colophon-specimen-body">
+      <KitchenSinkSpecimen showHeader={false} />
+    </div>
+  </details>
 </CollectionPage>
+
+<style>
+  .colophon-specimen {
+    margin-top: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .colophon-specimen-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 2.75rem;
+    padding-block: var(--spacing-xs);
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    color: var(--color-text-primary);
+    transition: color var(--duration-ui) var(--ease-out);
+  }
+
+  .colophon-specimen-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .colophon-specimen-caret {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
+    transition: transform var(--duration-ui) var(--ease-out);
+  }
+
+  .colophon-specimen[open] .colophon-specimen-caret {
+    transform: rotate(90deg);
+  }
+
+  .colophon-specimen-title {
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .colophon-specimen-meta {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+  }
+
+  .colophon-specimen-body {
+    padding-top: var(--spacing-sm);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .colophon-specimen-toggle:hover {
+      color: var(--color-primary-text);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .colophon-specimen-caret,
+    .colophon-specimen-toggle {
+      transition: none;
+    }
+  }
+</style>

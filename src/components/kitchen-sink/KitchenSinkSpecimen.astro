@@ -1,0 +1,76 @@
+---
+import ColorSection from "./ColorSection.svelte";
+import ComponentsSection from "./ComponentsSection.astro";
+import IconsSection from "./IconsSection.svelte";
+import MotionSection from "./MotionSection.svelte";
+import ShapeSection from "./ShapeSection.svelte";
+import ThemeSwitch from "./ThemeSwitch.svelte";
+import TogetherSection from "./TogetherSection.astro";
+import TypeSection from "./TypeSection.svelte";
+
+interface Props {
+	showHeader?: boolean;
+}
+
+const { showHeader = true } = Astro.props;
+---
+
+<div class="ks-specimen">
+	<div class="ks-bar">
+		{
+			showHeader ? (
+				<div class="ks-bar-copy">
+					<h1 class="page-title ks-title">Kitchen Sink</h1>
+					<p class="ks-subtitle">
+						Tokens from <code>DESIGN.md</code> and reusable components from <code>src/components/&#123;ui,gallery,content&#125;</code>.
+					</p>
+				</div>
+			) : (
+				<p class="ks-subtitle">
+					Live tokens from <code>DESIGN.md</code> and reusable components from <code>src/components/&#123;ui,gallery,content&#125;</code>.
+				</p>
+			)
+		}
+		<ThemeSwitch client:load />
+	</div>
+
+	<ColorSection client:load />
+	<TypeSection client:load />
+	<ShapeSection />
+	<MotionSection client:load />
+	<IconsSection client:load />
+	<ComponentsSection />
+	<TogetherSection />
+</div>
+
+<style>
+	.ks-specimen {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.ks-bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--spacing-sm);
+		flex-wrap: wrap;
+		padding-bottom: var(--spacing-md);
+	}
+
+	.ks-bar-copy {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-xs);
+	}
+
+	.ks-title {
+		margin: 0;
+	}
+
+	.ks-subtitle {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+	}
+</style>

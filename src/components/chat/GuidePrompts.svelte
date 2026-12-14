@@ -76,6 +76,7 @@
 
   [data-variant="follow-up"] .guide-prompt-icon {
     opacity: 0.8;
+    mix-blend-mode: var(--blend-muted);
   }
 
   /* Follow-ups: a quiet label, then padded rows with no rules between them.

@@ -2,18 +2,14 @@
 	<h2 id="ks-shape" class="ks-heading">3. Shape &amp; elevation</h2>
 
 	<div class="ks-row">
-		<div class="ks-box ks-sharp">
-			<span class="ks-token">0 (default sharp)</span>
-			<span class="ks-note">Cards, panels, inputs, gallery controls</span>
+		<div class="ks-box">
+			<span class="ks-token">0 (sharp everywhere)</span>
+			<span class="ks-note">Buttons, cards, tags, panels, selects, and gallery controls all share 0px corners.</span>
 		</div>
-		<div class="ks-box ks-rounded">
-			<span class="ks-token">--radius-md</span>
-			<span class="ks-note">Standalone .btn-primary / .btn-secondary</span>
-		</div>
-		<div class="ks-box ks-sharp">
-			<span class="ks-token">Nested: sharp panel + sharp card</span>
+		<div class="ks-box">
+			<span class="ks-token">Nested surfaces</span>
 			<div class="ks-nested-inner">
-				<span class="ks-note">Inner surface (--color-bg-primary)</span>
+				<span class="ks-note">--color-bg-primary inside --color-bg-sunken</span>
 			</div>
 		</div>
 	</div>
@@ -65,14 +61,6 @@
 		padding: var(--spacing-sm);
 		background: var(--color-bg-sunken);
 		border: 1px solid var(--color-divider);
-	}
-
-	.ks-sharp {
-		border-radius: 0;
-	}
-
-	.ks-rounded {
-		border-radius: var(--radius-md);
 	}
 
 	.ks-nested-inner {
