@@ -18,5 +18,6 @@ jobs:
           python-version: "3.12"
       - run: bunx --no-install playwright install --with-deps --only-shell chromium
       - run: bun run verify
+      - run: bun scripts/ds-validate.ts --ci
       - run: bun run fonts --check
       - run: bun run test:smoke

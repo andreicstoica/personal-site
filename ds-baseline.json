@@ -1,0 +1,41 @@
+{
+  "src/components/gallery/CrossStitch.svelte": {
+    "ds/raw-color": {
+      "#c7cbd1": 1,
+      "rgb(0 0 0 / 0.35)": 1
+    }
+  },
+  "src/components/home/ExperienceRow.astro": {
+    "ds/raw-color": {
+      "oklch(0.62 0.08 58)": 1,
+      "oklch(0.63 0.24 27)": 1,
+      "oklch(0.78 0.2 145)": 2,
+      "oklch(0.8 0.17 85)": 1,
+      "oklch(0.86 0.045 75)": 1,
+      "oklch(0.95 0.025 85)": 1
+    }
+  },
+  "src/components/projects/ProjectEnhancedDescription.astro": {
+    "ds/raw-color": {
+      "oklch(0.5 0.15 150 / 0.5)": 1,
+      "oklch(0.72 0.18 150 / 0.9)": 1,
+      "oklch(0.74 0.01 260)": 1,
+      "oklch(0.9 0.12 150 / 0.95)": 1,
+      "oklch(0.92 0.004 90)": 1,
+      "oklch(0.99 0.002 90)": 1
+    }
+  },
+  "src/proto/nav/NavProto.svelte": {
+    "ds/raw-color": {
+      "#fff": 1,
+      "rgba(0, 0, 0, 0.12)": 1,
+      "rgba(0, 0, 0, 0.24)": 1,
+      "rgba(10, 10, 10, 0.82)": 1,
+      "rgba(255, 255, 255, 0.08)": 1,
+      "rgba(255, 255, 255, 0.12)": 1,
+      "rgba(255, 255, 255, 0.4)": 1,
+      "rgba(255, 255, 255, 0.55)": 1,
+      "rgba(255, 255, 255, 0.85)": 1
+    }
+  }
+}
