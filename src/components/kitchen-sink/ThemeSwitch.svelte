@@ -1,0 +1,57 @@
+<script lang="ts">
+	type Mode = "system" | "light" | "dark";
+	let mode = $state<Mode>("system");
+
+	function setMode(next: Mode) {
+		mode = next;
+		if (next === "system") {
+			delete document.documentElement.dataset.theme;
+		} else {
+			document.documentElement.dataset.theme = next;
+		}
+	}
+</script>
+
+<div class="ks-theme-switch" role="group" aria-label="Color mode">
+	{#each (["system", "light", "dark"] as const) as option (option)}
+		<button
+			type="button"
+			class="ks-mode-btn"
+			aria-pressed={mode === option}
+			onclick={() => setMode(option)}
+		>
+			{option}
+		</button>
+	{/each}
+</div>
+
+<style>
+	.ks-theme-switch {
+		display: inline-flex;
+		border: 1px solid var(--color-divider);
+	}
+
+	.ks-mode-btn {
+		min-height: 2.75rem;
+		padding-inline: var(--spacing-sm);
+		background: var(--color-bg-primary);
+		color: var(--color-text-secondary);
+		border: 0;
+		border-right: 1px solid var(--color-divider);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		text-transform: uppercase;
+		transition:
+			background-color var(--duration-ui) var(--ease-out),
+			color var(--duration-ui) var(--ease-out);
+	}
+
+	.ks-mode-btn:last-child {
+		border-right: 0;
+	}
+
+	.ks-mode-btn[aria-pressed="true"] {
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+	}
+</style>

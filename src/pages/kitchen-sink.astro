@@ -1,0 +1,74 @@
+---
+import ColorSection from "../components/kitchen-sink/ColorSection.svelte";
+import ComponentsSection from "../components/kitchen-sink/ComponentsSection.astro";
+import IconsSection from "../components/kitchen-sink/IconsSection.svelte";
+import MotionSection from "../components/kitchen-sink/MotionSection.svelte";
+import ShapeSection from "../components/kitchen-sink/ShapeSection.svelte";
+import ThemeSwitch from "../components/kitchen-sink/ThemeSwitch.svelte";
+import TogetherSection from "../components/kitchen-sink/TogetherSection.astro";
+import TypeSection from "../components/kitchen-sink/TypeSection.svelte";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+if (!import.meta.env.DEV) {
+	return Astro.redirect("/");
+}
+---
+
+<SiteLayout
+	title="Kitchen Sink"
+	description="Live design system inspection page generated from DESIGN.md."
+	showBanner={false}
+>
+	<div class="ks-page">
+		<header class="ks-header">
+			<div class="ks-header-copy">
+				<h1 class="page-title ks-title">Kitchen Sink</h1>
+				<p class="ks-subtitle">
+					Tokens from <code>DESIGN.md</code> and reusable components from <code>src/components/&#123;ui,gallery,content&#125;</code>.
+				</p>
+			</div>
+			<ThemeSwitch client:load />
+		</header>
+
+		<ColorSection client:load />
+		<TypeSection client:load />
+		<ShapeSection />
+		<MotionSection client:load />
+		<IconsSection client:load />
+		<ComponentsSection />
+		<TogetherSection />
+	</div>
+</SiteLayout>
+
+<style>
+	.ks-page {
+		display: flex;
+		flex-direction: column;
+		padding-bottom: var(--spacing-lg);
+	}
+
+	.ks-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--spacing-sm);
+		flex-wrap: wrap;
+		padding-bottom: var(--spacing-md);
+	}
+
+	.ks-header-copy {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-xs);
+	}
+
+	.ks-title {
+		margin: 0;
+	}
+
+	.ks-subtitle {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+	}
+</style>

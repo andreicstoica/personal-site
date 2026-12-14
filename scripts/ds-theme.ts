@@ -96,11 +96,17 @@ export function generateThemeCss(spec: DesignSpec): string {
 	lines.push("}");
 	lines.push("");
 	lines.push("@media (prefers-color-scheme: dark) {");
-	lines.push("\t:root {");
+	lines.push('\t:root:not([data-theme="light"]) {');
 	for (const [role, value] of Object.entries(spec.roles.dark ?? {})) {
 		lines.push(`\t\t--${role}: ${resolveRoleValue(value, primitiveKeys)};`);
 	}
 	lines.push("\t}");
+	lines.push("}");
+	lines.push("");
+	lines.push(':root[data-theme="dark"] {');
+	for (const [role, value] of Object.entries(spec.roles.dark ?? {})) {
+		lines.push(`\t--${role}: ${resolveRoleValue(value, primitiveKeys)};`);
+	}
 	lines.push("}");
 	lines.push("");
 

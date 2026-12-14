@@ -465,6 +465,34 @@ function validateFile(
 	return findings;
 }
 
+async function checkKitchenSinkCoverage(
+	metas: LoadedMeta[],
+): Promise<Finding[]> {
+	const ksPage = join(ROOT, "src/pages/kitchen-sink.astro");
+	if (!existsSync(ksPage)) return [];
+	const ksDir = join(ROOT, "src/components/kitchen-sink");
+	const ksFiles = [ksPage, ...(existsSync(ksDir) ? await walkUiFiles(ksDir) : [])];
+	const combined = (
+		await Promise.all(ksFiles.map((f) => readFile(f, "utf8")))
+	).join("\n");
+
+	const findings: Finding[] = [];
+	for (const loaded of metas) {
+		const componentFile = loaded.file.replace(/\.meta\.ts$/, "");
+		const baseName = componentFile.split("/").pop() ?? loaded.meta.component;
+		if (!combined.includes(baseName) && !combined.includes(loaded.meta.component)) {
+			findings.push({
+				file: relative(ROOT, ksPage),
+				line: 1,
+				rule: "ds/kitchen-sink-coverage",
+				source: componentFile,
+				message: `Reusable component "${componentFile}" is not shown in /kitchen-sink. Import or document it in src/components/kitchen-sink/.`,
+			});
+		}
+	}
+	return findings;
+}
+
 async function checkThemeSync(spec: DesignSpec): Promise<Finding | null> {
 	const expected = generateThemeCss(spec);
 	const actual = existsSync(GENERATED_THEME_PATH)
@@ -689,6 +717,7 @@ async function main() {
 	const findings: Finding[] = [];
 	const themeDrift = await checkThemeSync(spec);
 	if (themeDrift) findings.push(themeDrift);
+	findings.push(...(await checkKitchenSinkCoverage(metas)));
 
 	const checkedFiles = new Set<string>();
 	for (const fullPath of uiFiles) {
