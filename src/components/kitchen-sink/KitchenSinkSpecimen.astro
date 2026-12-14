@@ -1,4 +1,8 @@
 ---
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import Select from "../ui/Select.astro";
+import Tag from "../ui/Tag.astro";
 import ColorSection from "./ColorSection.svelte";
 import ComponentsSection from "./ComponentsSection.astro";
 import IconsSection from "./IconsSection.svelte";
@@ -13,58 +17,287 @@ interface Props {
 }
 
 const { showHeader = true } = Astro.props;
+
+const NAV_GROUPS = [
+	{
+		label: "Foundations",
+		links: [
+			{ href: "#ks-overview", label: "Overview" },
+			{ href: "#ks-color", label: "Colors" },
+			{ href: "#ks-type", label: "Typography" },
+			{ href: "#ks-shape", label: "Shape & elevation" },
+			{ href: "#ks-motion", label: "Motion" },
+			{ href: "#ks-icons", label: "Icons" },
+		],
+	},
+	{
+		label: "Primitives",
+		links: [
+			{ href: "#ks-components", label: "Components" },
+			{ href: "#ks-together", label: "Together" },
+		],
+	},
+] as const;
+
+const PREVIEW_ICONS = [
+	"message",
+	"directions",
+	"book-open",
+	"github",
+	"sun",
+	"moon",
+	"cloud",
+	"coffee",
+	"cpu",
+	"eye",
+] as const;
 ---
 
-<div class="ks-specimen">
-	<div class="ks-bar">
+<div class="ks-shell">
+	<aside class="ks-rail" aria-label="Design system navigation">
+		<div class="ks-rail-inner">
+			<div class="ks-rail-brand">
+				<span class="ks-rail-title">Design System</span>
+				<span class="ks-rail-sub">DESIGN.md · v1</span>
+			</div>
+
+			<nav class="ks-rail-nav">
+				{
+					NAV_GROUPS.map((group) => (
+						<div class="ks-rail-group">
+							<span class="ks-rail-group-label">{group.label}</span>
+							<ul class="ks-rail-list">
+								{group.links.map((item) => (
+									<li>
+										<a href={item.href} class="ks-rail-link">
+											{item.label}
+										</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					))
+				}
+			</nav>
+
+			<div class="ks-rail-footer">
+				<ThemeSwitch client:load />
+			</div>
+		</div>
+	</aside>
+
+	<div class="ks-canvas">
 		{
-			showHeader ? (
-				<div class="ks-bar-copy">
-					<h1 class="page-title ks-title">Kitchen Sink</h1>
+			showHeader && (
+				<header class="ks-canvas-header">
+					<h1 class="page-title ks-no-margin">Design System</h1>
 					<p class="ks-subtitle">
-						Tokens from <code>DESIGN.md</code> and reusable components from <code>src/components/&#123;ui,gallery,content&#125;</code>.
+						Live tokens generated from <code>DESIGN.md</code> and reusable primitives from <code>src/components/&#123;ui,gallery,content&#125;</code>.
 					</p>
-				</div>
-			) : (
-				<p class="ks-subtitle">
-					Live tokens from <code>DESIGN.md</code> and reusable components from <code>src/components/&#123;ui,gallery,content&#125;</code>.
-				</p>
+				</header>
 			)
 		}
-		<ThemeSwitch client:load />
-	</div>
 
-	<ColorSection client:load />
-	<TypeSection client:load />
-	<ShapeSection />
-	<MotionSection client:load />
-	<IconsSection client:load />
-	<ComponentsSection />
-	<TogetherSection />
+		<section id="ks-overview" class="ks-mosaic" aria-label="System overview">
+			<div class="ks-tile ks-tile-control">
+				<a href="#ks-components" class="ks-tile-label ks-tile-link">Controls</a>
+				<div class="ks-tile-center">
+					<div class="ks-tile-inline">
+						<Button variant="primary" href="#ks-components">
+							<Icon name="arrow-right" class="size-4 shrink-0" />
+							Open project
+						</Button>
+						<Select ariaLabel="Sample filter">
+							<option value="">All</option>
+							<option value="work">Work</option>
+						</Select>
+					</div>
+				</div>
+			</div>
+
+			<a href="#ks-type" class="ks-tile ks-tile-type">
+				<span class="ks-tile-label">Typography</span>
+				<div class="ks-tile-center">
+					<span class="ks-tile-serif">
+						The quick brown fox <mark class="ks-tile-mark">jumps</mark> over the lazy dog
+					</span>
+					<span class="ks-tile-mono-meta">Site Geist · Mono · Serif</span>
+				</div>
+			</a>
+
+			<a href="#ks-color" class="ks-tile ks-tile-hero">
+				<span class="ks-tile-label">Identity</span>
+				<div class="ks-tile-center">
+					<span class="ks-hero-title">Site Design<br />System</span>
+					<span class="ks-hero-sub">Sharp 0px geometry · OKLCH dark slate · plus-lighter muted blend</span>
+				</div>
+			</a>
+
+			<a href="#ks-color" class="ks-tile ks-tile-tags">
+				<span class="ks-tile-label">Category tags</span>
+				<div class="ks-tile-center ks-tile-stack">
+					<div class="ks-tile-inline">
+						<Tag variant="work">work</Tag>
+						<Tag variant="personal">personal</Tag>
+					</div>
+					<div class="ks-tile-inline">
+						<Tag variant="school">school</Tag>
+						<Tag variant="other">other</Tag>
+					</div>
+				</div>
+			</a>
+
+			<a href="#ks-motion" class="ks-tile ks-tile-status">
+				<span class="ks-tile-label">Guide status</span>
+				<div class="ks-tile-center">
+					<span class="ks-shimmer-pill">
+						<Icon name="lightbulb" class="size-3 shrink-0" />
+						<span class="guide-shimmer">Worked for 1.8s</span>
+					</span>
+				</div>
+			</a>
+
+			<a href="#ks-icons" class="ks-tile ks-tile-icons">
+				<span class="ks-tile-label">34 Pixelarticons</span>
+				<div class="ks-tile-center">
+					<div class="ks-mini-icons">
+						{
+							PREVIEW_ICONS.map((name) => (
+								<span class="ks-mini-icon">
+									<Icon name={name} class="size-4 shrink-0" />
+								</span>
+							))
+						}
+					</div>
+				</div>
+			</a>
+		</section>
+
+		<ColorSection client:load />
+		<TypeSection client:load />
+		<ShapeSection />
+		<MotionSection client:load />
+		<IconsSection client:load />
+		<ComponentsSection />
+		<TogetherSection />
+	</div>
 </div>
 
 <style>
-	.ks-specimen {
+	.ks-shell {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--spacing-md);
+		align-items: start;
+	}
+
+	@media (width >= 56rem) {
+		.ks-shell {
+			grid-template-columns: 12.5rem minmax(0, 1fr);
+			gap: var(--spacing-lg);
+		}
+	}
+
+	.ks-rail {
+		border: 1px solid var(--color-divider);
+		background: var(--color-bg-sunken);
+	}
+
+	@media (width >= 56rem) {
+		.ks-rail {
+			position: sticky;
+			top: var(--spacing-sm);
+		}
+	}
+
+	.ks-rail-inner {
 		display: flex;
 		flex-direction: column;
-	}
-
-	.ks-bar {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-start;
 		gap: var(--spacing-sm);
-		flex-wrap: wrap;
-		padding-bottom: var(--spacing-md);
+		padding: var(--spacing-sm);
 	}
 
-	.ks-bar-copy {
+	.ks-rail-brand {
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+		padding-bottom: var(--spacing-xs);
+		border-bottom: 1px solid var(--color-divider);
+	}
+
+	.ks-rail-title {
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--color-text-primary);
+	}
+
+	.ks-rail-sub {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+
+	.ks-rail-nav {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+	}
+
+	.ks-rail-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.ks-rail-group-label {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+		text-transform: uppercase;
+	}
+
+	.ks-rail-list {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ks-rail-link {
+		display: block;
+		padding: 0.25rem 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+		text-decoration: none;
+		transition: color var(--duration-ui) var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.ks-rail-link:hover {
+			color: var(--color-text-primary);
+		}
+	}
+
+	.ks-rail-footer {
+		padding-top: var(--spacing-xs);
+		border-top: 1px solid var(--color-divider);
+	}
+
+	.ks-canvas {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.ks-canvas-header {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-xs);
+		padding-bottom: var(--spacing-md);
 	}
 
-	.ks-title {
+	.ks-no-margin {
 		margin: 0;
 	}
 
@@ -72,5 +305,157 @@ const { showHeader = true } = Astro.props;
 		margin: 0;
 		font-size: var(--text-sm);
 		color: var(--color-text-secondary);
+	}
+
+	/* Interfere-inspired bento mosaic, rendered in this site's sharp 0px language */
+	.ks-mosaic {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1px;
+		background: var(--color-divider);
+		border: 1px solid var(--color-divider);
+		margin-bottom: var(--spacing-md);
+	}
+
+	@media (width >= 44rem) {
+		.ks-mosaic {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+
+		.ks-tile-control {
+			grid-column: span 3;
+		}
+
+		.ks-tile-type {
+			grid-column: span 3;
+		}
+
+		.ks-tile-hero {
+			grid-column: span 4;
+			grid-row: span 2;
+		}
+
+		.ks-tile-tags {
+			grid-column: span 2;
+		}
+
+		.ks-tile-status {
+			grid-column: span 2;
+		}
+
+		.ks-tile-icons {
+			grid-column: span 6;
+		}
+	}
+
+	.ks-tile {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+		min-height: 9rem;
+		padding: var(--spacing-sm);
+		background: var(--color-bg-primary);
+		color: var(--color-text-primary);
+		text-decoration: none;
+		transition: background-color var(--duration-ui) var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.ks-tile:hover {
+			background: var(--color-bg-sunken);
+		}
+	}
+
+	.ks-tile-label {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+		text-transform: uppercase;
+	}
+
+	.ks-tile-link {
+		align-self: flex-start;
+		text-decoration: none;
+	}
+
+	.ks-tile-center {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-xs);
+		text-align: center;
+	}
+
+	.ks-tile-stack {
+		gap: var(--spacing-xs);
+	}
+
+	.ks-tile-inline {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-xs);
+		flex-wrap: wrap;
+	}
+
+	.ks-tile-serif {
+		font-family: var(--font-serif);
+		font-size: var(--text-lg);
+		line-height: var(--leading-normal);
+	}
+
+	.ks-tile-mark {
+		padding-inline: 0.25rem;
+		background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+		color: inherit;
+	}
+
+	.ks-tile-mono-meta {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.ks-hero-title {
+		font-size: var(--text-2xl);
+		font-weight: 700;
+		line-height: var(--leading-tight);
+		letter-spacing: var(--tracking-tight);
+	}
+
+	.ks-hero-sub {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.ks-shimmer-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-xs) var(--spacing-sm);
+		border: 1px solid var(--color-divider);
+		background: var(--color-bg-sunken);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.ks-mini-icons {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+		color: var(--color-text-primary);
+	}
+
+	.ks-mini-icon {
+		display: inline-flex;
+		padding: var(--spacing-xs);
+		border: 1px solid var(--color-divider);
+		background: var(--color-bg-sunken);
 	}
 </style>

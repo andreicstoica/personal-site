@@ -27,14 +27,17 @@
 
 <style>
 	.ks-theme-switch {
-		display: inline-flex;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		width: 100%;
 		border: 1px solid var(--color-divider);
+		background: var(--color-bg-sunken);
 	}
 
 	.ks-mode-btn {
-		min-height: 2.75rem;
-		padding-inline: var(--spacing-sm);
-		background: var(--color-bg-primary);
+		min-height: 2.25rem;
+		padding-inline: 0.25rem;
+		background: transparent;
 		color: var(--color-text-secondary);
 		border: 0;
 		border-right: 1px solid var(--color-divider);
@@ -51,7 +54,14 @@
 	}
 
 	.ks-mode-btn[aria-pressed="true"] {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-bg-primary);
+		color: var(--color-text-primary);
+		font-weight: 600;
+	}
+
+	@media (pointer: coarse) {
+		.ks-mode-btn {
+			min-height: 2.75rem;
+		}
 	}
 </style>
