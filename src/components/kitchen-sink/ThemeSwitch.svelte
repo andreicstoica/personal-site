@@ -27,16 +27,16 @@
 
 <style>
 	.ks-theme-switch {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		width: 100%;
+		display: inline-grid;
+		grid-template-columns: repeat(3, auto);
 		border: 1px solid var(--color-divider);
 		background: var(--color-bg-sunken);
+		flex-shrink: 0;
 	}
 
 	.ks-mode-btn {
-		min-height: 2.25rem;
-		padding-inline: 0.25rem;
+		min-height: 2rem;
+		padding-inline: var(--spacing-xs);
 		background: transparent;
 		color: var(--color-text-secondary);
 		border: 0;

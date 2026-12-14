@@ -18,25 +18,15 @@ interface Props {
 
 const { showHeader = true } = Astro.props;
 
-const NAV_GROUPS = [
-	{
-		label: "Foundations",
-		links: [
-			{ href: "#ks-overview", label: "Overview" },
-			{ href: "#ks-color", label: "Colors" },
-			{ href: "#ks-type", label: "Typography" },
-			{ href: "#ks-shape", label: "Shape & elevation" },
-			{ href: "#ks-motion", label: "Motion" },
-			{ href: "#ks-icons", label: "Icons" },
-		],
-	},
-	{
-		label: "Primitives",
-		links: [
-			{ href: "#ks-components", label: "Components" },
-			{ href: "#ks-together", label: "Together" },
-		],
-	},
+const NAV_LINKS = [
+	{ href: "#ks-overview", label: "Overview" },
+	{ href: "#ks-color", label: "Colors" },
+	{ href: "#ks-type", label: "Type" },
+	{ href: "#ks-shape", label: "Shape" },
+	{ href: "#ks-motion", label: "Motion" },
+	{ href: "#ks-icons", label: "Icons" },
+	{ href: "#ks-components", label: "Components" },
+	{ href: "#ks-together", label: "Together" },
 ] as const;
 
 const PREVIEW_ICONS = [
@@ -54,49 +44,33 @@ const PREVIEW_ICONS = [
 ---
 
 <div class="ks-shell">
-	<aside class="ks-rail" aria-label="Design system navigation">
-		<div class="ks-rail-inner">
-			<div class="ks-rail-brand">
-				<span class="ks-rail-title">Design System</span>
-				<span class="ks-rail-sub">DESIGN.md · v1</span>
-			</div>
+	{
+		showHeader && (
+			<header class="ks-canvas-header">
+				<h1 class="page-title ks-no-margin">Design System</h1>
+				<p class="ks-subtitle">
+					Live tokens generated from <code>DESIGN.md</code> and reusable primitives from <code>src/components/&#123;ui,gallery,content&#125;</code>.
+				</p>
+			</header>
+		)
+	}
 
-			<nav class="ks-rail-nav">
-				{
-					NAV_GROUPS.map((group) => (
-						<div class="ks-rail-group">
-							<span class="ks-rail-group-label">{group.label}</span>
-							<ul class="ks-rail-list">
-								{group.links.map((item) => (
-									<li>
-										<a href={item.href} class="ks-rail-link">
-											{item.label}
-										</a>
-									</li>
-								))}
-							</ul>
-						</div>
-					))
-				}
-			</nav>
-
-			<div class="ks-rail-footer">
-				<ThemeSwitch client:load />
-			</div>
-		</div>
-	</aside>
+	<nav class="ks-topbar" aria-label="Design system sections">
+		<ul class="ks-topbar-links">
+			{
+				NAV_LINKS.map((item) => (
+					<li>
+						<a href={item.href} class="ks-topbar-link">
+							{item.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+		<ThemeSwitch client:load />
+	</nav>
 
 	<div class="ks-canvas">
-		{
-			showHeader && (
-				<header class="ks-canvas-header">
-					<h1 class="page-title ks-no-margin">Design System</h1>
-					<p class="ks-subtitle">
-						Live tokens generated from <code>DESIGN.md</code> and reusable primitives from <code>src/components/&#123;ui,gallery,content&#125;</code>.
-					</p>
-				</header>
-			)
-		}
 
 		<section id="ks-overview" class="ks-mosaic" aria-label="System overview">
 			<div class="ks-tile ks-tile-control">
@@ -185,103 +159,52 @@ const PREVIEW_ICONS = [
 
 <style>
 	.ks-shell {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--spacing-md);
-		align-items: start;
-	}
-
-	@media (width >= 56rem) {
-		.ks-shell {
-			grid-template-columns: 12.5rem minmax(0, 1fr);
-			gap: var(--spacing-lg);
-		}
-	}
-
-	.ks-rail {
-		border: 1px solid var(--color-divider);
-		background: var(--color-bg-sunken);
-	}
-
-	@media (width >= 56rem) {
-		.ks-rail {
-			position: sticky;
-			top: var(--spacing-sm);
-		}
-	}
-
-	.ks-rail-inner {
 		display: flex;
 		flex-direction: column;
+		min-width: 0;
+	}
+
+	.ks-topbar {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		gap: var(--spacing-sm);
-		padding: var(--spacing-sm);
-	}
-
-	.ks-rail-brand {
-		display: flex;
-		flex-direction: column;
-		gap: 0.125rem;
-		padding-bottom: var(--spacing-xs);
+		flex-wrap: wrap;
+		padding-block: var(--spacing-xs);
+		margin-bottom: var(--spacing-md);
+		background: var(--color-bg-primary);
+		border-top: 1px solid var(--color-divider);
 		border-bottom: 1px solid var(--color-divider);
 	}
 
-	.ks-rail-title {
-		font-size: var(--text-sm);
-		font-weight: 600;
-		color: var(--color-text-primary);
-	}
-
-	.ks-rail-sub {
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		color: var(--color-text-muted);
-	}
-
-	.ks-rail-nav {
+	.ks-topbar-links {
 		display: flex;
-		flex-direction: column;
+		align-items: center;
 		gap: var(--spacing-sm);
-	}
-
-	.ks-rail-group {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-
-	.ks-rail-group-label {
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		color: var(--color-text-muted);
-		text-transform: uppercase;
-	}
-
-	.ks-rail-list {
-		display: flex;
-		flex-direction: column;
+		flex-wrap: wrap;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.ks-rail-link {
-		display: block;
-		padding: 0.25rem 0;
-		font-size: var(--text-sm);
+	.ks-topbar-link {
+		display: inline-block;
+		padding-block: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
 		color: var(--color-text-secondary);
+		text-transform: uppercase;
 		text-decoration: none;
 		transition: color var(--duration-ui) var(--ease-out);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.ks-rail-link:hover {
+		.ks-topbar-link:hover {
 			color: var(--color-text-primary);
 		}
-	}
-
-	.ks-rail-footer {
-		padding-top: var(--spacing-xs);
-		border-top: 1px solid var(--color-divider);
 	}
 
 	.ks-canvas {
