@@ -235,6 +235,18 @@ const PREVIEW_ICONS = [
 		transition: color var(--duration-ui) var(--ease-out);
 	}
 
+	.ks-topbar-link[aria-current="location"] {
+		color: var(--color-primary-text);
+		text-decoration: underline;
+		text-decoration-style: solid;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.3em;
+	}
+
+	.ks-canvas :global([id^="ks-"]) {
+		scroll-margin-top: 4rem;
+	}
+
 	@media (width >= 48rem) {
 		.ks-topbar {
 			justify-content: space-between;
@@ -438,3 +450,74 @@ const PREVIEW_ICONS = [
 		background: var(--color-bg-sunken);
 	}
 </style>
+
+<script>
+	function initSpecimenToc() {
+		const topbar = document.querySelector<HTMLElement>(".ks-topbar");
+		if (!topbar || topbar.dataset.tocBound === "true") return;
+		topbar.dataset.tocBound = "true";
+
+		const links = [...topbar.querySelectorAll<HTMLAnchorElement>(".ks-topbar-link")];
+		const targets = links
+			.map((link) => {
+				const id = link.getAttribute("href")?.slice(1);
+				const el = id ? document.getElementById(id) : null;
+				return el ? { link, el } : null;
+			})
+			.filter((entry): entry is { link: HTMLAnchorElement; el: HTMLElement } => entry !== null);
+
+		if (targets.length === 0) return;
+
+		const scroller = topbar.closest<HTMLElement>("[data-page-scroll]") ?? window;
+		let activeLink: HTMLAnchorElement | null = null;
+		let rafId = 0;
+
+		function update() {
+			rafId = 0;
+			if (!topbar) return;
+			const barRect = topbar.getBoundingClientRect();
+			if (barRect.height === 0) return;
+
+			const threshold = barRect.bottom + 24;
+			let next = targets[0]?.link ?? null;
+			for (const { link, el } of targets) {
+				if (el.getBoundingClientRect().top <= threshold) {
+					next = link;
+				}
+			}
+
+			if (!next || next === activeLink) return;
+			if (activeLink) activeLink.removeAttribute("aria-current");
+			next.setAttribute("aria-current", "location");
+			activeLink = next;
+
+			// Keep active link visible in the horizontal scrolling mobile topbar.
+			if (topbar.scrollWidth > topbar.clientWidth) {
+				const linkRect = next.getBoundingClientRect();
+				const pad = 16;
+				if (linkRect.left < barRect.left + pad || linkRect.right > barRect.right - pad) {
+					const targetLeft =
+						topbar.scrollLeft + (linkRect.left - barRect.left) - barRect.width * 0.35;
+					const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+					topbar.scrollTo({
+						left: Math.max(0, targetLeft),
+						behavior: reduced ? "auto" : "smooth",
+					});
+				}
+			}
+		}
+
+		function schedule() {
+			if (!rafId) rafId = requestAnimationFrame(update);
+		}
+
+		scroller.addEventListener("scroll", schedule, { passive: true });
+		window.addEventListener("resize", schedule, { passive: true });
+		const details = topbar.closest("details");
+		details?.addEventListener("toggle", schedule);
+		schedule();
+	}
+
+	initSpecimenToc();
+	document.addEventListener("astro:page-load", initSpecimenToc);
+</script>
