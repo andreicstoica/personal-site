@@ -170,11 +170,10 @@ const PREVIEW_ICONS = [
 		min-width: 0;
 		background: var(--color-bg-primary);
 		color: var(--color-text-primary);
-	}
-
-	.ks-shell[data-theme] {
-		padding: var(--spacing-sm);
-		border: 1px solid var(--color-divider);
+		width: calc(100% + var(--page-padding-inline) * 2);
+		margin-inline: calc(var(--page-padding-inline) * -1);
+		padding-inline: var(--page-padding-inline);
+		box-sizing: border-box;
 	}
 
 	.ks-topbar {
