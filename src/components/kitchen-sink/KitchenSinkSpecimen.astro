@@ -204,6 +204,14 @@ const PREVIEW_ICONS = [
 		transition: color var(--duration-ui) var(--ease-out);
 	}
 
+	@media (pointer: coarse) {
+		.ks-topbar-link {
+			display: inline-flex;
+			align-items: center;
+			min-height: 2.75rem;
+		}
+	}
+
 	@media (hover: hover) and (pointer: fine) {
 		.ks-topbar-link:hover {
 			color: var(--color-text-primary);

@@ -355,8 +355,10 @@ function validateFile(
 		}
 	}
 
-	// 2. var(--...) references across the whole file
-	for (const m of content.matchAll(/var\(\s*(--[a-z0-9-]+)\s*[,)]/g)) {
+	// 2. var(--...) and Tailwind v4 -(--...) token references across the whole file
+	for (const m of content.matchAll(
+		/(?:var\(|[a-z0-9]-)\(\s*(--[a-z0-9-]+)\s*[,)]/g,
+	)) {
 		const token = m[1];
 		if (!token) continue;
 		const line = lineNumberAt(content, m.index ?? 0);

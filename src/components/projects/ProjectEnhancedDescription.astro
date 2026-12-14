@@ -13,19 +13,26 @@ const htmlContent = renderMarkdown(processedDescription);
 ---
 
 <div class="project-enhanced-description">
-  <div class="text-pretty text-sm leading-(--leading-normal) text-(--color-text-description)">
+  <div class="project-enhanced-body text-pretty text-sm">
     <div set:html={htmlContent} />
   </div>
 </div>
 
 <style>
+  .project-enhanced-body {
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+
   /* Project cross-references match the description; the dotted underline carries the affordance. */
   .project-enhanced-description :global(.project-link) {
     color: inherit;
   }
 
-  .project-enhanced-description :global(.project-link:hover) {
-    color: var(--color-text-primary);
+  @media (hover: hover) and (pointer: fine) {
+    .project-enhanced-description :global(.project-link:hover) {
+      color: var(--color-text-primary);
+    }
   }
 
   .project-enhanced-description :global(.project-link:focus:not(:focus-visible)) {

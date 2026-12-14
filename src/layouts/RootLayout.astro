@@ -56,6 +56,8 @@ const ogImage = new URL("/og.png", Astro.site);
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fefefe" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#24272c" />
     {
       preloads.map((href) => (
         <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
