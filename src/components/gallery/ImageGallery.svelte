@@ -52,6 +52,7 @@
   let stripTouch: { id: number; x: number; y: number; scrollLeft: number; moved: boolean } | null =
     null;
   let suppressThumbClick = false;
+  let suppressTimer: ReturnType<typeof setTimeout> | null = null;
 
   const current = $derived(index === null ? null : (images[index] ?? null));
   const hasCarousel = $derived(images.length > 1);
@@ -258,6 +259,10 @@
 
   function onStripPointerDown(event: PointerEvent) {
     suppressThumbClick = false;
+    if (suppressTimer) {
+      clearTimeout(suppressTimer);
+      suppressTimer = null;
+    }
     if (event.pointerType === "mouse" || !event.isPrimary) return;
     const strip = event.currentTarget as HTMLElement;
     stripTouch = {
@@ -283,7 +288,13 @@
 
   function onStripPointerEnd(event: PointerEvent) {
     if (!stripTouch || event.pointerId !== stripTouch.id) return;
-    if (stripTouch.moved) suppressThumbClick = true;
+    if (stripTouch.moved) {
+      suppressThumbClick = true;
+      suppressTimer = setTimeout(() => {
+        suppressThumbClick = false;
+        suppressTimer = null;
+      }, 400);
+    }
     stripTouch = null;
   }
 
@@ -292,8 +303,12 @@
   }
 
   function onThumbClick(i: number, event: MouseEvent) {
-    if (suppressThumbClick) {
+    if (event.detail !== 0 && suppressThumbClick) {
       suppressThumbClick = false;
+      if (suppressTimer) {
+        clearTimeout(suppressTimer);
+        suppressTimer = null;
+      }
       event.preventDefault();
       return;
     }

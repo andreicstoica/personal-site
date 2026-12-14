@@ -458,10 +458,14 @@ const PREVIEW_ICONS = [
 </style>
 
 <script>
+	let teardownToc: (() => void) | null = null;
+
 	function initSpecimenToc() {
+		teardownToc?.();
+		teardownToc = null;
+
 		const topbar = document.querySelector<HTMLElement>(".ks-topbar");
-		if (!topbar || topbar.dataset.tocBound === "true") return;
-		topbar.dataset.tocBound = "true";
+		if (!topbar) return;
 
 		const links = [...topbar.querySelectorAll<HTMLAnchorElement>(".ks-topbar-link")];
 		const targets = links
@@ -522,8 +526,23 @@ const PREVIEW_ICONS = [
 		const details = topbar.closest("details");
 		details?.addEventListener("toggle", schedule);
 		schedule();
+
+		teardownToc = () => {
+			if (rafId) cancelAnimationFrame(rafId);
+			scroller.removeEventListener("scroll", schedule);
+			window.removeEventListener("resize", schedule);
+			details?.removeEventListener("toggle", schedule);
+		};
 	}
 
+	const tocScope = window as Window & { __specimenTocInstalled?: boolean };
+	if (!tocScope.__specimenTocInstalled) {
+		tocScope.__specimenTocInstalled = true;
+		document.addEventListener("astro:before-swap", () => {
+			teardownToc?.();
+			teardownToc = null;
+		});
+		document.addEventListener("astro:page-load", initSpecimenToc);
+	}
 	initSpecimenToc();
-	document.addEventListener("astro:page-load", initSpecimenToc);
 </script>
