@@ -1,0 +1,154 @@
+---
+import MarkdownSections from "../content/MarkdownSections.astro";
+import ImageGallery from "../gallery/ImageGallery.svelte";
+import MediaGallery from "../gallery/MediaGallery.astro";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import Select from "../ui/Select.astro";
+import Tag from "../ui/Tag.astro";
+
+const sampleMarkdown = `# Stack layout
+
+A short section rendered by MarkdownSections with [an inline link](/about) and a list:
+
+- First real item from the site
+- Second item that wraps onto another line when the viewport narrows to 390px
+
+# Grid layout
+
+Paired headings sit side by side on wide viewports and stack cleanly on phones.`;
+---
+
+<section class="ks-section" aria-labelledby="ks-components">
+	<h2 id="ks-components" class="ks-heading">6. Components</h2>
+
+	<div class="ks-grid">
+		<div class="ks-cell">
+			<span class="ks-label">Button.astro &amp; Select.astro (shared 44px height, 0px corners)</span>
+			<div class="ks-inline ks-wrap">
+				<Button variant="primary">
+					<Icon name="github" class="size-4 shrink-0" />
+					View source on GitHub
+				</Button>
+				<Button variant="secondary">Read project notes</Button>
+				<Button variant="personal">Personal project</Button>
+				<Button variant="secondary" disabled>Saving changes</Button>
+				<Select ariaLabel="Filter experience by type">
+					<option value="">All</option>
+					<option value="work">Work</option>
+					<option value="personal">Personal</option>
+				</Select>
+			</div>
+		</div>
+
+		<div class="ks-cell">
+			<span class="ks-label">Tag.astro (all category variants)</span>
+			<div class="ks-inline ks-wrap">
+				<Tag variant="neutral">TypeScript, Svelte</Tag>
+				<Tag variant="work">work</Tag>
+				<Tag variant="personal">personal</Tag>
+				<Tag variant="school">school</Tag>
+				<Tag variant="other">other</Tag>
+			</div>
+		</div>
+
+		<div class="ks-cell">
+			<span class="ks-label">Icon.astro (sizes; Icon.svelte shown in section 5)</span>
+			<div class="ks-inline">
+				<Icon name="directions" class="size-3 shrink-0" />
+				<Icon name="directions" class="size-4 shrink-0" />
+				<Icon name="directions" class="size-5 shrink-0" />
+			</div>
+		</div>
+
+		<div class="ks-cell">
+			<span class="ks-label">MediaGallery.astro (empty vs populated lightbox)</span>
+			<MediaGallery images={[]} experienceName="Empty gallery" />
+			<p class="ks-note">Empty images[] renders nothing. Populated gallery opens the fullscreen lightbox on click:</p>
+			<MediaGallery
+				images={["about.webp", "timbers.webp"]}
+				experienceName="About photos"
+				variant="desktop"
+			/>
+		</div>
+
+		<div class="ks-cell">
+			<span class="ks-label">ImageGallery.svelte (direct pre-resolved single item)</span>
+			<ImageGallery
+				client:visible
+				images={[{ kind: "image", src: "/images/about.webp", alt: "Andrei portrait", width: 1200, height: 800 }]}
+				experienceName="Direct ImageGallery"
+				variant="desktop"
+			/>
+		</div>
+
+		<div class="ks-cell">
+			<span class="ks-label">MarkdownSections.astro (grid)</span>
+			<MarkdownSections body={sampleMarkdown} layout="grid" />
+		</div>
+
+		<div class="ks-cell">
+			<span class="ks-label">CollectionPage.astro (full-page shell)</span>
+			<p class="ks-note">
+				CollectionPage owns SiteLayout + ContentDocument + MarkdownSections, so it cannot be nested inside another SiteLayout.
+				Inspect live instances at <a href="/about">/about</a>, <a href="/canon">/canon</a>, and <a href="/colophon">/colophon</a>.
+			</p>
+		</div>
+	</div>
+</section>
+
+<style>
+	.ks-section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+		padding-block: var(--spacing-md);
+		border-top: 1px solid var(--color-divider);
+	}
+
+	.ks-heading {
+		font-size: var(--text-lg);
+		font-weight: 600;
+		margin: 0;
+	}
+
+	.ks-grid {
+		display: grid;
+		border: 1px solid var(--color-divider);
+	}
+
+	.ks-cell {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-sm);
+		border-bottom: 1px solid var(--color-divider);
+		min-width: 0;
+	}
+
+	.ks-cell:last-child {
+		border-bottom: 0;
+	}
+
+	.ks-label {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.ks-note {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+	}
+
+	.ks-inline {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+	}
+
+	.ks-wrap {
+		flex-wrap: wrap;
+	}
+</style>

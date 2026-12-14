@@ -1,0 +1,548 @@
+---
+import { pixelarticons } from "../../icons/pixelarticons";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import Select from "../ui/Select.astro";
+import Tag from "../ui/Tag.astro";
+import ColorSection from "./ColorSection.svelte";
+import ComponentsSection from "./ComponentsSection.astro";
+import IconsSection from "./IconsSection.svelte";
+import MotionSection from "./MotionSection.svelte";
+import ShapeSection from "./ShapeSection.svelte";
+import ThemeSwitch from "./ThemeSwitch.svelte";
+import TogetherSection from "./TogetherSection.astro";
+import TypeSection from "./TypeSection.svelte";
+
+interface Props {
+	showHeader?: boolean;
+}
+
+const { showHeader = true } = Astro.props;
+
+const NAV_LINKS = [
+	{ href: "#ks-overview", label: "Overview" },
+	{ href: "#ks-color", label: "Colors" },
+	{ href: "#ks-type", label: "Type" },
+	{ href: "#ks-shape", label: "Shape" },
+	{ href: "#ks-motion", label: "Motion" },
+	{ href: "#ks-icons", label: "Icons" },
+	{ href: "#ks-components", label: "Components" },
+	{ href: "#ks-together", label: "Together" },
+] as const;
+
+const ICON_COUNT = Object.keys(pixelarticons).length;
+
+const PREVIEW_ICONS = [
+	"message",
+	"directions",
+	"book-open",
+	"github",
+	"sun",
+	"moon",
+	"cloud",
+	"coffee",
+	"cpu",
+	"eye",
+] as const;
+---
+
+<div class="ks-shell">
+	{
+		showHeader && (
+			<header class="ks-canvas-header">
+				<h1 class="page-title ks-no-margin">Design System</h1>
+				<p class="ks-subtitle">
+					Live tokens generated from <code>DESIGN.md</code> and reusable primitives from <code>src/components/&#123;ui,gallery,content&#125;</code>.
+				</p>
+			</header>
+		)
+	}
+
+	<nav class="ks-topbar" aria-label="Design system sections">
+		<div class="ks-topbar-theme">
+			<ThemeSwitch client:load />
+		</div>
+		<span class="ks-topbar-sep" aria-hidden="true"></span>
+		<ul class="ks-topbar-links">
+			{
+				NAV_LINKS.map((item) => (
+					<li>
+						<a href={item.href} class="ks-topbar-link">
+							{item.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+
+	<div class="ks-canvas">
+
+		<section id="ks-overview" class="ks-mosaic" aria-label="System overview">
+			<div class="ks-tile ks-tile-control">
+				<a href="#ks-components" class="ks-tile-label ks-tile-link">Controls</a>
+				<div class="ks-tile-center">
+					<div class="ks-tile-inline">
+						<Button variant="primary" href="#ks-components">
+							<Icon name="arrow-right" class="size-4 shrink-0" />
+							Open project
+						</Button>
+						<Select ariaLabel="Sample filter">
+							<option value="">All</option>
+							<option value="work">Work</option>
+						</Select>
+					</div>
+				</div>
+			</div>
+
+			<a href="#ks-type" class="ks-tile ks-tile-type">
+				<span class="ks-tile-label">Typography</span>
+				<div class="ks-tile-center">
+					<span class="ks-tile-serif">
+						The quick brown fox <mark class="ks-tile-mark">jumps</mark> over the lazy dog
+					</span>
+					<span class="ks-tile-mono-meta">Site Geist · Mono · Serif</span>
+				</div>
+			</a>
+
+			<a href="#ks-color" class="ks-tile ks-tile-hero">
+				<span class="ks-tile-label">Identity</span>
+				<div class="ks-tile-center">
+					<span class="ks-hero-title">Site Design<br />System</span>
+					<span class="ks-hero-sub">Sharp 0px geometry · OKLCH dark slate · plus-lighter muted blend</span>
+				</div>
+			</a>
+
+			<a href="#ks-color" class="ks-tile ks-tile-tags">
+				<span class="ks-tile-label">Category tags</span>
+				<div class="ks-tile-center">
+					<div class="ks-tile-inline">
+						<Tag variant="work">work</Tag>
+						<Tag variant="personal">personal</Tag>
+					</div>
+					<div class="ks-tile-inline">
+						<Tag variant="school">school</Tag>
+						<Tag variant="other">other</Tag>
+					</div>
+				</div>
+			</a>
+
+			<a href="#ks-motion" class="ks-tile ks-tile-status">
+				<span class="ks-tile-label">Guide status</span>
+				<div class="ks-tile-center">
+					<span class="ks-shimmer-pill">
+						<Icon name="lightbulb" class="size-3 shrink-0" />
+						<span class="guide-shimmer">Worked for 1.8s</span>
+					</span>
+				</div>
+			</a>
+
+			<a href="#ks-icons" class="ks-tile ks-tile-icons">
+				<span class="ks-tile-label">{ICON_COUNT} Pixelarticons</span>
+				<div class="ks-tile-center">
+					<div class="ks-mini-icons">
+						{
+							PREVIEW_ICONS.map((name) => (
+								<span class="ks-mini-icon">
+									<Icon name={name} class="size-4 shrink-0" />
+								</span>
+							))
+						}
+					</div>
+				</div>
+			</a>
+		</section>
+
+		<ColorSection client:load />
+		<TypeSection client:load />
+		<ShapeSection />
+		<MotionSection client:load />
+		<IconsSection />
+		<ComponentsSection />
+		<TogetherSection />
+	</div>
+</div>
+
+<style>
+	.ks-shell {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		background: var(--color-bg-primary);
+		color: var(--color-text-primary);
+		width: calc(100% + var(--page-padding-inline) * 2);
+		margin-inline: calc(var(--page-padding-inline) * -1);
+		padding-inline: var(--page-padding-inline);
+		box-sizing: border-box;
+	}
+
+	.ks-topbar {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+		touch-action: pan-x pan-y;
+		padding-block: var(--spacing-xs);
+		margin-bottom: var(--spacing-md);
+		background: var(--color-bg-primary);
+		border-top: 1px solid var(--color-divider);
+		border-bottom: 1px solid var(--color-divider);
+	}
+
+	.ks-topbar::-webkit-scrollbar {
+		display: none;
+	}
+
+	@media (width < 48rem) {
+		.ks-topbar {
+			width: calc(100% + var(--page-padding-inline) * 2);
+			margin-inline: calc(var(--page-padding-inline) * -1);
+			padding-inline: var(--page-padding-inline);
+			box-sizing: border-box;
+		}
+	}
+
+	.ks-topbar-theme {
+		flex-shrink: 0;
+	}
+
+	.ks-topbar-sep {
+		flex-shrink: 0;
+		width: 1px;
+		height: 1.25rem;
+		background: var(--color-divider);
+	}
+
+	.ks-topbar-links {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+		flex-wrap: nowrap;
+		flex-shrink: 0;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ks-topbar-link {
+		display: inline-block;
+		padding-block: 0.25rem;
+		white-space: nowrap;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+		text-transform: uppercase;
+		text-decoration: none;
+		transition: color var(--duration-ui) var(--ease-out);
+	}
+
+	.ks-topbar-link[aria-current="location"] {
+		color: var(--color-primary-text);
+		text-decoration: underline;
+		text-decoration-style: solid;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.3em;
+	}
+
+	.ks-canvas :global([id^="ks-"]) {
+		scroll-margin-top: 4rem;
+	}
+
+	@media (width >= 48rem) {
+		.ks-topbar {
+			justify-content: space-between;
+		}
+
+		.ks-topbar-theme {
+			order: 2;
+		}
+
+		.ks-topbar-sep {
+			display: none;
+		}
+
+		.ks-topbar-links {
+			order: 1;
+		}
+	}
+
+	@media (pointer: coarse) {
+		.ks-topbar-link {
+			display: inline-flex;
+			align-items: center;
+			min-height: 2.75rem;
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.ks-topbar-link:hover {
+			color: var(--color-text-primary);
+		}
+	}
+
+	.ks-canvas {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.ks-canvas-header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-xs);
+		padding-bottom: var(--spacing-md);
+	}
+
+	.ks-no-margin {
+		margin: 0;
+	}
+
+	.ks-subtitle {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+	}
+
+	/* Interfere-inspired bento mosaic, rendered in this site's sharp 0px language */
+	.ks-mosaic {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1px;
+		background: var(--color-divider);
+		border: 1px solid var(--color-divider);
+		margin-bottom: var(--spacing-md);
+	}
+
+	@media (width >= 44rem) {
+		.ks-mosaic {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+
+		.ks-tile-control {
+			grid-column: span 3;
+		}
+
+		.ks-tile-type {
+			grid-column: span 3;
+		}
+
+		.ks-tile-hero {
+			grid-column: span 4;
+			grid-row: span 2;
+		}
+
+		.ks-tile-tags {
+			grid-column: span 2;
+		}
+
+		.ks-tile-status {
+			grid-column: span 2;
+		}
+
+		.ks-tile-icons {
+			grid-column: span 6;
+		}
+	}
+
+	.ks-tile {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+		min-height: 9rem;
+		padding: var(--spacing-sm);
+		background: var(--color-bg-primary);
+		color: var(--color-text-primary);
+		text-decoration: none;
+		transition: background-color var(--duration-ui) var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.ks-tile:hover {
+			background: var(--color-bg-sunken);
+		}
+	}
+
+	.ks-tile-label {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+		text-transform: uppercase;
+	}
+
+	.ks-tile-link {
+		align-self: flex-start;
+		text-decoration: none;
+	}
+
+	.ks-tile-center {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-xs);
+		text-align: center;
+	}
+
+	.ks-tile-inline {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-xs);
+		flex-wrap: wrap;
+	}
+
+	.ks-tile-serif {
+		font-family: var(--font-serif);
+		font-size: var(--text-lg);
+		line-height: var(--leading-normal);
+	}
+
+	.ks-tile-mark {
+		padding-inline: 0.25rem;
+		background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+		color: inherit;
+	}
+
+	.ks-tile-mono-meta {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.ks-hero-title {
+		font-size: var(--text-2xl);
+		font-weight: 700;
+		line-height: var(--leading-tight);
+		letter-spacing: var(--tracking-tight);
+	}
+
+	.ks-hero-sub {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.ks-shimmer-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-xs) var(--spacing-sm);
+		border: 1px solid var(--color-divider);
+		background: var(--color-bg-sunken);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.ks-mini-icons {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+		color: var(--color-text-primary);
+	}
+
+	.ks-mini-icon {
+		display: inline-flex;
+		padding: var(--spacing-xs);
+		border: 1px solid var(--color-divider);
+		background: var(--color-bg-sunken);
+	}
+</style>
+
+<script>
+	let teardownToc: (() => void) | null = null;
+
+	function initSpecimenToc() {
+		teardownToc?.();
+		teardownToc = null;
+
+		const topbar = document.querySelector<HTMLElement>(".ks-topbar");
+		if (!topbar) return;
+
+		const links = [...topbar.querySelectorAll<HTMLAnchorElement>(".ks-topbar-link")];
+		const targets = links
+			.map((link) => {
+				const id = link.getAttribute("href")?.slice(1);
+				const el = id ? document.getElementById(id) : null;
+				return el ? { link, el } : null;
+			})
+			.filter((entry): entry is { link: HTMLAnchorElement; el: HTMLElement } => entry !== null);
+
+		if (targets.length === 0) return;
+
+		const scroller = topbar.closest<HTMLElement>("[data-page-scroll]") ?? window;
+		let activeLink: HTMLAnchorElement | null = null;
+		let rafId = 0;
+
+		function update() {
+			rafId = 0;
+			if (!topbar) return;
+			const barRect = topbar.getBoundingClientRect();
+			if (barRect.height === 0) return;
+
+			const threshold = barRect.bottom + 24;
+			let next = targets[0]?.link ?? null;
+			for (const { link, el } of targets) {
+				if (el.getBoundingClientRect().top <= threshold) {
+					next = link;
+				}
+			}
+
+			if (!next || next === activeLink) return;
+			if (activeLink) activeLink.removeAttribute("aria-current");
+			next.setAttribute("aria-current", "location");
+			activeLink = next;
+
+			// Keep active link visible in the horizontal scrolling mobile topbar.
+			if (topbar.scrollWidth > topbar.clientWidth) {
+				const linkRect = next.getBoundingClientRect();
+				const pad = 16;
+				if (linkRect.left < barRect.left + pad || linkRect.right > barRect.right - pad) {
+					const targetLeft =
+						topbar.scrollLeft + (linkRect.left - barRect.left) - barRect.width * 0.35;
+					const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+					topbar.scrollTo({
+						left: Math.max(0, targetLeft),
+						behavior: reduced ? "auto" : "smooth",
+					});
+				}
+			}
+		}
+
+		function schedule() {
+			if (!rafId) rafId = requestAnimationFrame(update);
+		}
+
+		scroller.addEventListener("scroll", schedule, { passive: true });
+		window.addEventListener("resize", schedule, { passive: true });
+		const details = topbar.closest("details");
+		details?.addEventListener("toggle", schedule);
+		schedule();
+
+		teardownToc = () => {
+			if (rafId) cancelAnimationFrame(rafId);
+			scroller.removeEventListener("scroll", schedule);
+			window.removeEventListener("resize", schedule);
+			details?.removeEventListener("toggle", schedule);
+		};
+	}
+
+	const tocScope = window as Window & { __specimenTocInstalled?: boolean };
+	if (!tocScope.__specimenTocInstalled) {
+		tocScope.__specimenTocInstalled = true;
+		document.addEventListener("astro:before-swap", () => {
+			teardownToc?.();
+			teardownToc = null;
+		});
+		document.addEventListener("astro:page-load", initSpecimenToc);
+	}
+	initSpecimenToc();
+</script>

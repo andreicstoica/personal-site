@@ -103,7 +103,7 @@ const egg = rowEasterEgg(experience.name);
     <div class="col-span-5">
       <div class="grid grid-cols-5 gap-x-4 xl:gap-x-6 mb-4 text-pretty">
         <div class="col-span-2">
-          <div class="row-role text-sm leading-[1.6]" style={displayRowStyle(experience.name)}>
+          <div class="row-role row-cell-leading text-sm" style={displayRowStyle(experience.name)}>
             {experience.role}
           </div>
         </div>
@@ -111,7 +111,7 @@ const egg = rowEasterEgg(experience.name);
         <div class="col-span-2 leading-none">
           <span class="block overflow-hidden">
             <span
-              class="row-chip type-label text-sm leading-[1.6] bg-(--color-bg-secondary) p-0.75 box-decoration-clone [-webkit-box-decoration-break:clone]"
+              class="row-chip row-cell-leading row-chip-clone type-label text-sm bg-(--color-bg-secondary) p-0.75 box-decoration-clone"
               style={displayRowStyle(experience.name)}
             >
               {experience.tags.join(", ")}
@@ -120,7 +120,7 @@ const egg = rowEasterEgg(experience.name);
         </div>
 
         <div class="col-span-1">
-          <div class="type-label text-sm leading-[1.6] tabular-nums tracking-[-0.02em] text-end mr-2">
+          <div class="row-date row-cell-leading type-label text-sm tabular-nums text-end mr-2">
             {formatDateRange(experience.startDate, experience.endDate)}
           </div>
         </div>
@@ -179,6 +179,18 @@ const egg = rowEasterEgg(experience.name);
      token. */
   .experience-row {
     border-top-color: var(--color-divider);
+  }
+
+  .row-cell-leading {
+    line-height: 1.6;
+  }
+
+  .row-chip-clone {
+    -webkit-box-decoration-break: clone;
+  }
+
+  .row-date {
+    letter-spacing: -0.02em;
   }
 
   /* LumberSans ships taller ascent metrics than the body face, so its chips paint

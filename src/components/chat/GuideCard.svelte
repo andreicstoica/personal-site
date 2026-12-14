@@ -27,10 +27,12 @@
     <span class="guide-card-title">{card.title}</span>
     <span class="guide-card-meta" class:guide-shimmer={card.active}>{card.meta}</span>
   </span>
-  <Icon
-    name={card.external ? "external-link" : "arrow-right"}
-    class="guide-card-go size-3 shrink-0"
-  />
+  <span class="guide-card-go">
+    <Icon
+      name={card.external ? "external-link" : "arrow-right"}
+      class="size-3 shrink-0"
+    />
+  </span>
   {#if card.external}<span class="sr-only">(opens in a new tab)</span>{/if}
 </a>
 
@@ -75,14 +77,16 @@
     line-height: 1.125rem;
   }
 
-  .guide-card :global(.guide-card-go) {
+  .guide-card-go {
+    display: inline-flex;
+    flex-shrink: 0;
     opacity: 0.6;
     mix-blend-mode: var(--blend-muted);
-    transition: opacity 150ms var(--ease-out);
+    transition: opacity var(--duration-ui) var(--ease-out);
   }
 
   .guide-card:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-primary-text);
     outline-offset: 2px;
   }
 
@@ -91,14 +95,14 @@
       border-color: var(--color-text-muted);
     }
 
-    .guide-card:hover :global(.guide-card-go) {
+    .guide-card:hover .guide-card-go {
       opacity: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .guide-card,
-    .guide-card :global(.guide-card-go) {
+    .guide-card-go {
       transition: none;
     }
   }

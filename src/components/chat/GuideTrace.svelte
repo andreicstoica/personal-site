@@ -32,12 +32,16 @@
     onclick={() => (open = !open)}
   >
     {#if live}
-      <Icon
-        name={active?.icon ?? "lightbulb"}
-        class="guide-trace-mark size-3 shrink-0"
-      />
+      <span class="guide-trace-mark">
+        <Icon
+          name={active?.icon ?? "lightbulb"}
+          class="size-3 shrink-0"
+        />
+      </span>
     {:else}
-      <Icon name="chevron-right" class="guide-trace-caret size-3 shrink-0" />
+      <span class="guide-trace-caret">
+        <Icon name="chevron-right" class="size-3 shrink-0" />
+      </span>
     {/if}
     <span class="guide-trace-summary" class:guide-shimmer={live}>{summary}</span>
     {#if live && active?.tool}
@@ -75,7 +79,9 @@
     inset: -0.8125rem -0.25rem;
   }
 
-  .guide-trace-toggle :global(.guide-trace-mark) {
+  .guide-trace-mark {
+    display: inline-flex;
+    flex-shrink: 0;
     opacity: 0.8;
     mix-blend-mode: var(--blend-muted);
   }
@@ -95,11 +101,13 @@
     mix-blend-mode: var(--blend-muted);
   }
 
-  .guide-trace-toggle :global(.guide-trace-caret) {
-    transition: transform 150ms var(--ease-out);
+  .guide-trace-caret {
+    display: inline-flex;
+    flex-shrink: 0;
+    transition: transform var(--duration-ui) var(--ease-out);
   }
 
-  .guide-trace[data-open="true"] .guide-trace-toggle :global(.guide-trace-caret) {
+  .guide-trace[data-open="true"] .guide-trace-caret {
     transform: rotate(90deg);
   }
 
@@ -146,7 +154,7 @@
     .guide-trace-body,
     .guide-trace-clip,
     .guide-trace-toggle,
-    .guide-trace-toggle :global(.guide-trace-caret) {
+    .guide-trace-caret {
       transition: none;
     }
   }

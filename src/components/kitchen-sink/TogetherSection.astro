@@ -1,0 +1,106 @@
+---
+import MarkdownSections from "../content/MarkdownSections.astro";
+import MediaGallery from "../gallery/MediaGallery.astro";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import Tag from "../ui/Tag.astro";
+
+const togetherBody = `# Overview
+
+Built as an interactive exploration of how weather shaders, typography, and low-latency navigation work together in a single Astro + Svelte codebase.
+
+# Details
+
+- Static prerendered pages with persistent client islands
+- Token-driven light and dark themes generated from DESIGN.md
+- Automated lint and validator checks on every edit`;
+---
+
+<section class="ks-section" aria-labelledby="ks-together">
+	<h2 id="ks-together" class="ks-heading">7. Together — Project screen</h2>
+
+	<article class="ks-screen">
+		<header class="ks-screen-head">
+			<div class="ks-screen-title-row">
+				<h3 class="page-title ks-no-margin">Refract</h3>
+				<Tag variant="personal">personal</Tag>
+			</div>
+			<p class="text-lead ks-no-margin">
+				A lightweight optical playground and project showcase assembled exclusively from the tokens and components above.
+			</p>
+			<div class="ks-screen-actions">
+				<Button variant="primary" href="/projects/refract">
+					<Icon name="external-link" class="size-4 shrink-0" />
+					Open project page
+				</Button>
+				<Button variant="secondary" href="/about">
+					<Icon name="book-open" class="size-4 shrink-0" />
+					Read background
+				</Button>
+			</div>
+		</header>
+
+		<div class="ks-screen-media">
+			<MediaGallery
+				images={["refract-1.webp", "refract-3.webp"]}
+				experienceName="Refract"
+				variant="desktop"
+			/>
+		</div>
+
+		<MarkdownSections body={togetherBody} layout="grid" />
+	</article>
+</section>
+
+<style>
+	.ks-section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+		padding-block: var(--spacing-md);
+		border-top: 1px solid var(--color-divider);
+	}
+
+	.ks-heading {
+		font-size: var(--text-lg);
+		font-weight: 600;
+		margin: 0;
+	}
+
+	.ks-screen {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-md);
+		padding: var(--spacing-md);
+		background: var(--color-bg-sunken);
+		border: 1px solid var(--color-divider);
+	}
+
+	.ks-screen-head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+	}
+
+	.ks-screen-title-row {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-xs);
+		flex-wrap: wrap;
+	}
+
+	.ks-no-margin {
+		margin: 0;
+	}
+
+	.ks-screen-actions {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-xs);
+		flex-wrap: wrap;
+	}
+
+	.ks-screen-media {
+		min-width: 0;
+	}
+</style>

@@ -16,7 +16,9 @@
       data-status={step.status}
       data-expandable={Boolean(step.detail || step.data || step.icon === "lightbulb" || step.icon === "cpu")}
     >
-      <Icon name={step.icon} class="guide-step-icon size-3 shrink-0" />
+      <span class="guide-step-icon">
+        <Icon name={step.icon} class="size-3 shrink-0" />
+      </span>
       <div class="guide-step-body">
         {#snippet heading()}
           <span class="guide-step-head">
@@ -46,7 +48,9 @@
           <details class="guide-step-details">
             <summary>
               {@render heading()}
-              <Icon name="chevron-right" class="guide-detail-caret size-3 shrink-0" />
+              <span class="guide-detail-caret">
+                <Icon name="chevron-right" class="size-3 shrink-0" />
+              </span>
             </summary>
             {#if step.detail}
               <p class="guide-step-detail">{step.detail}</p>
@@ -95,7 +99,8 @@
   }
 
   /* Keep the icon centered on the 24px heading, including before details arrive. */
-  .guide-step :global(.guide-step-icon) {
+  .guide-step-icon {
+    display: inline-flex;
     justify-self: center;
     margin-block-start: 0.375rem;
     opacity: 0.8;
@@ -125,6 +130,7 @@
     translate: -0.5px 0;
     background: var(--color-text-muted);
     opacity: 0.5;
+    mix-blend-mode: var(--blend-muted);
     transform-origin: top;
   }
 
@@ -180,12 +186,14 @@
     flex: 0 1 auto;
   }
 
-  .guide-step-details :global(.guide-detail-caret) {
+  .guide-detail-caret {
+    display: inline-flex;
+    flex-shrink: 0;
     margin-block-start: 0.375rem;
-    transition: transform 150ms var(--ease-out);
+    transition: transform var(--duration-ui) var(--ease-out);
   }
 
-  .guide-step-details[open] :global(.guide-detail-caret) {
+  .guide-step-details[open] .guide-detail-caret {
     transform: rotate(90deg);
   }
 
@@ -296,7 +304,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .guide-step-details::details-content,
-    .guide-step-details :global(.guide-detail-caret) {
+    .guide-detail-caret {
       transition: none;
     }
 

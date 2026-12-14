@@ -49,6 +49,10 @@
   let suppressClick = false;
   let drag: { id: number; x: number; y: number; t: number; axis: "x" | "y" | null } | null =
     null;
+  let stripTouch: { id: number; x: number; y: number; scrollLeft: number; moved: boolean } | null =
+    null;
+  let suppressThumbClick = false;
+  let suppressTimer: ReturnType<typeof setTimeout> | null = null;
 
   const current = $derived(index === null ? null : (images[index] ?? null));
   const hasCarousel = $derived(images.length > 1);
@@ -253,6 +257,64 @@
     index = next;
   }
 
+  function onStripPointerDown(event: PointerEvent) {
+    suppressThumbClick = false;
+    if (suppressTimer) {
+      clearTimeout(suppressTimer);
+      suppressTimer = null;
+    }
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    const strip = event.currentTarget as HTMLElement;
+    stripTouch = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      scrollLeft: strip.scrollLeft,
+      moved: false,
+    };
+  }
+
+  function onStripPointerMove(event: PointerEvent) {
+    if (!stripTouch || event.pointerId !== stripTouch.id) return;
+    const strip = event.currentTarget as HTMLElement;
+    if (
+      Math.abs(event.clientX - stripTouch.x) > 8 ||
+      Math.abs(event.clientY - stripTouch.y) > 8 ||
+      Math.abs(strip.scrollLeft - stripTouch.scrollLeft) > 4
+    ) {
+      stripTouch.moved = true;
+    }
+  }
+
+  function onStripPointerEnd(event: PointerEvent) {
+    if (!stripTouch || event.pointerId !== stripTouch.id) return;
+    if (stripTouch.moved) {
+      suppressThumbClick = true;
+      suppressTimer = setTimeout(() => {
+        suppressThumbClick = false;
+        suppressTimer = null;
+      }, 400);
+    }
+    stripTouch = null;
+  }
+
+  function onStripScroll() {
+    if (stripTouch) stripTouch.moved = true;
+  }
+
+  function onThumbClick(i: number, event: MouseEvent) {
+    if (event.detail !== 0 && suppressThumbClick) {
+      suppressThumbClick = false;
+      if (suppressTimer) {
+        clearTimeout(suppressTimer);
+        suppressTimer = null;
+      }
+      event.preventDefault();
+      return;
+    }
+    openImage(i, event.detail === 0);
+  }
+
   function onStageClick(event: MouseEvent) {
     const target = event.target;
     if (
@@ -425,6 +487,11 @@
     aria-label={`${experienceName} media gallery`}
     class="flex gap-2 flex-nowrap overflow-x-auto scrollbar-always-visible gallery-strip"
     class:full-bleed-narrow={variant === "desktop"}
+    onpointerdown={onStripPointerDown}
+    onpointermove={onStripPointerMove}
+    onpointerup={onStripPointerEnd}
+    onpointercancel={onStripPointerEnd}
+    onscroll={onStripScroll}
   >
     {#each images as image, i}
       <div class="shrink-0 min-w-fit">
@@ -433,7 +500,7 @@
           type="button"
           class="relative cursor-zoom-in shrink-0 min-w-fit bg-transparent border-0 p-0"
           aria-label={`Open ${experienceName} image`}
-          onclick={(event) => openImage(i, event.detail === 0)}
+          onclick={(event) => onThumbClick(i, event)}
         >
           {#if image.kind === "video"}
             <video

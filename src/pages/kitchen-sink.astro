@@ -1,0 +1,24 @@
+---
+import KitchenSinkSpecimen from "../components/kitchen-sink/KitchenSinkSpecimen.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+if (!import.meta.env.DEV) {
+	return Astro.redirect("/");
+}
+---
+
+<SiteLayout
+	title="Kitchen Sink"
+	description="Live design system inspection page generated from DESIGN.md."
+	showBanner={false}
+>
+	<div class="ks-page">
+		<KitchenSinkSpecimen />
+	</div>
+</SiteLayout>
+
+<style>
+	.ks-page {
+		padding-bottom: var(--spacing-lg);
+	}
+</style>

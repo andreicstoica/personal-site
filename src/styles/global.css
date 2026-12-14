@@ -1,158 +1,11 @@
 @import "./fonts.generated.css";
+@import "./theme.generated.css";
 
 @import "tailwindcss";
 
-/* Palette values stay fixed across themes. */
 :root {
-	--black-rgb: 0 0 0;
-	--white-rgb: 255 255 255;
-	--gray-50: #fefefe;
-	--gray-100: #f5f5f5;
-	--gray-150: oklch(0.93 0 0);
-	--gray-300: #cccccc;
-	--gray-350: #c4c4c4;
-	--gray-400: #999999;
-	--gray-450: #888888;
-	--gray-500: #666666;
-	--gray-550: oklch(0.464 0 0);
-	--gray-700: #333333;
-	--gray-800: #272727;
-	--slate-600: oklch(0.42 0.009 255);
-	--slate-700: oklch(0.372 0.009 255);
-	--slate-800: oklch(0.321 0.009 255);
-	--slate-900: oklch(0.273 0.009 255);
-	--slate-950: oklch(0.239 0.009 255);
-	--blue-300: oklch(0.66 0.18 272);
-	--blue-350: #6666ff;
-	--blue-400: #5a6aff;
-	--blue-500: #3848ff;
-	--blue-600: #2a37cc;
-	--red-300: #ff6666;
-	--red-600: #c23b23;
-	--red-700: #a12f1c;
-	--yellow-200: #ffff66;
-	--yellow-300: #ffe438;
-	--yellow-400: #fcc605;
-	--yellow-500: #e6b003;
-	--green-300: #66ff66;
-	--mint-400: #37ff8b;
-	--magenta-300: #ff66ff;
-	--magenta-600: #e00493;
-}
-
-/* Components consume these roles. */
-:root {
-	color-scheme: light dark;
-	--color-text-description: var(--gray-550);
-	--color-scrollbar-thumb: var(--color-text-muted);
-
-	/* Colors */
-	--color-primary: var(--blue-500);
-	--color-primary-hover: var(--blue-600);
-	/* Blue as text or a focus ring. Equals the fill in light mode; dark mode
-	   lifts L so it clears 4.5:1 on dark surfaces (the fill keeps white text). */
-	--color-primary-text: var(--color-primary);
-	--color-accent: var(--red-600);
-	--color-accent-hover: var(--red-700);
-	--color-warning: var(--yellow-400);
-	--color-warning-hover: var(--yellow-500);
-
-	/* Text colors */
-	--color-text-primary: var(--gray-800);
-	--color-text-secondary: var(--gray-500);
-	--color-text-muted: var(--gray-400);
-	--color-text-inverse: var(--gray-50);
-
-	/* Background colors */
-	--color-bg-primary: var(--gray-50);
-	--color-bg-secondary: var(--gray-350);
-	--color-bg-sunken: var(--gray-100);
-	--color-divider: var(--color-bg-secondary);
-
-	/* Tag Colors */
-	--tag-work: var(--blue-500);
-	--tag-personal: var(--mint-400);
-	--tag-school: var(--yellow-300);
-	--tag-other: var(--magenta-600);
-
-	/* Text on a tag background. Deliberately absent from the dark block below:
-	   the tag colors never remap, so their text must not either. */
-	--tag-work-text: var(--gray-50);
-	--tag-personal-text: var(--gray-800);
-	--tag-school-text: var(--gray-800);
-	--tag-other-text: var(--gray-50);
-
-	/* ASCII Art Colors */
-	--color-ascii-bright: var(--blue-500);
-
-	--color-gallery-backdrop: rgb(var(--black-rgb) / 0.8);
-	--color-gallery-control-border: rgb(var(--white-rgb) / 0.18);
-	--color-gallery-control-fill: rgb(var(--white-rgb) / 0.12);
-	--color-gallery-control-fill-hover: rgb(var(--white-rgb) / 0.24);
-	--color-gallery-control-text: rgb(var(--white-rgb) / 0.9);
-	--color-gallery-count: rgb(var(--white-rgb) / 0.75);
-	--color-gallery-control-emphasis: rgb(var(--white-rgb));
-	--color-text-on-primary: rgb(var(--white-rgb));
-	/* Translucent light text/icons over dark or saturated grounds blend
-	   additively instead of dulling to gray. On themed surfaces, stays normal
-	   in light mode (where plus-lighter clips to white) and switches on in dark. */
-	--blend-on-color: plus-lighter;
-	--blend-muted: normal;
-	--elevation-button-hover: 0 4px 12px rgb(var(--black-rgb) / 0.15);
-	--elevation-guide-launcher: 0 8px 24px rgb(var(--black-rgb) / 16%);
-	--elevation-gallery-media: 0 0 50px rgb(var(--black-rgb) / 0.3), 0 25px 50px -12px rgb(var(--black-rgb) / 0.25), 0 20px 25px -5px rgb(var(--black-rgb) / 0.1);
-
-	/* Fonts */
-	--font-sans: "Site Geist", system-ui, sans-serif;
-	--font-mono: "Site Geist Mono", monospace;
-	--font-serif: "Site Geist Serif", serif;
 	letter-spacing: -0.01em;
-
-	/* Type scale */
-	--text-xs: 0.75rem;
-	--text-sm: 0.875rem;
-	--text-base: 1rem;
-	--text-lg: 1.0625rem;
-	--text-xl: 1.25rem;
-	--text-2xl: 1.5rem;
-	--leading-tight: 1.25;
-	--leading-normal: 1.5;
-	--leading-relaxed: 1.58;
-	--tracking-tight: -0.015em;
 	--list-indent: 1.25em;
-
-	/* Spacing */
-	--spacing-xs: 0.5rem;
-	--spacing-sm: 1rem;
-	--spacing-md: 1.5rem;
-	--spacing-lg: 2rem;
-	--spacing-xl: 3rem;
-	--page-padding-inline: clamp(1rem, 4vw, 2rem);
-
-	/* Border radius */
-	--radius-sm: 0.375rem;
-	--radius-md: 0.5rem;
-	--radius-lg: 0.75rem;
-
-	/* Motion */
-	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-	--duration-ui: 180ms;
-	--duration-drawer: 220ms;
-	--duration-media: 400ms;
-
-	/* Elevation. The guide drawer is docked to the viewport edge, so its depth
-	   reads from the inside: a hairline on the page-facing edge plus an eased
-	   shade that fades inward from that edge only (--drawer-shade, drawn by
-	   FloatingChat.svelte). A blurred inset box-shadow would also darken the
-	   top, bottom, and far edges, where the drawer meets the viewport and
-	   nothing sits above it. */
-	--elevation-drawer: inset 1px 0 0 rgb(var(--black-rgb) / 0.06);
-	--drawer-shade: rgb(var(--black-rgb) / 0.1);
-	/* Phone sheet sits on top of the page: layered shadow cast upward. */
-	--elevation-sheet:
-		0 -1px 3px rgb(var(--black-rgb) / 0.08),
-		0 -10px 28px rgb(var(--black-rgb) / 0.14);
 }
 
 .nav-name {
@@ -178,7 +31,6 @@
 	.modal-backdrop.closing,
 	.btn-primary:active,
 	.btn-secondary:active,
-	.btn-secondary-custom,
 	[data-page-scroll] {
 		animation: none;
 		transition: none;
@@ -187,50 +39,6 @@
 	.media-reveal,
 	.media-reveal.is-loaded {
 		opacity: 1;
-	}
-}
-
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-	:root {
-		/* Pure white on the dark page glares; this still clears 12:1. */
-		--color-text-primary: var(--gray-150);
-		--color-text-secondary: var(--gray-300);
-		--color-text-description: var(--color-text-secondary);
-		--color-scrollbar-thumb: var(--color-text-secondary);
-		--color-text-inverse: var(--gray-800);
-
-		/* A faint cool tint keeps neutral grey from reading warm beside the
-		   mostly blue weather scenes. */
-		--color-bg-primary: var(--slate-900);
-		--color-bg-secondary: var(--slate-800);
-		--color-bg-tertiary: var(--slate-700);
-		--color-bg-sunken: var(--slate-950);
-		/* The chip gray is 1.18:1 on the dark page; rules need about the 1.7:1
-		   they get in light mode. */
-		--color-divider: var(--slate-600);
-
-		/* 4.6:1 on the page, 4.7:1 on the sunken drawer (fill blue is 2.5:1). */
-		--color-primary-text: var(--blue-300);
-		--blend-muted: plus-lighter;
-
-		/* Depth flattens to a single ring against dark surfaces */
-		--elevation-drawer: inset 1px 0 0 rgb(var(--white-rgb) / 0.1);
-		--drawer-shade: rgb(var(--black-rgb) / 0.4);
-		/* Shadows barely read on dark ground; a faint lit edge marks the layer. */
-		--elevation-sheet:
-			inset 0 1px 0 rgb(var(--white-rgb) / 0.08),
-			0 -12px 36px rgb(var(--black-rgb) / 0.55);
-
-		/* ASCII Art Colors - Dark Mode */
-		--color-ascii-dark: var(--gray-700);
-		--color-ascii-medium: var(--gray-450);
-		--color-ascii-bright: var(--blue-400);
-		--color-ascii-red: var(--red-300);
-		--color-ascii-green: var(--green-300);
-		--color-ascii-blue: var(--blue-350);
-		--color-ascii-yellow: var(--yellow-200);
-		--color-ascii-purple: var(--magenta-300);
 	}
 }
 
@@ -276,10 +84,6 @@ dd,
 blockquote,
 figcaption {
 	text-wrap: pretty;
-}
-
-:root {
-    --font-label: var(--font-mono);
 }
 
 .type-label {
@@ -543,8 +347,9 @@ body {
 .btn-primary {
 	background: var(--color-primary);
 	color: var(--color-text-on-primary);
-	padding: var(--spacing-sm) var(--spacing-md);
-	border-radius: var(--radius-md);
+	min-height: 2.75rem;
+	padding: var(--spacing-xs) var(--spacing-sm);
+	border-radius: 0;
 	border: none;
 	cursor: pointer;
 	transition:
@@ -567,9 +372,10 @@ body {
 .btn-secondary {
 	background: transparent;
 	color: var(--color-text-primary);
-	padding: var(--spacing-sm) var(--spacing-md);
-	border: 1px solid var(--color-text-secondary);
-	border-radius: var(--radius-md);
+	min-height: 2.75rem;
+	padding: var(--spacing-xs) var(--spacing-sm);
+	border: 1px solid var(--color-divider);
+	border-radius: 0;
 	cursor: pointer;
 	transition:
 		border-color var(--duration-ui) var(--ease-out),
@@ -607,6 +413,10 @@ a {
 		text-decoration-style: solid;
 		text-decoration-color: currentColor;
 	}
+}
+
+.reading-measure {
+	max-width: 46rem;
 }
 
 /* Experience table columns, shared by the header and every row. The name
@@ -785,29 +595,10 @@ a {
     margin-bottom: 0;
 }
 
-.btn-secondary-custom {
-	background: var(--tag-personal);
-	color: var(--tag-personal-text) !important;
-	font-weight: 500;
-	text-decoration: none;
-	transition:
-		filter var(--duration-ui) var(--ease-out),
-		transform var(--duration-ui) var(--ease-out),
-		box-shadow var(--duration-ui) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.btn-secondary-custom:hover {
-		filter: brightness(0.9);
-		transform: translateY(-1px);
-		box-shadow: var(--elevation-button-hover);
-	}
-}
-
 /* Gallery strip — horizontal scroll with snap on touch */
 .gallery-strip {
 	scroll-snap-type: x proximity;
-	touch-action: pan-x;
+	touch-action: manipulation;
 }
 
 .gallery-strip > * {

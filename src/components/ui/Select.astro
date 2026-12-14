@@ -1,0 +1,44 @@
+---
+interface Props {
+	id?: string;
+	name?: string;
+	ariaLabel: string;
+	class?: string;
+}
+
+const { id, name, ariaLabel, class: className } = Astro.props;
+---
+
+<select
+	id={id}
+	name={name}
+	aria-label={ariaLabel}
+	class:list={["ui-select", className]}
+>
+	<slot />
+</select>
+
+<style>
+	.ui-select {
+		min-height: 2.75rem;
+		padding-inline: var(--spacing-xs);
+		border: 1px solid var(--color-divider);
+		border-radius: 0;
+		background: var(--color-bg-primary);
+		color: var(--color-text-primary);
+		font-family: var(--font-mono);
+		font-size: var(--text-base);
+		text-transform: uppercase;
+		transition: border-color var(--duration-ui) var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.ui-select {
+			font-size: var(--text-xs);
+		}
+
+		.ui-select:hover {
+			border-color: var(--color-primary-text);
+		}
+	}
+</style>

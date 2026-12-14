@@ -2,6 +2,7 @@
 import { experiences } from "../../lib/experience";
 import { experienceFilterCss } from "../../lib/experienceUi";
 import { EXPERIENCE_TYPES, type Experience } from "../../lib/types";
+import Select from "../ui/Select.astro";
 import ExperienceRow from "./ExperienceRow.astro";
 
 const allTypes = EXPERIENCE_TYPES.filter((type) =>
@@ -11,16 +12,16 @@ const filterCss = experienceFilterCss();
 ---
 
 <section id="experience-table" class="w-full" data-filter="">
-  <div class="experience-grid type-label hidden lg:grid gap-x-4 xl:gap-x-6 items-end pb-2 font-normal text-xs uppercase tracking-wider text-[var(--color-text-secondary)] sticky top-0 bg-[var(--color-bg-primary)] z-10">
+  <div class="experience-grid experience-head type-label hidden lg:grid gap-x-4 xl:gap-x-6 items-end pb-2 font-normal text-xs uppercase tracking-wider sticky top-0 z-10">
     <div class="col-span-1">Experience</div>
     <div class="col-span-2">Role</div>
     <div class="col-span-2">
-      <select id="typeFilter" aria-label="Filter experience by type" class="w-full border max-w-30 border-(--color-divider) px-2 bg-transparent uppercase">
+      <Select id="typeFilter" ariaLabel="Filter experience by type" class="w-full max-w-30">
         <option value="">all</option>
         {allTypes.map(type => (
           <option value={type}>{type}</option>
         ))}
-      </select>
+      </Select>
     </div>
     <div class="col-span-1 text-end mr-2">Date</div>
     <div class="col-span-4">Media</div>
@@ -36,6 +37,13 @@ const filterCss = experienceFilterCss();
 </section>
 
 <Fragment set:html={`<style>${filterCss}</style>`} />
+
+<style>
+  .experience-head {
+    color: var(--color-text-secondary);
+    background: var(--color-bg-primary);
+  }
+</style>
 
 <script>
   function mountExperienceTable(): () => void {

@@ -39,7 +39,9 @@
     >
       <Icon name={control.icon} class="size-3 shrink-0" />
       <SceneLabel part={control.field}>{words?.[control.field]}</SceneLabel>
-      <Icon name="repeat" class="guide-scene-cycle size-3 shrink-0" />
+      <span class="guide-scene-cycle">
+        <Icon name="repeat" class="size-3 shrink-0" />
+      </span>
     </button>
   {/each}
 </div>
@@ -82,7 +84,9 @@
   }
 
   /* The cycle mark sits at the far edge of each block. */
-  .guide-scene-part :global(.guide-scene-cycle) {
+  .guide-scene-cycle {
+    display: inline-flex;
+    flex-shrink: 0;
     margin-inline-start: auto;
     color: var(--color-text-muted);
     mix-blend-mode: var(--blend-muted);

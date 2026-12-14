@@ -274,10 +274,7 @@ describe('the project config', () => {
 			expect(rules?.['local/hit-slop']?.[0]).toBe(1);
 			expect(rules?.['local/prefer-dvh']?.[0]).toBe(1);
 			expect(rules?.['local/prefer-size']?.[0]).toBe(2);
-			expect(rules?.['local/no-hardcoded-values']).toEqual([
-				1,
-				{ allow: ['max-w-[46rem]'] },
-			]);
+			expect(rules?.['local/no-hardcoded-values']).toEqual([1]);
 		}
 	});
 });

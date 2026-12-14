@@ -1,6 +1,7 @@
 ---
 import type { PixelarticonName } from "../../icons/pixelarticons";
 import type { Project } from "../../lib/types";
+import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
 import ProjectSection from "./ProjectSection.astro";
 
@@ -14,7 +15,6 @@ type ProjectLink = {
 	href: string;
 	label: string;
 	icon: PixelarticonName;
-	className: string;
 };
 
 const links: ProjectLink[] = [
@@ -23,7 +23,6 @@ const links: ProjectLink[] = [
 				href: project.links.demo,
 				label: "Live Demo",
 				icon: "external-link",
-				className: "btn-secondary-custom",
 			}
 		: null,
 	project.links.github
@@ -31,7 +30,6 @@ const links: ProjectLink[] = [
 				href: project.links.github,
 				label: "GitHub",
 				icon: "github",
-				className: "btn-secondary-custom",
 			}
 		: null,
 ].filter((link): link is ProjectLink => link !== null);
@@ -42,15 +40,10 @@ const links: ProjectLink[] = [
     <ProjectSection title="Links">
       <div class="flex flex-wrap gap-4">
         {links.map((link) => (
-          <a
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class={`${link.className} inline-flex items-center px-4 py-2 transition-colors`}
-          >
-            <Icon name={link.icon} class="size-5 mr-2" />
+          <Button variant="personal" href={link.href} target="_blank">
+            <Icon name={link.icon} class="size-5 shrink-0" />
             {link.label}
-          </a>
+          </Button>
         ))}
       </div>
     </ProjectSection>
