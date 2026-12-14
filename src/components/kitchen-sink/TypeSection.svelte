@@ -74,6 +74,12 @@
 	let metrics = $state<Record<number, string>>({});
 	let loadedFonts = $state<string[]>([]);
 
+	function formatPx(raw: string): string {
+		const num = Number.parseFloat(raw);
+		if (!Number.isFinite(num)) return raw;
+		return `${Math.round(num * 10) / 10}px`;
+	}
+
 	function measure() {
 		if (!sectionEl) return;
 		const next: Record<number, string> = {};
@@ -82,7 +88,7 @@
 			const idx = Number(el.dataset.typeIdx);
 			const cs = getComputedStyle(el);
 			const family = cs.fontFamily.split(",")[0]?.trim() ?? cs.fontFamily;
-			next[idx] = `${family} · ${cs.fontSize} / ${cs.lineHeight} · w${cs.fontWeight}`;
+			next[idx] = `${family} · ${formatPx(cs.fontSize)} / ${formatPx(cs.lineHeight)} · w${cs.fontWeight}`;
 		}
 		metrics = next;
 
