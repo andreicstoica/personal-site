@@ -28,7 +28,18 @@ type Baseline = Record<string, Record<string, Record<string, number>>>;
 type LoadedMeta = {
 	file: string;
 	dir: string;
+	ext: string;
 	meta: ComponentMeta;
+};
+
+type RoleColor = { role: string; lch: [number, number, number] };
+
+type ValidationContext = {
+	primitiveNames: Set<string>;
+	validTokens: Set<string>;
+	deprecatedTokens: Map<string, string>;
+	roleColors: RoleColor[];
+	metasByComponent: Map<string, LoadedMeta[]>;
 };
 
 const DESIGN_TOKEN_PREFIXES = [
@@ -106,25 +117,48 @@ function oklchMatches(
 	return dL <= 0.02 && dC <= 0.02 && hueOk;
 }
 
-function buildRoleColors(
-	spec: DesignSpec,
-): Array<{ role: string; lch: [number, number, number] }> {
-	const primitives = new Map(flattenPrimitives(spec.primitives));
-	const out: Array<{ role: string; lch: [number, number, number] }> = [];
+function buildContext(spec: DesignSpec, metas: LoadedMeta[]): ValidationContext {
+	const primitives = flattenPrimitives(spec.primitives);
+	const primitiveMap = new Map(primitives);
+	const primitiveNames = new Set(primitives.map(([k]) => `--${k}`));
+
+	const validTokens = new Set<string>([
+		...Object.keys(spec.roles.light).map((k) => `--${k}`),
+		...Object.keys(spec.roles.dark).map((k) => `--${k}`),
+		...Object.keys(spec.tokens).map((k) => `--${k}`),
+	]);
+	const deprecatedTokens = new Map<string, string>(
+		Object.entries(spec.deprecated ?? {}).map(([k, v]) => [`--${k}`, `--${v}`]),
+	);
+
+	const roleColors: RoleColor[] = [];
 	const seen = new Set<string>();
-	for (const mode of [spec.roles.light, spec.roles.dark ?? {}]) {
+	for (const mode of [spec.roles.light, spec.roles.dark]) {
 		for (const [role, val] of Object.entries(mode)) {
-			const primKey = val.replaceAll(".", "-");
-			const resolved = primitives.get(primKey) ?? val;
+			const resolved = primitiveMap.get(val.replaceAll(".", "-")) ?? val;
 			const lch = parseColorToOklch(resolved);
 			if (!lch) continue;
 			const dedupe = `${role}:${lch.map((n) => n.toFixed(3)).join(",")}`;
 			if (seen.has(dedupe)) continue;
 			seen.add(dedupe);
-			out.push({ role: `--${role}`, lch });
+			roleColors.push({ role: `--${role}`, lch });
 		}
 	}
-	return out;
+
+	const metasByComponent = new Map<string, LoadedMeta[]>();
+	for (const loaded of metas) {
+		const list = metasByComponent.get(loaded.meta.component) ?? [];
+		list.push(loaded);
+		metasByComponent.set(loaded.meta.component, list);
+	}
+
+	return {
+		primitiveNames,
+		validTokens,
+		deprecatedTokens,
+		roleColors,
+		metasByComponent,
+	};
 }
 
 async function walkUiFiles(dir: string): Promise<string[]> {
@@ -152,6 +186,7 @@ async function loadComponentMetas(dir: string): Promise<LoadedMeta[]> {
 				await scan(full);
 			} else if (entry.name.endsWith(".meta.ts")) {
 				const mod = (await import(full)) as Record<string, unknown>;
+				const componentExt = extname(entry.name.replace(/\.meta\.ts$/, ""));
 				for (const value of Object.values(mod)) {
 					if (
 						value &&
@@ -162,6 +197,7 @@ async function loadComponentMetas(dir: string): Promise<LoadedMeta[]> {
 						metas.push({
 							file: relative(ROOT, full),
 							dir: relative(ROOT, current),
+							ext: componentExt,
 							meta: value as ComponentMeta,
 						});
 					}
@@ -204,10 +240,7 @@ function stripCssCommentsPreserveLines(css: string): string {
 	);
 }
 
-function suggestColorRole(
-	raw: string,
-	roleColors: Array<{ role: string; lch: [number, number, number] }>,
-): string {
+function suggestColorRole(raw: string, roleColors: RoleColor[]): string {
 	const parsed = parseColorToOklch(raw);
 	if (!parsed) {
 		return "Replace with a semantic CSS variable from DESIGN.md.";
@@ -231,30 +264,17 @@ function suggestColorRole(
 function validateFile(
 	relPath: string,
 	content: string,
-	spec: DesignSpec,
-	roleColors: Array<{ role: string; lch: [number, number, number] }>,
-	metas: LoadedMeta[],
+	ctx: ValidationContext,
 ): Finding[] {
 	const findings: Finding[] = [];
-	const primitiveNames = new Set(
-		flattenPrimitives(spec.primitives).map(([k]) => `--${k}`),
-	);
-	const validTokens = new Set<string>([
-		...Object.keys(spec.roles.light).map((k) => `--${k}`),
-		...Object.keys(spec.roles.dark ?? {}).map((k) => `--${k}`),
-		...Object.keys(spec.tokens).map((k) => `--${k}`),
-	]);
-	const deprecatedTokens = new Map<string, string>(
-		Object.entries(spec.deprecated ?? {}).map(([k, v]) => [`--${k}`, `--${v}`]),
-	);
+	const fileExt = extname(relPath);
 
-	// Collect locally defined custom properties so local vars aren't flagged.
 	const localDefs = new Set<string>();
 	for (const m of content.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)) {
 		if (m[1]) localDefs.add(m[1]);
 	}
 
-	// 1. CSS regions: raw colors + token checks
+	// 1. CSS regions: raw colors, blend-mode/opacity, non-zero border-radius
 	const cssRegions = extractCssRegions(relPath, content);
 	for (const region of cssRegions) {
 		const cleaned = stripCssCommentsPreserveLines(region.text);
@@ -263,21 +283,18 @@ function validateFile(
 		)) {
 			const raw = m[0];
 			if (raw.includes("var(--")) continue;
-			const absOffset = region.offset + (m.index ?? 0);
-			const line = lineNumberAt(content, absOffset);
+			const line = lineNumberAt(content, region.offset + (m.index ?? 0));
 			findings.push({
 				file: relPath,
 				line,
 				rule: "ds/raw-color",
 				source: raw,
-				message: `Raw color "${raw}" in CSS. ${suggestColorRole(raw, roleColors)}`,
+				message: `Raw color "${raw}" in CSS. ${suggestColorRole(raw, ctx.roleColors)}`,
 			});
 		}
 
-		// Raw mix-blend-mode: plus-lighter (must use --blend-muted or --blend-on-color)
 		for (const m of cleaned.matchAll(/mix-blend-mode\s*:\s*plus-lighter\b/g)) {
-			const absOffset = region.offset + (m.index ?? 0);
-			const line = lineNumberAt(content, absOffset);
+			const line = lineNumberAt(content, region.offset + (m.index ?? 0));
 			findings.push({
 				file: relPath,
 				line,
@@ -288,7 +305,19 @@ function validateFile(
 			});
 		}
 
-		// Fractional opacity in static CSS rules must pair with --blend-muted or --blend-on-color
+		for (const m of cleaned.matchAll(/\bborder-radius\s*:\s*([^;]+);/g)) {
+			const val = (m[1] ?? "").trim();
+			if (val === "0" || val === "0px" || val === "0rem") continue;
+			const line = lineNumberAt(content, region.offset + (m.index ?? 0));
+			findings.push({
+				file: relPath,
+				line,
+				rule: "ds/no-rounded",
+				source: `border-radius: ${val}`,
+				message: `Rounded \`border-radius: ${val}\` conflicts with DESIGN.md sharp 0 geometry. Use \`border-radius: 0\`.`,
+			});
+		}
+
 		const withoutKeyframes = cleaned.replace(
 			/@keyframes\s+[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g,
 			(block) => block.replace(/[^\n]/g, " "),
@@ -307,14 +336,15 @@ function validateFile(
 			}
 			const opMatch = body.match(/\bopacity\s*:\s*(0?\.\d+)\b/);
 			if (!opMatch?.[1]) continue;
-			const opVal = Number.parseFloat(opMatch[1]);
-			if (opVal <= 0 || opVal >= 1) continue;
+			if (Number.parseFloat(opMatch[1]) <= 0) continue;
 			if (/mix-blend-mode\s*:\s*var\(--blend-(?:muted|on-color)\)/.test(body)) {
 				continue;
 			}
-			const absOffset =
-				region.offset + (block.index ?? 0) + (opMatch.index ?? 0);
-			const line = lineNumberAt(content, absOffset);
+			const bodyOffset = (block.index ?? 0) + (block[1]?.length ?? 0) + 1;
+			const line = lineNumberAt(
+				content,
+				region.offset + bodyOffset + (opMatch.index ?? 0),
+			);
 			findings.push({
 				file: relPath,
 				line,
@@ -331,7 +361,7 @@ function validateFile(
 		if (!token) continue;
 		const line = lineNumberAt(content, m.index ?? 0);
 
-		const deprecatedTarget = deprecatedTokens.get(token);
+		const deprecatedTarget = ctx.deprecatedTokens.get(token);
 		if (deprecatedTarget) {
 			findings.push({
 				file: relPath,
@@ -343,7 +373,7 @@ function validateFile(
 			continue;
 		}
 
-		if (primitiveNames.has(token)) {
+		if (ctx.primitiveNames.has(token)) {
 			findings.push({
 				file: relPath,
 				line,
@@ -357,41 +387,64 @@ function validateFile(
 		const hasDesignPrefix = DESIGN_TOKEN_PREFIXES.some((p) =>
 			token.startsWith(p),
 		);
-		if (hasDesignPrefix && !validTokens.has(token) && !localDefs.has(token)) {
+		if (
+			hasDesignPrefix &&
+			!ctx.validTokens.has(token) &&
+			!localDefs.has(token)
+		) {
 			findings.push({
 				file: relPath,
 				line,
 				rule: "ds/unknown-token",
 				source: token,
-				message: `Token "${token}" is not defined in DESIGN.md. Use an existing token or add it to DESIGN.md and run bun scripts/ds-theme.ts.`,
+				message: `Token "${token}" is not defined in DESIGN.md. Use an existing token or add it to DESIGN.md and run bun run ds:theme.`,
 			});
 		}
 	}
 
-	// Skip markup checks on plain CSS files
 	if (relPath.endsWith(".css")) return findings;
 
-	// Strip <script> and <style> blocks for template checks while keeping line numbers
 	const template = content
 		.replace(/<script[\s\S]*?<\/script>/g, (b) => b.replace(/[^\n]/g, " "))
 		.replace(/<style[\s\S]*?<\/style>/g, (b) => b.replace(/[^\n]/g, " "));
 
-	// 3. Component metadata checks (replaces, limits, allowedClasses, allowedStyles)
-	const metasByComponent = new Map<string, LoadedMeta[]>();
-	for (const loaded of metas) {
-		const list = metasByComponent.get(loaded.meta.component) ?? [];
-		list.push(loaded);
-		metasByComponent.set(loaded.meta.component, list);
+	// 3. Template-level DESIGN.md rules: no dark: overrides, no rounded-* utilities
+	for (const attr of template.matchAll(/\b(?:class|innerClass)\s*=\s*"([^"]*)"/g)) {
+		const classText = attr[1] ?? "";
+		const line = lineNumberAt(content, attr.index ?? 0);
+		for (const cls of classText.split(/\s+/).filter(Boolean)) {
+			if (cls.startsWith("dark:")) {
+				findings.push({
+					file: relPath,
+					line,
+					rule: "ds/no-dark-prefix",
+					source: cls,
+					message: `Tailwind dark override "${cls}" bypasses DESIGN.md roles. Use a semantic CSS variable that remaps in dark mode instead.`,
+				});
+			}
+			if (/^(?:[a-z0-9-]+:)*rounded(?:-(?!none\b)[a-z0-9-]+)?$/.test(cls)) {
+				findings.push({
+					file: relPath,
+					line,
+					rule: "ds/no-rounded",
+					source: cls,
+					message: `Rounded class "${cls}" conflicts with DESIGN.md sharp 0 geometry. Remove it or use rounded-none.`,
+				});
+			}
+		}
 	}
 
-	for (const [componentName, group] of metasByComponent) {
+	// 4. Component metadata checks
+	for (const [componentName, group] of ctx.metasByComponent) {
 		const inOwnDir = group.some((g) => relPath.startsWith(`${g.dir}/`));
-		const mergedMeta = group[0]?.meta;
-		if (!mergedMeta) continue;
+		if (inOwnDir) continue;
 
-		// 3a. replaces
-		if (!inOwnDir && mergedMeta.replaces) {
-			for (const tag of mergedMeta.replaces) {
+		const matched = group.find((g) => g.ext === fileExt) ?? group[0];
+		if (!matched) continue;
+		const { meta, file: metaFile } = matched;
+
+		if (meta.replaces) {
+			for (const tag of meta.replaces) {
 				const tagRe = new RegExp(`<${tag}(?=[\\s/>])`, "g");
 				for (const m of template.matchAll(tagRe)) {
 					const line = lineNumberAt(content, m.index ?? 0);
@@ -400,115 +453,108 @@ function validateFile(
 						line,
 						rule: "ds/replace-element",
 						source: `<${tag}>`,
-						message: `Raw <${tag}> used instead of <${componentName}>. See ${group[0]?.file} (example: ${mergedMeta.example}).`,
+						message: `Raw <${tag}> used instead of <${componentName}>. See ${metaFile} (example: ${meta.example}).`,
 					});
 				}
 			}
 		}
 
-		// 3b. Component call sites
-		if (!inOwnDir) {
-			const callRe = new RegExp(
-				`<${componentName}\\b([^>]*?)(?:/>|>([\\s\\S]*?)</${componentName}>)`,
-				"g",
-			);
-			let maxPerViewCount = 0;
-			let firstMaxPerViewLine = 1;
+		const callRe = new RegExp(
+			`<${componentName}\\b([^>]*?)(?:/>|>([\\s\\S]*?)</${componentName}>)`,
+			"g",
+		);
+		let maxPerViewCount = 0;
+		let firstMaxPerViewLine = 1;
 
-			for (const m of template.matchAll(callRe)) {
-				const attrs = m[1] ?? "";
-				const inner = m[2] ?? "";
-				const line = lineNumberAt(content, m.index ?? 0);
+		for (const m of template.matchAll(callRe)) {
+			const attrs = m[1] ?? "";
+			const inner = m[2] ?? "";
+			const line = lineNumberAt(content, m.index ?? 0);
 
-				// allowedClasses (check class / innerClass when metadata defines it)
-				if (mergedMeta.allowedClasses) {
-					const allowLayout = mergedMeta.allowedClasses.includes("layout");
-					const explicitAllowed = new Set(
-						mergedMeta.allowedClasses.filter((c) => c !== "layout"),
-					);
-					for (const attrMatch of attrs.matchAll(
-						/\b(?:class|innerClass)\s*=\s*"([^"]*)"/g,
-					)) {
-						const classList = (attrMatch[1] ?? "").split(/\s+/).filter(Boolean);
-						for (const cls of classList) {
-							const ok =
-								explicitAllowed.has(cls) ||
-								(allowLayout && LAYOUT_CLASS_RE.test(cls));
-							if (!ok) {
-								findings.push({
-									file: relPath,
-									line,
-									rule: "ds/allowed-classes",
-									source: `<${componentName} ${cls}>`,
-									message: `Class "${cls}" is not allowed on <${componentName}>. Only ${mergedMeta.allowedClasses.join(", ")} classes are permitted; see ${group[0]?.file}.`,
-								});
-							}
+			if (meta.allowedClasses) {
+				const allowLayout = meta.allowedClasses.includes("layout");
+				const explicitAllowed = new Set(
+					meta.allowedClasses.filter((c) => c !== "layout"),
+				);
+				for (const attrMatch of attrs.matchAll(
+					/\b(?:class|innerClass)\s*=\s*"([^"]*)"/g,
+				)) {
+					const classList = (attrMatch[1] ?? "").split(/\s+/).filter(Boolean);
+					for (const cls of classList) {
+						const ok =
+							explicitAllowed.has(cls) ||
+							(allowLayout && LAYOUT_CLASS_RE.test(cls));
+						if (!ok) {
+							findings.push({
+								file: relPath,
+								line,
+								rule: "ds/allowed-classes",
+								source: `<${componentName} ${cls}>`,
+								message: `Class "${cls}" is not allowed on <${componentName}>. Only ${meta.allowedClasses.join(", ")} classes are permitted; see ${metaFile}.`,
+							});
 						}
-					}
-				}
-
-				// allowedStyles
-				if (mergedMeta.allowedStyles) {
-					const allowedSet = new Set(mergedMeta.allowedStyles);
-					for (const styleMatch of attrs.matchAll(/\bstyle\s*=\s*"([^"]*)"/g)) {
-						const decls = (styleMatch[1] ?? "").split(";").filter(Boolean);
-						for (const decl of decls) {
-							const prop = decl.split(":")[0]?.trim();
-							if (prop && !allowedSet.has(prop)) {
-								findings.push({
-									file: relPath,
-									line,
-									rule: "ds/allowed-styles",
-									source: `<${componentName} style="${prop}">`,
-									message: `Inline style "${prop}" is not allowed on <${componentName}>. See ${group[0]?.file} for accepted styles.`,
-								});
-							}
-						}
-					}
-				}
-
-				// limits.maxLabelChars
-				if (mergedMeta.limits?.maxLabelChars !== undefined) {
-					const literalText = inner.replace(/<[^>]+>/g, "").trim();
-					if (
-						literalText &&
-						!literalText.includes("{") &&
-						literalText.length > mergedMeta.limits.maxLabelChars
-					) {
-						findings.push({
-							file: relPath,
-							line,
-							rule: "ds/limit-label-chars",
-							source: `<${componentName}>${literalText}`,
-							message: `<${componentName}> label is ${literalText.length} chars (max ${mergedMeta.limits.maxLabelChars}). Shorten the label to ${mergedMeta.limits.maxLabelChars} characters.`,
-						});
-					}
-				}
-
-				// limits.maxPerView
-				if (mergedMeta.limits?.maxPerView) {
-					const { prop, value } = mergedMeta.limits.maxPerView;
-					const propRe = new RegExp(`\\b${prop}\\s*=\\s*["']${value}["']`);
-					if (propRe.test(attrs)) {
-						if (maxPerViewCount === 0) firstMaxPerViewLine = line;
-						maxPerViewCount++;
 					}
 				}
 			}
 
-			if (
-				mergedMeta.limits?.maxPerView &&
-				maxPerViewCount > mergedMeta.limits.maxPerView.max
-			) {
-				const { prop, value, max } = mergedMeta.limits.maxPerView;
-				findings.push({
-					file: relPath,
-					line: firstMaxPerViewLine,
-					rule: "ds/limit-max-per-view",
-					source: `<${componentName} ${prop}="${value}">`,
-					message: `Found ${maxPerViewCount} <${componentName} ${prop}="${value}"> in one file (max ${max}). Keep at most ${max} per view.`,
-				});
+			if (meta.allowedStyles) {
+				const allowedSet = new Set(meta.allowedStyles);
+				for (const styleMatch of attrs.matchAll(/\bstyle\s*=\s*"([^"]*)"/g)) {
+					const decls = (styleMatch[1] ?? "").split(";").filter(Boolean);
+					for (const decl of decls) {
+						const prop = decl.split(":")[0]?.trim();
+						if (prop && !allowedSet.has(prop)) {
+							findings.push({
+								file: relPath,
+								line,
+								rule: "ds/allowed-styles",
+								source: `<${componentName} style="${prop}">`,
+								message: `Inline style "${prop}" is not allowed on <${componentName}>. See ${metaFile} for accepted styles.`,
+							});
+						}
+					}
+				}
 			}
+
+			if (meta.limits?.maxLabelChars !== undefined) {
+				const literalText = inner.replace(/<[^>]+>/g, "").trim();
+				if (
+					literalText &&
+					!literalText.includes("{") &&
+					literalText.length > meta.limits.maxLabelChars
+				) {
+					findings.push({
+						file: relPath,
+						line,
+						rule: "ds/limit-label-chars",
+						source: `<${componentName}>${literalText}`,
+						message: `<${componentName}> label is ${literalText.length} chars (max ${meta.limits.maxLabelChars}). Shorten the label to ${meta.limits.maxLabelChars} characters.`,
+					});
+				}
+			}
+
+			if (meta.limits?.maxPerView) {
+				const { prop, value } = meta.limits.maxPerView;
+				const propRe = new RegExp(`\\b${prop}\\s*=\\s*["']${value}["']`);
+				if (propRe.test(attrs)) {
+					if (maxPerViewCount === 0) firstMaxPerViewLine = line;
+					maxPerViewCount++;
+				}
+			}
+		}
+
+		if (
+			meta.limits?.maxPerView &&
+			maxPerViewCount > meta.limits.maxPerView.max
+		) {
+			const { prop, value, max } = meta.limits.maxPerView;
+			findings.push({
+				file: relPath,
+				line: firstMaxPerViewLine,
+				rule: "ds/limit-max-per-view",
+				source: `<${componentName} ${prop}="${value}">`,
+				message: `Found ${maxPerViewCount} <${componentName} ${prop}="${value}"> in one file (max ${max}). Keep at most ${max} per view.`,
+			});
 		}
 	}
 
@@ -521,7 +567,10 @@ async function checkKitchenSinkCoverage(
 	const ksPage = join(ROOT, "src/pages/kitchen-sink.astro");
 	if (!existsSync(ksPage)) return [];
 	const ksDir = join(ROOT, "src/components/kitchen-sink");
-	const ksFiles = [ksPage, ...(existsSync(ksDir) ? await walkUiFiles(ksDir) : [])];
+	const ksFiles = [
+		ksPage,
+		...(existsSync(ksDir) ? await walkUiFiles(ksDir) : []),
+	];
 	const combined = (
 		await Promise.all(ksFiles.map((f) => readFile(f, "utf8")))
 	).join("\n");
@@ -530,7 +579,10 @@ async function checkKitchenSinkCoverage(
 	for (const loaded of metas) {
 		const componentFile = loaded.file.replace(/\.meta\.ts$/, "");
 		const baseName = componentFile.split("/").pop() ?? loaded.meta.component;
-		if (!combined.includes(baseName) && !combined.includes(loaded.meta.component)) {
+		if (
+			!combined.includes(baseName) &&
+			!combined.includes(loaded.meta.component)
+		) {
 			findings.push({
 				file: relative(ROOT, ksPage),
 				line: 1,
@@ -555,7 +607,7 @@ async function checkThemeSync(spec: DesignSpec): Promise<Finding | null> {
 			rule: "ds/theme-sync",
 			source: "theme.generated.css",
 			message:
-				"src/styles/theme.generated.css is out of sync with DESIGN.md. Run `bun scripts/ds-theme.ts` to regenerate it.",
+				"src/styles/theme.generated.css is out of sync with DESIGN.md. Run `bun run ds:theme` to regenerate it.",
 			unbaselineable: true,
 		};
 	}
@@ -565,6 +617,17 @@ async function checkThemeSync(spec: DesignSpec): Promise<Finding | null> {
 async function readBaseline(): Promise<Baseline> {
 	if (!existsSync(BASELINE_PATH)) return {};
 	return JSON.parse(await readFile(BASELINE_PATH, "utf8")) as Baseline;
+}
+
+async function writeBaselineIfChanged(
+	prev: Baseline,
+	next: Baseline,
+): Promise<boolean> {
+	const prevStr = JSON.stringify(prev, null, 2);
+	const nextStr = JSON.stringify(next, null, 2);
+	if (prevStr === nextStr) return false;
+	await writeFile(BASELINE_PATH, `${nextStr}\n`, "utf8");
+	return true;
 }
 
 function findingsToBaseline(findings: Finding[]): Baseline {
@@ -643,7 +706,7 @@ function compareAgainstBaseline(
 				const present = counts.get(`${file}\0${rule}\0${src}`) ?? 0;
 				if (present < allowed) {
 					staleEntries.push(
-						`${file}:1 ${rule} Baseline holds ${allowed} for "${src}" but only ${present} remain. Run \`bun scripts/ds-validate.ts\` locally and commit the updated ds-baseline.json.`,
+						`${file}:1 ${rule} Baseline holds ${allowed} for "${src}" but only ${present} remain. Run \`bun run ds:validate\` locally and commit the updated ds-baseline.json.`,
 					);
 					if (present === 0) delete sources[src];
 					else sources[src] = present;
@@ -676,20 +739,21 @@ function isEslintUiFile(relPath: string): boolean {
 	);
 }
 
-async function runHookMode(
-	spec: DesignSpec,
-	roleColors: Array<{ role: string; lch: [number, number, number] }>,
-	metas: LoadedMeta[],
-) {
+async function runHookMode(spec: DesignSpec, ctx: ValidationContext) {
 	const rawStdin = await new Response(Bun.stdin.stream()).text();
+	if (!rawStdin.trim()) process.exit(0);
+
 	let filePath: string | undefined;
 	try {
 		const payload = JSON.parse(rawStdin) as {
 			tool_input?: { file_path?: string };
 		};
 		filePath = payload.tool_input?.file_path;
-	} catch {
-		process.exit(0);
+	} catch (error) {
+		console.error(
+			`ds-validate --hook: invalid JSON on stdin (${error instanceof Error ? error.message : String(error)})`,
+		);
+		process.exit(1);
 	}
 	if (!filePath) process.exit(0);
 
@@ -704,7 +768,7 @@ async function runHookMode(
 	if (relPath !== "DESIGN.md" && existsSync(join(ROOT, relPath))) {
 		checkedFiles.add(relPath);
 		const content = await readFile(join(ROOT, relPath), "utf8");
-		findings.push(...validateFile(relPath, content, spec, roleColors, metas));
+		findings.push(...validateFile(relPath, content, ctx));
 	}
 
 	const baseline = await readBaseline();
@@ -717,10 +781,11 @@ async function runHookMode(
 	let eslintFailed = false;
 	let eslintOutput = "";
 	if (isEslintUiFile(relPath) && existsSync(join(ROOT, relPath))) {
-		const proc = Bun.spawnSync(
-			["npx", "eslint", "--prune-suppressions", relPath],
-			{ cwd: ROOT, stdout: "pipe", stderr: "pipe" },
-		);
+		const proc = Bun.spawnSync(["npx", "eslint", relPath], {
+			cwd: ROOT,
+			stdout: "pipe",
+			stderr: "pipe",
+		});
 		if (proc.exitCode !== 0) {
 			eslintFailed = true;
 			eslintOutput =
@@ -739,11 +804,7 @@ async function runHookMode(
 		process.exit(2);
 	}
 
-	const prevStr = JSON.stringify(baseline, null, 2);
-	const nextStr = JSON.stringify(prunedBaseline, null, 2);
-	if (prevStr !== nextStr) {
-		await writeFile(BASELINE_PATH, `${nextStr}\n`, "utf8");
-	}
+	await writeBaselineIfChanged(baseline, prunedBaseline);
 	process.exit(0);
 }
 
@@ -755,11 +816,11 @@ async function main() {
 
 	const markdown = await readFile(DESIGN_MD_PATH, "utf8");
 	const spec = parseDesignMd(markdown);
-	const roleColors = buildRoleColors(spec);
 	const metas = await loadComponentMetas(join(ROOT, "src/components"));
+	const ctx = buildContext(spec, metas);
 
 	if (isHook) {
-		await runHookMode(spec, roleColors, metas);
+		await runHookMode(spec, ctx);
 		return;
 	}
 
@@ -774,7 +835,7 @@ async function main() {
 		const relPath = relative(ROOT, fullPath);
 		checkedFiles.add(relPath);
 		const content = await readFile(fullPath, "utf8");
-		findings.push(...validateFile(relPath, content, spec, roleColors, metas));
+		findings.push(...validateFile(relPath, content, ctx));
 	}
 
 	if (writeBaseline) {
@@ -815,14 +876,8 @@ async function main() {
 		return;
 	}
 
-	const prevStr = JSON.stringify(baseline, null, 2);
-	const nextStr = JSON.stringify(prunedBaseline, null, 2);
-	if (prevStr !== nextStr) {
-		await writeFile(BASELINE_PATH, `${nextStr}\n`, "utf8");
-		console.log("ds-validate: OK (pruned ds-baseline.json)");
-	} else {
-		console.log("ds-validate: OK");
-	}
+	const pruned = await writeBaselineIfChanged(baseline, prunedBaseline);
+	console.log(pruned ? "ds-validate: OK (pruned ds-baseline.json)" : "ds-validate: OK");
 }
 
 await main();

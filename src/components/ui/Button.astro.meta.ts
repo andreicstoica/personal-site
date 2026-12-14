@@ -16,6 +16,7 @@ export const buttonAstroMeta = {
 	],
 	limits: {
 		maxLabelChars: 32,
+		maxPerView: { prop: "variant", value: "primary", max: 1 },
 	},
 	aliases: ["CTA", "action button", "link button"],
 	allowedStyles: [],

@@ -22,19 +22,30 @@ export const GENERATED_THEME_PATH = join(
 	"src/styles/theme.generated.css",
 );
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null;
+}
+
 export function parseDesignMd(markdown: string): DesignSpec {
 	const match = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);
 	const frontMatter = match?.[1];
 	if (!frontMatter) {
 		throw new Error("DESIGN.md is missing YAML front matter.");
 	}
-	const parsed = Bun.YAML.parse(frontMatter) as DesignSpec;
-	if (!parsed?.primitives || !parsed?.roles?.light || !parsed?.tokens) {
+	const raw: unknown = Bun.YAML.parse(frontMatter);
+	if (
+		!isRecord(raw) ||
+		!isRecord(raw.primitives) ||
+		!isRecord(raw.roles) ||
+		!isRecord(raw.roles.light) ||
+		!isRecord(raw.roles.dark) ||
+		!isRecord(raw.tokens)
+	) {
 		throw new Error(
-			"DESIGN.md front matter must define primitives, roles.light, and tokens.",
+			"DESIGN.md front matter must define primitives, roles.light, roles.dark, and tokens.",
 		);
 	}
-	return parsed;
+	return raw as DesignSpec;
 }
 
 export function flattenPrimitives(
@@ -97,14 +108,14 @@ export function generateThemeCss(spec: DesignSpec): string {
 	lines.push("");
 	lines.push("@media (prefers-color-scheme: dark) {");
 	lines.push('\t:root:not([data-theme="light"]) {');
-	for (const [role, value] of Object.entries(spec.roles.dark ?? {})) {
+	for (const [role, value] of Object.entries(spec.roles.dark)) {
 		lines.push(`\t\t--${role}: ${resolveRoleValue(value, primitiveKeys)};`);
 	}
 	lines.push("\t}");
 	lines.push("}");
 	lines.push("");
 	lines.push(':root[data-theme="dark"] {');
-	for (const [role, value] of Object.entries(spec.roles.dark ?? {})) {
+	for (const [role, value] of Object.entries(spec.roles.dark)) {
 		lines.push(`\t--${role}: ${resolveRoleValue(value, primitiveKeys)};`);
 	}
 	lines.push("}");

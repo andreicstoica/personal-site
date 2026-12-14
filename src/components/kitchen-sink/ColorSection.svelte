@@ -1,152 +1,119 @@
 <script lang="ts">
 	type TextPair = {
 		surface: string;
-		surfaceVar: string;
 		text: string;
-		textVar: string;
 		sample: string;
 	};
 
 	const SURFACE_TEXT_PAIRS: readonly TextPair[] = [
 		{
 			surface: "--color-bg-primary",
-			surfaceVar: "var(--color-bg-primary)",
 			text: "--color-text-primary",
-			textVar: "var(--color-text-primary)",
 			sample: "I build software and hardware tools for people who care about craft.",
 		},
 		{
 			surface: "--color-bg-primary",
-			surfaceVar: "var(--color-bg-primary)",
 			text: "--color-text-secondary",
-			textVar: "var(--color-text-secondary)",
 			sample: "New York, NY · Software Engineer · 2024–2026",
 		},
 		{
 			surface: "--color-bg-primary",
-			surfaceVar: "var(--color-bg-primary)",
 			text: "--color-text-muted",
-			textVar: "var(--color-text-muted)",
 			sample: "Metadata · Step 2 of 4 · 13.4K cached",
 		},
 		{
 			surface: "--color-bg-primary",
-			surfaceVar: "var(--color-bg-primary)",
 			text: "--color-primary-text",
-			textVar: "var(--color-primary-text)",
 			sample: "Focus rings, secondary button hovers, and active brand accents.",
 		},
 		{
 			surface: "--color-bg-sunken",
-			surfaceVar: "var(--color-bg-sunken)",
 			text: "--color-text-primary",
-			textVar: "var(--color-text-primary)",
 			sample: "Guide drawer copy and assistant replies on sunken ground.",
 		},
 		{
 			surface: "--color-bg-sunken",
-			surfaceVar: "var(--color-bg-sunken)",
 			text: "--color-text-secondary",
-			textVar: "var(--color-text-secondary)",
 			sample: "Worked for 1.8s · Viewing About",
 		},
 		{
 			surface: "--color-bg-sunken",
-			surfaceVar: "var(--color-bg-sunken)",
 			text: "--color-text-muted",
-			textVar: "var(--color-text-muted)",
 			sample: "Low-emphasis indicator on sunken surface",
 		},
 		{
 			surface: "--color-bg-sunken",
-			surfaceVar: "var(--color-bg-sunken)",
 			text: "--color-primary-text",
-			textVar: "var(--color-primary-text)",
 			sample: "Brand accent text inside docked panels.",
 		},
 		{
 			surface: "--color-bg-secondary",
-			surfaceVar: "var(--color-bg-secondary)",
 			text: "--color-text-primary",
-			textVar: "var(--color-text-primary)",
 			sample: "TypeScript, Svelte, WebGL, Hardware",
 		},
 		{
 			surface: "--color-primary",
-			surfaceVar: "var(--color-primary)",
 			text: "--color-text-on-primary",
-			textVar: "var(--color-text-on-primary)",
 			sample: "Primary action fill with on-primary label",
 		},
 		{
 			surface: "--color-primary-hover",
-			surfaceVar: "var(--color-primary-hover)",
 			text: "--color-text-on-primary",
-			textVar: "var(--color-text-on-primary)",
 			sample: "Primary hover fill with on-primary label",
 		},
 		{
 			surface: "--tag-work",
-			surfaceVar: "var(--tag-work)",
 			text: "--tag-work-text",
-			textVar: "var(--tag-work-text)",
 			sample: "NBCUniversal · work tag",
 		},
 		{
 			surface: "--tag-personal",
-			surfaceVar: "var(--tag-personal)",
 			text: "--tag-personal-text",
-			textVar: "var(--tag-personal-text)",
 			sample: "Sfânt Coffee · personal tag",
 		},
 		{
 			surface: "--tag-school",
-			surfaceVar: "var(--tag-school)",
 			text: "--tag-school-text",
-			textVar: "var(--tag-school-text)",
 			sample: "Algos Visualized · school tag",
 		},
 		{
 			surface: "--tag-other",
-			surfaceVar: "var(--tag-other)",
 			text: "--tag-other-text",
-			textVar: "var(--tag-other-text)",
 			sample: "RunChuck · other tag",
 		},
 	];
 
 	const SCALE_SWATCHES = [
-		{ name: "--gray-50", used: true },
-		{ name: "--gray-100", used: true },
-		{ name: "--gray-150", used: true },
-		{ name: "--gray-300", used: true },
-		{ name: "--gray-350", used: true },
-		{ name: "--gray-400", used: true },
-		{ name: "--gray-450", used: true },
-		{ name: "--gray-500", used: true },
-		{ name: "--gray-800", used: true },
-		{ name: "--slate-600", used: true },
-		{ name: "--slate-800", used: true },
-		{ name: "--slate-900", used: true },
-		{ name: "--slate-950", used: true },
-		{ name: "--blue-300", used: true },
-		{ name: "--blue-500", used: true },
-		{ name: "--blue-600", used: true },
-		{ name: "--yellow-300", used: true },
-		{ name: "--mint-400", used: true },
-		{ name: "--magenta-600", used: true },
+		"--gray-50",
+		"--gray-100",
+		"--gray-150",
+		"--gray-300",
+		"--gray-350",
+		"--gray-400",
+		"--gray-450",
+		"--gray-500",
+		"--gray-800",
+		"--slate-600",
+		"--slate-800",
+		"--slate-900",
+		"--slate-950",
+		"--blue-300",
+		"--blue-500",
+		"--blue-600",
+		"--yellow-300",
+		"--mint-400",
+		"--magenta-600",
 	] as const;
 
 	let sectionEl = $state<HTMLElement | null>(null);
 	let ratios = $state<Record<number, { ratio: number; pass: boolean }>>({});
 	let swatchValues = $state<Record<string, string>>({});
 
-	function parseRgb(color: string): [number, number, number] | null {
-		const canvas = document.createElement("canvas");
-		canvas.width = 1;
-		canvas.height = 1;
-		const ctx = canvas.getContext("2d");
-		if (!ctx) return null;
+	function parseRgb(
+		ctx: CanvasRenderingContext2D,
+		color: string,
+	): [number, number, number] {
+		ctx.clearRect(0, 0, 1, 1);
 		ctx.fillStyle = color;
 		ctx.fillRect(0, 0, 1, 1);
 		const d = ctx.getImageData(0, 0, 1, 1).data;
@@ -174,25 +141,29 @@
 
 	function measure() {
 		if (!sectionEl) return;
+		const canvas = document.createElement("canvas");
+		canvas.width = 1;
+		canvas.height = 1;
+		const ctx = canvas.getContext("2d", { willReadFrequently: true });
+		if (!ctx) return;
+
 		const next: Record<number, { ratio: number; pass: boolean }> = {};
 		const rows = sectionEl.querySelectorAll<HTMLElement>("[data-pair-index]");
 		for (const row of rows) {
 			const idx = Number(row.dataset.pairIndex);
 			const textEl = row.querySelector<HTMLElement>("[data-sample-text]");
 			if (!textEl) continue;
-			const bg = parseRgb(getComputedStyle(row).backgroundColor);
-			const fg = parseRgb(getComputedStyle(textEl).color);
-			if (bg && fg) {
-				const r = contrast(fg, bg);
-				next[idx] = { ratio: r, pass: r >= 4.5 };
-			}
+			const bg = parseRgb(ctx, getComputedStyle(row).backgroundColor);
+			const fg = parseRgb(ctx, getComputedStyle(textEl).color);
+			const r = contrast(fg, bg);
+			next[idx] = { ratio: r, pass: r >= 4.5 };
 		}
 		ratios = next;
 
 		const rootStyle = getComputedStyle(document.documentElement);
 		const vals: Record<string, string> = {};
-		for (const s of SCALE_SWATCHES) {
-			vals[s.name] = rootStyle.getPropertyValue(s.name).trim();
+		for (const name of SCALE_SWATCHES) {
+			vals[name] = rootStyle.getPropertyValue(name).trim();
 		}
 		swatchValues = vals;
 	}
@@ -222,9 +193,9 @@
 			<div
 				class="ks-contrast-row"
 				data-pair-index={idx}
-				style:background={pair.surfaceVar}
+				style:background={`var(${pair.surface})`}
 			>
-				<div class="ks-pair-meta" style:color={pair.textVar}>
+				<div class="ks-pair-meta" style:color={`var(${pair.text})`}>
 					<span class="ks-token">{pair.text} on {pair.surface}</span>
 					{#if measured}
 						<span class="ks-ratio" data-pass={measured.pass}>
@@ -232,7 +203,7 @@
 						</span>
 					{/if}
 				</div>
-				<p class="ks-sample" data-sample-text style:color={pair.textVar}>
+				<p class="ks-sample" data-sample-text style:color={`var(${pair.text})`}>
 					{pair.sample}
 				</p>
 			</div>
@@ -252,11 +223,11 @@
 
 	<h3 class="ks-subheading">Primitive scale (read from CSS)</h3>
 	<div class="ks-scale-grid">
-		{#each SCALE_SWATCHES as swatch (swatch.name)}
+		{#each SCALE_SWATCHES as name (name)}
 			<div class="ks-swatch">
-				<div class="ks-swatch-chip" style:background={`var(${swatch.name})`}></div>
-				<span class="ks-token">{swatch.name}</span>
-				<span class="ks-swatch-val">{swatchValues[swatch.name] ?? ""}</span>
+				<div class="ks-swatch-chip" style:background={`var(${name})`}></div>
+				<span class="ks-token">{name}</span>
+				<span class="ks-swatch-val">{swatchValues[name] ?? ""}</span>
 			</div>
 		{/each}
 	</div>

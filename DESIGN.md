@@ -174,7 +174,7 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
 - **`--spacing-xs`** (`0.5rem`), **`--spacing-sm`** (`1rem`), **`--spacing-md`** (`1.5rem`), **`--spacing-lg`** (`2rem`), **`--page-padding-inline`**: Core layout spacing scale and responsive page gutter.
   - Use: Component padding, gaps, and page margins.
 - **Shape (`0` everywhere)**: Every surface, card, button, tag, input, and overlay uses sharp `0` corners.
-  - Avoid: Rounded `border-radius` values on UI controls or cards.
+  - Avoid: Rounded `border-radius` values on UI controls or cards. Rounded corners clash with the site's sharp editorial grid — use `border-radius: 0`.
 - **`--elevation-{button-hover,guide-launcher,gallery-media,drawer,sheet}`**, **`--drawer-shade`**: Layered shadows and docked drawer depth (with lit top/edge hairlines in dark mode).
   - Use: Floating controls, lightbox media, docked drawer, mobile sheet.
 
@@ -182,8 +182,9 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
 
 - **`--blend-muted`** *(light: `normal`, dark: `plus-lighter`)*: Additive blending for dimmed text, icons, and rules on themed surfaces.
   - Use: Always pair fractional `opacity` (`0 < opacity < 1`) on dimmed text, icons, or hairlines with `mix-blend-mode: var(--blend-muted)` so dark mode blends additively instead of dulling to gray.
-  - Avoid: Bare fractional `opacity` without `mix-blend-mode: var(--blend-muted)`, or raw `mix-blend-mode: plus-lighter` (which clips to white in light mode).
-- **`--blend-on-color`** *(light/dark: `plus-lighter`)*: Additive blending for translucent light text/icons over always-dark or saturated grounds (e.g. lightbox scrim).
+  - Avoid: Bare fractional `opacity` without `mix-blend-mode: var(--blend-muted)`, or raw `mix-blend-mode: plus-lighter` (which clips to white in light mode — use `var(--blend-muted)` on themed surfaces or `var(--blend-on-color)` on dark/saturated grounds).
+- **`--blend-on-color`** *(light/dark: `plus-lighter`)*: Additive blending for translucent light text/icons over always-dark or saturated grounds.
+  - Use: Lightbox controls, gallery counters, and translucent white icons over always-dark scrims.
 
 ## Motion & timing
 

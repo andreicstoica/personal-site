@@ -19,6 +19,12 @@
     }
   },
   "src/components/projects/ProjectEnhancedDescription.astro": {
+    "ds/no-rounded": {
+      "border-radius: 0.24em": 2,
+      "border-radius: 45%": 1,
+      "border-radius: 50%": 1,
+      "border-radius: 50% 50% 45% 45%": 1
+    },
     "ds/raw-color": {
       "oklch(0.5 0.15 150 / 0.5)": 1,
       "oklch(0.72 0.18 150 / 0.9)": 1,
@@ -29,6 +35,9 @@
     }
   },
   "src/proto/nav/NavProto.svelte": {
+    "ds/no-rounded": {
+      "border-radius: 999px": 3
+    },
     "ds/raw-color": {
       "#fff": 1,
       "rgba(0, 0, 0, 0.12)": 1,

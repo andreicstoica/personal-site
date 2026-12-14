@@ -1,4 +1,5 @@
 ---
+import { pixelarticons } from "../../icons/pixelarticons";
 import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
 import Select from "../ui/Select.astro";
@@ -28,6 +29,8 @@ const NAV_LINKS = [
 	{ href: "#ks-components", label: "Components" },
 	{ href: "#ks-together", label: "Together" },
 ] as const;
+
+const ICON_COUNT = Object.keys(pixelarticons).length;
 
 const PREVIEW_ICONS = [
 	"message",
@@ -109,7 +112,7 @@ const PREVIEW_ICONS = [
 
 			<a href="#ks-color" class="ks-tile ks-tile-tags">
 				<span class="ks-tile-label">Category tags</span>
-				<div class="ks-tile-center ks-tile-stack">
+				<div class="ks-tile-center">
 					<div class="ks-tile-inline">
 						<Tag variant="work">work</Tag>
 						<Tag variant="personal">personal</Tag>
@@ -132,7 +135,7 @@ const PREVIEW_ICONS = [
 			</a>
 
 			<a href="#ks-icons" class="ks-tile ks-tile-icons">
-				<span class="ks-tile-label">34 Pixelarticons</span>
+				<span class="ks-tile-label">{ICON_COUNT} Pixelarticons</span>
 				<div class="ks-tile-center">
 					<div class="ks-mini-icons">
 						{
@@ -151,7 +154,7 @@ const PREVIEW_ICONS = [
 		<TypeSection client:load />
 		<ShapeSection />
 		<MotionSection client:load />
-		<IconsSection client:load />
+		<IconsSection />
 		<ComponentsSection />
 		<TogetherSection />
 	</div>
@@ -309,10 +312,6 @@ const PREVIEW_ICONS = [
 		justify-content: center;
 		gap: var(--spacing-xs);
 		text-align: center;
-	}
-
-	.ks-tile-stack {
-		gap: var(--spacing-xs);
 	}
 
 	.ks-tile-inline {

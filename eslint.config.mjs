@@ -32,8 +32,7 @@ const typeDiscipline = {
 const craft = {
 	'local/focus-visible': 'error',
 	'local/hit-slop': 'warn',
-	// 46rem is the reading measure: the site's line-length cap, with no scale step.
-	'local/no-hardcoded-values': ['warn', { allow: ['max-w-[46rem]'] }],
+	'local/no-hardcoded-values': 'warn',
 	'local/prefer-dvh': 'warn',
 };
 
@@ -42,13 +41,7 @@ const shadcnNote =
 
 /** @type {import('eslint').Linter.RulesRecord} */
 const shadcnRules = {
-	'shadcn/no-restyle': [
-		'error',
-		{
-			allow: ['layout'],
-			contracts: [],
-		},
-	],
+	'shadcn/no-restyle': ['error', { allow: ['layout'] }],
 	'shadcn/no-raw-colors': 'error',
 	'shadcn/no-arbitrary-values': 'error',
 };

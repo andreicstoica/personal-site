@@ -1,7 +1,6 @@
 <script lang="ts">
 	type TypeRow = {
 		label: string;
-		token: string;
 		familyVar: string;
 		sizeVar: string;
 		leadingVar: string;
@@ -12,7 +11,6 @@
 	const TYPE_ROWS: readonly TypeRow[] = [
 		{
 			label: "Page title (--text-2xl)",
-			token: "--text-2xl / --leading-tight",
 			familyVar: "var(--font-sans)",
 			sizeVar: "var(--text-2xl)",
 			leadingVar: "var(--leading-tight)",
@@ -22,7 +20,6 @@
 		},
 		{
 			label: "Section heading (--text-xl)",
-			token: "--text-xl / --leading-tight",
 			familyVar: "var(--font-sans)",
 			sizeVar: "var(--text-xl)",
 			leadingVar: "var(--leading-tight)",
@@ -31,7 +28,6 @@
 		},
 		{
 			label: "Lead / h2 (--text-lg)",
-			token: "--text-lg / --leading-relaxed",
 			familyVar: "var(--font-sans)",
 			sizeVar: "var(--text-lg)",
 			leadingVar: "var(--leading-relaxed)",
@@ -41,7 +37,6 @@
 		},
 		{
 			label: "Body (--text-base)",
-			token: "--text-base / --leading-normal",
 			familyVar: "var(--font-sans)",
 			sizeVar: "var(--text-base)",
 			leadingVar: "var(--leading-normal)",
@@ -51,7 +46,6 @@
 		},
 		{
 			label: "Control / table (--text-sm)",
-			token: "--text-sm / --leading-normal",
 			familyVar: "var(--font-sans)",
 			sizeVar: "var(--text-sm)",
 			leadingVar: "var(--leading-normal)",
@@ -60,7 +54,6 @@
 		},
 		{
 			label: "Label / mono (--text-xs)",
-			token: "--text-xs / --font-mono",
 			familyVar: "var(--font-mono)",
 			sizeVar: "var(--text-xs)",
 			leadingVar: "var(--leading-normal)",
@@ -69,7 +62,6 @@
 		},
 		{
 			label: "Editorial chip (--font-serif)",
-			token: "--text-sm / --font-serif",
 			familyVar: "var(--font-serif)",
 			sizeVar: "var(--text-sm)",
 			leadingVar: "var(--leading-normal)",
