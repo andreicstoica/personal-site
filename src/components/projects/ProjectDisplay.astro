@@ -1,6 +1,7 @@
 ---
 import type { Project } from "../../lib/types";
 import MediaGallery from "../gallery/MediaGallery.astro";
+import Tag from "../ui/Tag.astro";
 import ProjectDetails from "./ProjectDetails.astro";
 import ProjectLinks from "./ProjectLinks.astro";
 import ProjectSection from "./ProjectSection.astro";
@@ -27,9 +28,7 @@ const { project } = Astro.props;
     <div class="flex flex-wrap gap-3">
       {
         project.technologies.map((tech) => (
-          <span class="px-4 py-2 bg-(--color-bg-secondary) text-sm font-medium">
-            {tech}
-          </span>
+          <Tag variant="neutral">{tech}</Tag>
         ))
       }
     </div>
