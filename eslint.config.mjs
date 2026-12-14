@@ -125,4 +125,11 @@ export default defineConfig([
 			'shadcn/no-arbitrary-values': 'off',
 		},
 	},
+	{
+		// Multi-color retro BeOS illustration; its SVG palette is artwork, not UI tokens.
+		files: ['src/components/footer/BeosIcon.astro'],
+		rules: {
+			'shadcn/no-raw-colors': 'off',
+		},
+	},
 ]);

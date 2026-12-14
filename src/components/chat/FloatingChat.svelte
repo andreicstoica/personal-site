@@ -581,12 +581,12 @@
         >
           <Icon name="chevron-up" class="size-4 shrink-0" />
           <span class="guide-bar-text">
-            <span class="text-sm font-medium text-[var(--color-text-primary)]">Ask Andrei</span>
+            <span class="guide-bar-title text-sm font-medium">Ask Andrei</span>
             <span class="guide-bar-status">{barStatus}</span>
           </span>
         </button>
       {:else}
-        <span class="guide-heading text-sm font-medium text-[var(--color-text-primary)]">Ask Andrei</span>
+        <span class="guide-heading text-sm font-medium">Ask Andrei</span>
       {/if}
       <div class="flex items-center gap-1">
         {#if messages.length > 0 || sending}
@@ -630,7 +630,7 @@
           <div class="space-y-4" data-turn-body>
           {#if turn.question}
             <div class="flex justify-end">
-              <div class="max-w-[85%] px-3 py-2 text-sm leading-[1.6] break-words whitespace-pre-wrap bg-[var(--color-bg-primary)] text-[var(--color-text-primary)]">
+              <div class="guide-question px-3 py-2 text-sm break-words whitespace-pre-wrap">
                 {turnText(turn.question)}
               </div>
             </div>
@@ -645,7 +645,7 @@
                   pagePath,
                 })
               : null}
-            <div class="space-y-3 text-sm break-words text-[var(--color-text-primary)]">
+            <div class="guide-reply space-y-3 text-sm break-words">
               {#if view.trace.length > 0 || live}
                 <GuideTrace
                   steps={trace}
@@ -683,12 +683,12 @@
                 </ul>
               {/if}
               {#each view.notices as notice, noticeIndex (noticeIndex)}
-                <p class="text-xs text-[var(--color-text-secondary)]">{notice}</p>
+                <p class="guide-notice text-xs">{notice}</p>
               {/each}
             </div>
           {/if}
           {#if isLast && status === "error"}
-            <p class="text-xs text-[var(--color-text-secondary)]">{failureNotice(chat?.error)}</p>
+            <p class="guide-notice text-xs">{failureNotice(chat?.error)}</p>
           {/if}
           {#if isLast && exploreTurn === turn.id && !sending && explore.length > 0}
             <GuidePrompts
@@ -737,13 +737,13 @@
         type="text"
         autocomplete="off"
         placeholder="Ask anything…"
-        class="guide-input pt-2 pb-0.5 bg-transparent text-[var(--color-text-primary)] rounded-none"
+        class="guide-input pt-2 pb-0.5 bg-transparent rounded-none"
       />
       <div class="flex items-end justify-between gap-2 pl-3 pr-1.5 pb-1.5">
         {#if viewing}
           <p id="guide-context" class="guide-context pb-1">
             <Icon name="eye" class="size-3.5 shrink-0" />
-            <span class="truncate">Viewing <span class="text-[var(--color-text-primary)]">{viewing.label}</span></span>
+            <span class="truncate">Viewing <span class="guide-context-label">{viewing.label}</span></span>
           </p>
         {:else}
           <span></span>
@@ -761,7 +761,7 @@
       </div>
     </form>
     {#if loadFailed}
-      <p role="alert" class="px-4 pb-3 text-xs text-[var(--color-text-secondary)]">
+      <p role="alert" class="guide-notice px-4 pb-3 text-xs">
         The guide couldn't load. Reload the page and try again.
       </p>
     {/if}
@@ -1003,6 +1003,28 @@
     overflow: hidden;
     border: 1px solid var(--color-divider);
     background: var(--color-bg-primary);
+  }
+
+  .guide-bar-title,
+  .guide-heading,
+  .guide-reply,
+  .guide-context-label {
+    color: var(--color-text-primary);
+  }
+
+  .guide-question {
+    max-width: 85%;
+    line-height: 1.6;
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+  }
+
+  .guide-notice {
+    color: var(--color-text-secondary);
+  }
+
+  .guide-input {
+    color: var(--color-text-primary);
   }
 
   .guide-context {

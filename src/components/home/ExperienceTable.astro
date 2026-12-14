@@ -11,7 +11,7 @@ const filterCss = experienceFilterCss();
 ---
 
 <section id="experience-table" class="w-full" data-filter="">
-  <div class="experience-grid type-label hidden lg:grid gap-x-4 xl:gap-x-6 items-end pb-2 font-normal text-xs uppercase tracking-wider text-[var(--color-text-secondary)] sticky top-0 bg-[var(--color-bg-primary)] z-10">
+  <div class="experience-grid experience-head type-label hidden lg:grid gap-x-4 xl:gap-x-6 items-end pb-2 font-normal text-xs uppercase tracking-wider sticky top-0 z-10">
     <div class="col-span-1">Experience</div>
     <div class="col-span-2">Role</div>
     <div class="col-span-2">
@@ -36,6 +36,13 @@ const filterCss = experienceFilterCss();
 </section>
 
 <Fragment set:html={`<style>${filterCss}</style>`} />
+
+<style>
+  .experience-head {
+    color: var(--color-text-secondary);
+    background: var(--color-bg-primary);
+  }
+</style>
 
 <script>
   function mountExperienceTable(): () => void {

@@ -414,6 +414,10 @@ a {
 	}
 }
 
+.reading-measure {
+	max-width: 46rem;
+}
+
 /* Experience table columns, shared by the header and every row. The name
    column runs 1.25x so single-word names like NBCUniversal fit one line; the
    other nine stay equal, so the rows' inner five-column grid still lines up

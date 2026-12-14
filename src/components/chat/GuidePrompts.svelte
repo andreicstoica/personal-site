@@ -38,7 +38,9 @@
     {#each prompts as prompt (prompt.text)}
       <li>
         <button type="button" class="guide-prompt" onclick={() => onselect(prompt.text)}>
-          <Icon name={prompt.icon} class="guide-prompt-icon size-4 shrink-0" />
+          <span class="guide-prompt-icon">
+            <Icon name={prompt.icon} class="size-4 shrink-0" />
+          </span>
           <span class="guide-prompt-text">{prompt.text}</span>
         </button>
       </li>
@@ -67,7 +69,12 @@
     min-width: 0;
   }
 
-  [data-variant="follow-up"] .guide-prompt :global(.guide-prompt-icon) {
+  .guide-prompt-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  [data-variant="follow-up"] .guide-prompt-icon {
     opacity: 0.8;
   }
 
