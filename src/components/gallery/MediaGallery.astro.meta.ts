@@ -15,6 +15,7 @@ export const mediaGalleryMeta = {
 		},
 	],
 	aliases: ["photo strip", "lightbox gallery"],
+	allowedStyles: [],
 	example:
 		'<MediaGallery images={images} experienceName={title} variant="mobile" />',
 } satisfies ComponentMeta;

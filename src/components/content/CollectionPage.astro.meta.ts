@@ -11,5 +11,7 @@ export const collectionPageMeta = {
 		},
 	],
 	aliases: ["markdown page", "content page"],
+	allowedClasses: ["layout"],
+	allowedStyles: [],
 	example: '<CollectionPage slug="canon" layout="grid" />',
 } satisfies ComponentMeta;

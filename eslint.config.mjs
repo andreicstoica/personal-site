@@ -37,6 +37,28 @@ const craft = {
 	'local/prefer-dvh': 'warn',
 };
 
+const shadcnNote =
+	'See DESIGN.md and the component\'s .meta.ts for what to use instead.';
+
+/** @type {import('eslint').Linter.RulesRecord} */
+const shadcnRules = {
+	'shadcn/no-restyle': [
+		'error',
+		{
+			allow: ['layout'],
+			contracts: [],
+		},
+	],
+	'shadcn/no-raw-colors': 'error',
+	'shadcn/no-arbitrary-values': 'error',
+};
+
+const reusableComponentGlobs = [
+	'src/components/ui/**',
+	'src/components/gallery/**',
+	'src/components/content/**',
+];
+
 export default defineConfig([
 	{
 		ignores: ['dist/**', 'node_modules/**', '.astro/**'],
@@ -47,8 +69,11 @@ export default defineConfig([
 			shadcn,
 			local,
 		},
+		settings: {
+			shadcn: { note: shadcnNote },
+		},
 		rules: {
-			'shadcn/no-raw-colors': 'error',
+			...shadcnRules,
 			'shadcn/no-unknown-classes': 'error',
 			'local/prefer-size': 'error',
 			'no-restricted-imports': ['error', { patterns: [noPageImports] }],
@@ -62,11 +87,15 @@ export default defineConfig([
 	},
 	{
 		// Astro keeps component styles in a scoped <style> block the shadcn
-		// rules cannot read, so no-unknown-classes and no-raw-colors report
-		// every local class. Only the class-shape and import rules run here.
+		// rules cannot read, so no-unknown-classes reports local classes.
+		// no-restyle, no-raw-colors, and no-arbitrary-values run here.
 		files: ['src/**/*.astro'],
-		plugins: { local },
+		plugins: { shadcn, local },
+		settings: {
+			shadcn: { note: shadcnNote },
+		},
 		rules: {
+			...shadcnRules,
 			'local/prefer-size': 'error',
 			'no-restricted-imports': [
 				'error',
@@ -86,6 +115,14 @@ export default defineConfig([
 		languageOptions: {
 			parser: astroParser,
 			parserOptions: { parser: tsParser },
+		},
+	},
+	{
+		// Reusable design-system components may style themselves.
+		files: reusableComponentGlobs,
+		rules: {
+			'shadcn/no-restyle': 'off',
+			'shadcn/no-arbitrary-values': 'off',
 		},
 	},
 ]);

@@ -15,5 +15,6 @@ export const iconAstroMeta = {
 		},
 	],
 	aliases: ["pixelarticon", "glyph"],
+	allowedStyles: [],
 	example: '<Icon name={link.icon} class="size-5 mr-2" />',
 } satisfies ComponentMeta;

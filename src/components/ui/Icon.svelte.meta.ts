@@ -15,5 +15,6 @@ export const iconSvelteMeta = {
 		},
 	],
 	aliases: ["pixelarticon", "glyph"],
+	allowedStyles: [],
 	example: '<Icon name="arrow-up" class="size-4" />',
 } satisfies ComponentMeta;
