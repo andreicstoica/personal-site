@@ -103,6 +103,18 @@ figcaption {
     letter-spacing: -0.02em;
 }
 
+/* Date column header and values share one right edge with no trailing
+   letter-spacing; the track is wide enough for "2024-2025" on one line. */
+.experience-date {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+}
+
+.type-label.experience-date {
+    letter-spacing: normal;
+}
+
 html {
 	-webkit-text-size-adjust: 100%;
 	font-family: var(--font-sans);
@@ -114,7 +126,7 @@ html {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
-	cursor: url("/cursor.png") 4 4, auto;;
+	cursor: url("/cursor.png") 4 4, auto;
 }
 
 body {
@@ -485,6 +497,7 @@ a {
 /* Keep the arrow with the last linked word without preventing long labels
    from wrapping. The empty alt text keeps the mark silent. */
 .markdown-link[target="_blank"] .markdown-link-tail::after,
+.markdown-link[target="_blank"]:not(:has(.markdown-link-tail))::after,
 .lead-link[target="_blank"]::after {
 	content: "↗";
 	content: "↗" / "";
