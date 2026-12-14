@@ -1,18 +1,21 @@
 <script lang="ts">
 	type Mode = "system" | "light" | "dark";
 	let mode = $state<Mode>("system");
+	let switchEl = $state<HTMLElement | null>(null);
 
 	function setMode(next: Mode) {
 		mode = next;
+		const target =
+			switchEl?.closest<HTMLElement>(".ks-shell") ?? document.documentElement;
 		if (next === "system") {
-			delete document.documentElement.dataset.theme;
+			delete target.dataset.theme;
 		} else {
-			document.documentElement.dataset.theme = next;
+			target.dataset.theme = next;
 		}
 	}
 </script>
 
-<div class="ks-theme-switch" role="group" aria-label="Color mode">
+<div class="ks-theme-switch" bind:this={switchEl} role="group" aria-label="Color mode">
 	{#each (["system", "light", "dark"] as const) as option (option)}
 		<button
 			type="button"

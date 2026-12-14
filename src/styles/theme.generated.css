@@ -106,7 +106,47 @@
 	}
 }
 
-:root[data-theme="dark"] {
+[data-theme="light"] {
+	color-scheme: light;
+	--color-bg-primary: var(--gray-50);
+	--color-bg-sunken: var(--gray-100);
+	--color-bg-secondary: var(--gray-350);
+	--color-divider: var(--gray-350);
+	--color-text-primary: var(--gray-800);
+	--color-text-secondary: var(--gray-500);
+	--color-text-muted: var(--gray-450);
+	--color-text-on-primary: rgb(var(--white-rgb));
+	--color-scrollbar-thumb: var(--color-text-muted);
+	--color-primary: var(--blue-500);
+	--color-primary-hover: var(--blue-600);
+	--color-primary-text: var(--color-primary);
+	--tag-work: var(--blue-500);
+	--tag-personal: var(--mint-400);
+	--tag-school: var(--yellow-300);
+	--tag-other: var(--magenta-600);
+	--tag-work-text: var(--gray-50);
+	--tag-personal-text: var(--gray-800);
+	--tag-school-text: var(--gray-800);
+	--tag-other-text: var(--gray-50);
+	--color-gallery-backdrop: rgb(var(--black-rgb) / 0.8);
+	--color-gallery-control-border: rgb(var(--white-rgb) / 0.18);
+	--color-gallery-control-fill: rgb(var(--white-rgb) / 0.12);
+	--color-gallery-control-fill-hover: rgb(var(--white-rgb) / 0.24);
+	--color-gallery-control-text: rgb(var(--white-rgb) / 0.9);
+	--color-gallery-count: rgb(var(--white-rgb) / 0.75);
+	--color-gallery-control-emphasis: rgb(var(--white-rgb));
+	--blend-on-color: plus-lighter;
+	--blend-muted: normal;
+	--elevation-button-hover: 0 4px 12px rgb(var(--black-rgb) / 0.15);
+	--elevation-guide-launcher: 0 8px 24px rgb(var(--black-rgb) / 16%);
+	--elevation-gallery-media: 0 0 50px rgb(var(--black-rgb) / 0.3), 0 25px 50px -12px rgb(var(--black-rgb) / 0.25), 0 20px 25px -5px rgb(var(--black-rgb) / 0.1);
+	--elevation-drawer: inset 1px 0 0 rgb(var(--black-rgb) / 0.06);
+	--drawer-shade: rgb(var(--black-rgb) / 0.1);
+	--elevation-sheet: 0 -1px 3px rgb(var(--black-rgb) / 0.08), 0 -10px 28px rgb(var(--black-rgb) / 0.14);
+}
+
+[data-theme="dark"] {
+	color-scheme: dark;
 	--color-bg-primary: var(--slate-900);
 	--color-bg-sunken: var(--slate-950);
 	--color-bg-secondary: var(--slate-800);

@@ -170,8 +170,10 @@
 
 	$effect(() => {
 		measure();
+		const target =
+			sectionEl?.closest<HTMLElement>(".ks-shell") ?? document.documentElement;
 		const observer = new MutationObserver(() => measure());
-		observer.observe(document.documentElement, {
+		observer.observe(target, {
 			attributes: true,
 			attributeFilter: ["data-theme"],
 		});
