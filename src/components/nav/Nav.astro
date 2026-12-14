@@ -172,10 +172,13 @@ const { crumb, parent } = Astro.props;
   }
 
   @media (width < 40rem) {
-    .trail-parent {
-      position: relative;
-      top: -0.06em;
-      font-size: 1.125rem;
+    .site-nav .nav-name,
+    .trail {
+      font-size: 1.1875rem;
+    }
+
+    .trail-sep {
+      padding-inline: 0.25em;
     }
   }
 </style>
