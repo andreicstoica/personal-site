@@ -53,6 +53,7 @@
     null;
   let suppressThumbClick = false;
   let suppressTimer: ReturnType<typeof setTimeout> | null = null;
+  const prefetched = new Map<string, HTMLImageElement>();
 
   const current = $derived(index === null ? null : (images[index] ?? null));
   const hasCarousel = $derived(images.length > 1);
@@ -89,6 +90,18 @@
 
   function thumbMediaAt(i: number): HTMLImageElement | HTMLVideoElement | null {
     return thumbRefs[i]?.querySelector<HTMLImageElement | HTMLVideoElement>("img, video") ?? null;
+  }
+
+  /* Warm the full-size image as soon as a pointer or keyboard focus shows
+     intent, so the lightbox does not wait on the network or decode after a
+     click. */
+  function prefetchImage(media: GalleryMedia | undefined) {
+    if (media?.kind !== "image" || prefetched.has(media.src)) return;
+    const image = new Image();
+    image.decoding = "async";
+    image.src = media.src;
+    prefetched.set(media.src, image);
+    void image.decode().catch(() => {});
   }
 
   function isOnScreen(el: Element): boolean {
@@ -500,6 +513,11 @@
           type="button"
           class="relative cursor-zoom-in shrink-0 min-w-fit bg-transparent border-0 p-0"
           aria-label={`Open ${experienceName} image`}
+          onpointerenter={(event) => {
+            if (event.pointerType !== "touch") prefetchImage(images[i]);
+          }}
+          onpointerdown={() => prefetchImage(images[i])}
+          onfocus={() => prefetchImage(images[i])}
           onclick={(event) => onThumbClick(i, event)}
         >
           {#if image.kind === "video"}

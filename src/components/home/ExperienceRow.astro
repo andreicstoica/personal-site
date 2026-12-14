@@ -120,7 +120,7 @@ const egg = rowEasterEgg(experience.name);
         </div>
 
         <div class="col-span-1">
-          <div class="row-date row-cell-leading type-label text-sm tabular-nums text-end mr-2">
+          <div class="row-cell-leading experience-date type-label text-sm tabular-nums">
             {formatDateRange(experience.startDate, experience.endDate)}
           </div>
         </div>
@@ -187,10 +187,6 @@ const egg = rowEasterEgg(experience.name);
 
   .row-chip-clone {
     -webkit-box-decoration-break: clone;
-  }
-
-  .row-date {
-    letter-spacing: -0.02em;
   }
 
   /* LumberSans ships taller ascent metrics than the body face, so its chips paint

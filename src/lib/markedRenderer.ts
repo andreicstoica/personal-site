@@ -6,8 +6,14 @@ renderer.link = ({ href, title, text }) => {
 	const externalAttrs = isExternal
 		? ' target="_blank" rel="noopener noreferrer"'
 		: "";
+	const label = isExternal
+		? text.replace(
+				/([^\s<>]+)(?=(?:<\/?[a-zA-Z][^>]*>)*$)/,
+				'<span class="markdown-link-tail">$1</span>',
+			)
+		: text;
 
-	return `<a href="${href}" class="markdown-link"${externalAttrs}${title ? ` title="${title}"` : ""}>${text}</a>`;
+	return `<a href="${href}" class="markdown-link"${externalAttrs}${title ? ` title="${title}"` : ""}>${label}</a>`;
 };
 
 marked.use({ renderer });
