@@ -85,6 +85,7 @@
   .guide-scene-part :global(.guide-scene-cycle) {
     margin-inline-start: auto;
     color: var(--color-text-muted);
+    mix-blend-mode: var(--blend-muted);
   }
 
   @media (hover: hover) and (pointer: fine) {

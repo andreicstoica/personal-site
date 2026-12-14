@@ -77,6 +77,7 @@
 
   .guide-card :global(.guide-card-go) {
     opacity: 0.6;
+    mix-blend-mode: var(--blend-muted);
     transition: opacity 150ms var(--ease-out);
   }
 
