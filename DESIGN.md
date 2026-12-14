@@ -174,5 +174,17 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
   - Use: Standalone action buttons (`.btn-primary`, `.btn-secondary`). Everything else stays sharp (`0`).
 - **`--elevation-{button-hover,guide-launcher,gallery-media,drawer,sheet}`**, **`--drawer-shade`**, **`--blend-{on-color,muted}`**: Layered shadows, docked drawer depth, and additive blending on dark/saturated grounds.
   - Use: Floating controls, lightbox media, docked drawer, mobile sheet.
+## Motion & timing
+
 - **`--duration-ui`** (`180ms`), **`--duration-drawer`** (`220ms`), **`--duration-media`** (`400ms`), **`--ease-out`**, **`--ease-in-out`**: Standard transition timing.
   - Use: `--duration-ui` + `--ease-out` for interactive state changes; `--duration-drawer` + `--ease-in-out` for panels; `--duration-media` for media reveals.
+
+## Components
+
+Reusable design-system components live in:
+
+- `src/components/ui` — `Icon.svelte`, `Icon.astro`
+- `src/components/gallery` — `MediaGallery.astro`, `ImageGallery.svelte`
+- `src/components/content` — `CollectionPage.astro`, `MarkdownSections.astro`
+
+Each component carries a sibling `*.meta.ts` file with `whenNotToUse`, `aliases`, and a canonical `example`.
