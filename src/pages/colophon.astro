@@ -28,8 +28,10 @@ import { aboutCrumb } from "../lib/navLinks";
       <span class="colophon-specimen-caret">
         <Icon name="chevron-right" class="size-4 shrink-0" />
       </span>
-      <span class="colophon-specimen-title">Design system specimen</span>
-      <span class="colophon-specimen-meta">tokens, type, icons &amp; components</span>
+      <span class="colophon-specimen-copy">
+        <span class="colophon-specimen-title">Design system specimen</span>
+        <span class="colophon-specimen-meta">tokens, type, icons &amp; components</span>
+      </span>
     </summary>
     <div class="colophon-specimen-body">
       <KitchenSinkSpecimen showHeader={false} />
@@ -46,10 +48,10 @@ import { aboutCrumb } from "../lib/navLinks";
 
   .colophon-specimen-toggle {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--spacing-xs);
     min-height: 2.75rem;
-    padding-block: var(--spacing-xs);
+    padding-block: var(--spacing-sm);
     list-style: none;
     cursor: pointer;
     touch-action: manipulation;
@@ -64,6 +66,7 @@ import { aboutCrumb } from "../lib/navLinks";
   .colophon-specimen-caret {
     display: inline-flex;
     flex-shrink: 0;
+    margin-top: 0.25rem;
     color: var(--color-text-secondary);
     transition: transform var(--duration-ui) var(--ease-out);
   }
@@ -72,16 +75,41 @@ import { aboutCrumb } from "../lib/navLinks";
     transform: rotate(90deg);
   }
 
+  .colophon-specimen-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
   .colophon-specimen-title {
     font-size: var(--text-base);
     font-weight: 500;
+    line-height: var(--leading-normal);
   }
 
   .colophon-specimen-meta {
-    margin-inline-start: auto;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--color-text-secondary);
+  }
+
+  @media (width >= 40rem) {
+    .colophon-specimen-toggle {
+      align-items: center;
+    }
+
+    .colophon-specimen-caret {
+      margin-top: 0;
+    }
+
+    .colophon-specimen-copy {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--spacing-sm);
+    }
   }
 
   .colophon-specimen-body {
