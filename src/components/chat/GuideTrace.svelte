@@ -77,6 +77,7 @@
 
   .guide-trace-toggle :global(.guide-trace-mark) {
     opacity: 0.8;
+    mix-blend-mode: var(--blend-muted);
   }
 
   .guide-trace-summary {
@@ -91,6 +92,7 @@
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     opacity: 0.7;
+    mix-blend-mode: var(--blend-muted);
   }
 
   .guide-trace-toggle :global(.guide-trace-caret) {

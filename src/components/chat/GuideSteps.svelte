@@ -99,6 +99,7 @@
     justify-self: center;
     margin-block-start: 0.375rem;
     opacity: 0.8;
+    mix-blend-mode: var(--blend-muted);
   }
 
   .guide-step-body {
@@ -156,6 +157,7 @@
     font-family: var(--font-mono);
     font-size: inherit;
     opacity: 0.7;
+    mix-blend-mode: var(--blend-muted);
   }
 
   .guide-step-details summary {
@@ -224,6 +226,7 @@
     margin: 0;
     padding-block: 0.25rem;
     opacity: 0.85;
+    mix-blend-mode: var(--blend-muted);
     white-space: pre-wrap;
     text-wrap: pretty;
     overflow-wrap: break-word;
@@ -243,6 +246,7 @@
     line-height: 1.125rem;
     font-variant-numeric: tabular-nums;
     opacity: 0.85;
+    mix-blend-mode: var(--blend-muted);
   }
 
   .guide-step-datum {

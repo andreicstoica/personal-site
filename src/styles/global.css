@@ -93,6 +93,11 @@
 	--color-gallery-count: rgb(var(--white-rgb) / 0.75);
 	--color-gallery-control-emphasis: rgb(var(--white-rgb));
 	--color-text-on-primary: rgb(var(--white-rgb));
+	/* Translucent light text/icons over dark or saturated grounds blend
+	   additively instead of dulling to gray. On themed surfaces, stays normal
+	   in light mode (where plus-lighter clips to white) and switches on in dark. */
+	--blend-on-color: plus-lighter;
+	--blend-muted: normal;
 	--elevation-button-hover: 0 4px 12px rgb(var(--black-rgb) / 0.15);
 	--elevation-guide-launcher: 0 8px 24px rgb(var(--black-rgb) / 16%);
 	--elevation-gallery-media: 0 0 50px rgb(var(--black-rgb) / 0.3), 0 25px 50px -12px rgb(var(--black-rgb) / 0.25), 0 20px 25px -5px rgb(var(--black-rgb) / 0.1);
@@ -207,6 +212,7 @@
 
 		/* 4.6:1 on the page, 4.7:1 on the sunken drawer (fill blue is 2.5:1). */
 		--color-primary-text: var(--blue-300);
+		--blend-muted: plus-lighter;
 
 		/* Depth flattens to a single ring against dark surfaces */
 		--elevation-drawer: inset 1px 0 0 rgb(var(--white-rgb) / 0.1);
@@ -304,10 +310,7 @@ html {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
-	cursor:
-		url("data:image/svg+xml,%3csvg width='8' height='8' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='8' height='8' fill='%23272727' stroke='%23fefefe' stroke-width='1'/%3e%3c/svg%3e")
-		8 8,
-		auto;
+	cursor: url("/cursor.png") 4 4, auto;;
 }
 
 body {
@@ -1012,6 +1015,10 @@ a {
 	right: max(0.5rem, env(safe-area-inset-right));
 }
 
+.image-inspect-nav:not([aria-disabled="true"]) > svg {
+	mix-blend-mode: var(--blend-on-color);
+}
+
 .image-inspect-nav[aria-disabled="true"] {
 	opacity: 0.3;
 	cursor: default;
@@ -1035,6 +1042,7 @@ a {
 	font-size: 0.8125rem;
 	font-variant-numeric: tabular-nums;
 	text-align: center;
+	mix-blend-mode: var(--blend-on-color);
 	pointer-events: none;
 }
 
