@@ -59,6 +59,10 @@ const PREVIEW_ICONS = [
 	}
 
 	<nav class="ks-topbar" aria-label="Design system sections">
+		<div class="ks-topbar-theme">
+			<ThemeSwitch client:load />
+		</div>
+		<span class="ks-topbar-sep" aria-hidden="true"></span>
 		<ul class="ks-topbar-links">
 			{
 				NAV_LINKS.map((item) => (
@@ -70,7 +74,6 @@ const PREVIEW_ICONS = [
 				))
 			}
 		</ul>
-		<ThemeSwitch client:load />
 	</nav>
 
 	<div class="ks-canvas">
@@ -173,9 +176,11 @@ const PREVIEW_ICONS = [
 		z-index: 10;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		gap: var(--spacing-sm);
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+		touch-action: pan-x pan-y;
 		padding-block: var(--spacing-xs);
 		margin-bottom: var(--spacing-md);
 		background: var(--color-bg-primary);
@@ -183,11 +188,36 @@ const PREVIEW_ICONS = [
 		border-bottom: 1px solid var(--color-divider);
 	}
 
+	.ks-topbar::-webkit-scrollbar {
+		display: none;
+	}
+
+	@media (width < 48rem) {
+		.ks-topbar {
+			width: calc(100% + var(--page-padding-inline) * 2);
+			margin-inline: calc(var(--page-padding-inline) * -1);
+			padding-inline: var(--page-padding-inline);
+			box-sizing: border-box;
+		}
+	}
+
+	.ks-topbar-theme {
+		flex-shrink: 0;
+	}
+
+	.ks-topbar-sep {
+		flex-shrink: 0;
+		width: 1px;
+		height: 1.25rem;
+		background: var(--color-divider);
+	}
+
 	.ks-topbar-links {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-sm);
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
+		flex-shrink: 0;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -196,12 +226,31 @@ const PREVIEW_ICONS = [
 	.ks-topbar-link {
 		display: inline-block;
 		padding-block: 0.25rem;
+		white-space: nowrap;
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
 		color: var(--color-text-secondary);
 		text-transform: uppercase;
 		text-decoration: none;
 		transition: color var(--duration-ui) var(--ease-out);
+	}
+
+	@media (width >= 48rem) {
+		.ks-topbar {
+			justify-content: space-between;
+		}
+
+		.ks-topbar-theme {
+			order: 2;
+		}
+
+		.ks-topbar-sep {
+			display: none;
+		}
+
+		.ks-topbar-links {
+			order: 1;
+		}
 	}
 
 	@media (pointer: coarse) {
