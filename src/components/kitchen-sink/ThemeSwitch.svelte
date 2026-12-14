@@ -56,7 +56,6 @@
 	.ks-mode-btn[aria-pressed="true"] {
 		background: var(--color-bg-primary);
 		color: var(--color-text-primary);
-		font-weight: 600;
 	}
 
 	@media (pointer: coarse) {

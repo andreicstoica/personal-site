@@ -293,7 +293,6 @@
 
 	.ks-ratio[data-pass="false"] {
 		text-decoration: underline;
-		font-weight: 700;
 	}
 
 	.ks-sample {
