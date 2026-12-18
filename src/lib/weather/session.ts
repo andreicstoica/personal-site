@@ -1,9 +1,8 @@
-import { z } from "zod";
 import {
 	PLACES,
 	type Place,
-	placeSchema,
-	readingSchema,
+	parsePlace,
+	parseReading,
 	type StoredReading,
 } from "./scene";
 
@@ -11,26 +10,21 @@ const PLACE_KEY = "oregon-banner-place-v1";
 const READING_KEY = "oregon-banner-reading-v2";
 /**
  * sessionStorage outlives a long-lived tab, so a reading saved on an earlier
- * day would place "now" after its sunset and paint night at noon. Weather
- * also moves within an hour. Past this age the cache is ignored and refetched.
+ * day would place "now" after its sunset and paint night at noon.
  */
 export const READING_MAX_AGE_MS = 30 * 60 * 1000;
-
-const storedReadingSchema = readingSchema.extend({ savedAt: z.number() });
 
 export function randomPlace(): Place {
 	const index = Math.floor(Math.random() * PLACES.length);
 	return PLACES[index] ?? "painted-hills";
 }
 
-/** The storage calls this module makes, so tests can pass a narrow
- *  double instead of a whole Storage. */
 export type SessionStorage = Pick<Storage, "getItem" | "setItem">;
 export type StorageReader = Pick<Storage, "getItem">;
 
 export function loadOrCreatePlace(storage: SessionStorage): Place {
-	const parsed = placeSchema.safeParse(storage.getItem(PLACE_KEY));
-	if (parsed.success) return parsed.data;
+	const parsed = parsePlace(storage.getItem(PLACE_KEY));
+	if (parsed) return parsed;
 	const place = randomPlace();
 	try {
 		storage.setItem(PLACE_KEY, place);
@@ -56,10 +50,25 @@ export function loadReading(
 	if (raw === null) return null;
 	try {
 		const parsed: unknown = JSON.parse(raw);
-		const result = storedReadingSchema.safeParse(parsed);
-		if (!result.success) return null;
-		const { savedAt, ...reading } = result.data;
-		if (nowMs - savedAt > READING_MAX_AGE_MS || savedAt > nowMs) return null;
+		if (
+			typeof parsed !== "object" ||
+			parsed === null ||
+			Array.isArray(parsed)
+		) {
+			return null;
+		}
+		const record = parsed as Record<string, unknown>;
+		if (
+			typeof record.savedAt !== "number" ||
+			!Number.isFinite(record.savedAt)
+		) {
+			return null;
+		}
+		const reading = parseReading(record);
+		if (!reading) return null;
+		if (nowMs - record.savedAt > READING_MAX_AGE_MS || record.savedAt > nowMs) {
+			return null;
+		}
 		return reading;
 	} catch {
 		return null;

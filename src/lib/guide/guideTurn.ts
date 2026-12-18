@@ -1,13 +1,13 @@
 import type { PixelarticonName } from "../../icons/pixelarticons";
-import type {
-	ContextSummary,
-	GuideMetadata,
-	GuidePart,
-	GuideUIMessage,
-	OpenPageOutput,
-	ReadPostOutput,
+import {
+	type ContextSummary,
+	type GuideMetadata,
+	type GuidePart,
+	type GuideUIMessage,
+	type OpenPageOutput,
+	type ReadPostOutput,
+	statusCodeOf,
 } from "./chatTypes";
-import { statusCodeOf } from "./guideModel";
 
 export type GuideStep = {
 	icon: PixelarticonName;

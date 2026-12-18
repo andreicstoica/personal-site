@@ -1,28 +1,21 @@
-import { z } from "zod";
-
-export const placeSchema = z.enum([
+export const PLACES = [
 	"painted-hills",
 	"bend-plateau",
 	"cascade-forest",
 	"columbia-gorge",
 	"oregon-coast",
-]);
+] as const;
 
-export const weatherSchema = z.enum(["clear", "cloudy", "rainy", "fog"]);
+export const WEATHERS = ["clear", "cloudy", "rainy", "fog"] as const;
 
-export const timeSchema = z.enum(["day", "golden-hour", "night"]);
+export const TIMES = ["day", "golden-hour", "night"] as const;
 
-export const colorModeSchema = z.enum(["light", "dark"]);
+export const COLOR_MODES = ["light", "dark"] as const;
 
-export const PLACES = placeSchema.options;
-export const WEATHERS = weatherSchema.options;
-export const TIMES = timeSchema.options;
-export const COLOR_MODES = colorModeSchema.options;
-
-export type Place = z.infer<typeof placeSchema>;
-export type Weather = z.infer<typeof weatherSchema>;
-export type TimeOfDay = z.infer<typeof timeSchema>;
-export type ColorMode = z.infer<typeof colorModeSchema>;
+export type Place = (typeof PLACES)[number];
+export type Weather = (typeof WEATHERS)[number];
+export type TimeOfDay = (typeof TIMES)[number];
+export type ColorMode = (typeof COLOR_MODES)[number];
 
 export type Scene = {
 	place: Place;
@@ -39,20 +32,59 @@ export const PLACE_LABEL: Record<Place, string> = {
 	"oregon-coast": "Cannon Beach, OR",
 };
 
-export const readingSchema = z.object({
-	weather: weatherSchema,
-	sunrise: z.number().nullable(),
-	sunset: z.number().nullable(),
-});
+export type StoredReading = {
+	weather: Weather;
+	sunrise: number | null;
+	sunset: number | null;
+};
 
-export type StoredReading = z.infer<typeof readingSchema>;
+export type WeatherApi = (StoredReading & { ok: true }) | { ok: false };
 
-export const weatherApiSchema = z.discriminatedUnion("ok", [
-	readingSchema.extend({ ok: z.literal(true) }),
-	z.object({ ok: z.literal(false) }),
-]);
+const PLACE_SET: ReadonlySet<string> = new Set(PLACES);
+const WEATHER_SET: ReadonlySet<string> = new Set(WEATHERS);
 
-export type WeatherApi = z.infer<typeof weatherApiSchema>;
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNullableFiniteNumber(value: unknown): value is number | null {
+	return (
+		value === null || (typeof value === "number" && Number.isFinite(value))
+	);
+}
+
+export function parsePlace(value: unknown): Place | null {
+	return typeof value === "string" && PLACE_SET.has(value)
+		? (value as Place)
+		: null;
+}
+
+export function isWeather(value: unknown): value is Weather {
+	return typeof value === "string" && WEATHER_SET.has(value);
+}
+
+export function parseReading(value: unknown): StoredReading | null {
+	if (!isPlainObject(value)) return null;
+	if (!isWeather(value.weather)) return null;
+	if (
+		!isNullableFiniteNumber(value.sunrise) ||
+		!isNullableFiniteNumber(value.sunset)
+	) {
+		return null;
+	}
+	return {
+		weather: value.weather,
+		sunrise: value.sunrise,
+		sunset: value.sunset,
+	};
+}
+
+export function parseWeatherApi(value: unknown): WeatherApi | null {
+	if (!isPlainObject(value) || typeof value.ok !== "boolean") return null;
+	if (!value.ok) return { ok: false };
+	const reading = parseReading(value);
+	return reading ? { ok: true, ...reading } : null;
+}
 
 const DAWN_LEAD_MS = 45 * 60 * 1000;
 const DAWN_TAIL_MS = 50 * 60 * 1000;

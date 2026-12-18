@@ -1,5 +1,37 @@
 import type { UIMessage } from "ai";
-import { HISTORY_MONTHS, type SiteHistoryOutput } from "./guideHistory";
+
+/** The site-history tool's months input caps at this and defaults to it. */
+export const HISTORY_MONTHS = 6;
+
+export type SiteHistoryChange = {
+	number: number;
+	title: string;
+	url: string;
+	date: string;
+	summary: string;
+};
+
+export type SiteHistoryOutput = {
+	repository: string;
+	from: string;
+	through: string;
+	totalMerged: number;
+	matching: number;
+	truncated: boolean;
+	changes: SiteHistoryChange[];
+};
+
+export function statusCodeOf(error: unknown): number | undefined {
+	if (
+		typeof error !== "object" ||
+		error === null ||
+		!("statusCode" in error) ||
+		typeof error.statusCode !== "number"
+	) {
+		return undefined;
+	}
+	return error.statusCode;
+}
 
 export type ReadPostOutput = {
 	title: string;
@@ -11,7 +43,6 @@ export type ReadPostOutput = {
 	fragmentText?: string;
 };
 
-/** The panel draws the controls; the route has nothing to return. */
 export type SceneControlsOutput = { shown: true };
 
 export type OpenPageOutput = {
@@ -38,40 +69,28 @@ export type GuideUITools = {
 	};
 };
 
-/** What the route put in front of the model, for the reply's trace. */
 export type ContextSummary = {
 	notes: number;
 	posts: number;
-	/** Page sections the model can point at. */
 	sections: number;
-	/** The page label the visitor was on, when it is a known route. */
 	page?: string;
 };
 
 export type GuideDataParts = {
-	/** Why a notes answer stands in for the model, in the visitor's terms. */
 	notice: { text: string };
 	context: ContextSummary;
-	/** A page the reply linked without calling open_page. The route sends it
-	 *  so the guide still opens the page the reply points to. */
+	/** A page the reply linked without calling open_page. */
 	page: OpenPageOutput;
-	/** Scene controls for a banner question the model did not hand them to,
-	 *  or that the notes answered. */
 	scene: SceneControlsOutput;
-	/** Posts whose passages the route put in the prompt, for the trace. */
 	passages: { posts: ReadPostOutput[] };
-	/** A post the reply cites from a passage, for its source card. */
 	post: ReadPostOutput;
 };
 
-/** Sent once a model turn ends, for the last line of the trace. */
 export type GuideMetadata = {
 	model?: string;
-	/** The host that served the model, when the gateway reports it. */
 	provider?: string;
 	ms?: number;
 	inputTokens?: number;
-	/** Input tokens the provider served from its prompt cache. */
 	cachedTokens?: number;
 	outputTokens?: number;
 };
@@ -289,7 +308,6 @@ function parsePart(value: unknown): GuidePart | null {
 	return null;
 }
 
-/** A post reference without its body. */
 function parsePostRef(value: unknown): ReadPostOutput | null {
 	if (!isRecord(value)) return null;
 	if (typeof value.title !== "string" || !validHttpUrl(value.url)) return null;
@@ -304,7 +322,6 @@ function parsePostRef(value: unknown): ReadPostOutput | null {
 	};
 }
 
-/** A stored PR change without its summary body. */
 function isChange(item: unknown): item is SiteHistoryOutput["changes"][number] {
 	return (
 		isRecord(item) &&

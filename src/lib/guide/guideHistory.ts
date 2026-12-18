@@ -1,7 +1,11 @@
 import { z } from "astro/zod";
+import {
+	HISTORY_MONTHS,
+	type SiteHistoryChange,
+	type SiteHistoryOutput,
+} from "./chatTypes";
 
-/** The site-history tool's months input caps at this and defaults to it. */
-export const HISTORY_MONTHS = 6;
+export { HISTORY_MONTHS, type SiteHistoryChange, type SiteHistoryOutput };
 const REPOSITORY = "andreicstoica/personal-site";
 const issueSchema = z.object({
 	number: z.number().int(),
@@ -86,7 +90,7 @@ async function loadHistory(
 export async function querySiteHistory(
 	input: { months: number; query?: string },
 	now = new Date(),
-) {
+): Promise<SiteHistoryOutput> {
 	const through = now.toISOString().slice(0, 10);
 	// The cache loads the tool's full window, so any months input inside it
 	// filters from what is already loaded.
@@ -134,8 +138,6 @@ export async function querySiteHistory(
 		})),
 	};
 }
-
-export type SiteHistoryOutput = Awaited<ReturnType<typeof querySiteHistory>>;
 
 export function historyDateRange(
 	from: string,

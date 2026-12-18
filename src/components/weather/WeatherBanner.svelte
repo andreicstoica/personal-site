@@ -43,7 +43,7 @@
     type TimeOfDay,
     timeOfDay,
     type Weather,
-    weatherApiSchema,
+    parseWeatherApi,
   } from "../../lib/weather/scene";
   let { showLab }: { showLab: boolean } = $props();
   let WeatherLab = $state<typeof import("./WeatherLab.svelte").default | null>(null);
@@ -166,14 +166,14 @@
     try {
       const response = await fetch("/api/weather");
       const payload: unknown = await response.json();
-      const parsed = weatherApiSchema.safeParse(payload);
-      if (!response.ok || !parsed.success || !parsed.data.ok) {
+      const parsed = parseWeatherApi(payload);
+      if (!response.ok || !parsed || !parsed.ok) {
         return null;
       }
       return {
-        weather: parsed.data.weather,
-        sunrise: parsed.data.sunrise,
-        sunset: parsed.data.sunset,
+        weather: parsed.weather,
+        sunrise: parsed.sunrise,
+        sunset: parsed.sunset,
       };
     } catch {
       return null;

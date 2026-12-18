@@ -96,6 +96,28 @@ describe("memory files", () => {
 		expect(search.search("tell me about courtly")[0]?.title).toBe("Courtly");
 		expect(search.search("hi")).toEqual([]);
 	});
+
+	test("supports prefix, typo tolerance, stop words, and note boost", () => {
+		expect(search.search("refr")[0]?.title).toBe("Refract");
+		expect(search.search("refrcat")[0]?.title).toBe("Refract");
+		expect(search.search("what is the and")).toEqual([]);
+		const boosted = createGuideSearch([
+			{
+				id: "post:sample",
+				slug: "sample",
+				title: "Lantern",
+				url: "https://blog.andrei.bio/p/lantern",
+				text: "Lantern details in a post.",
+			},
+			{
+				id: "note:sample",
+				title: "Lantern",
+				href: "/canon",
+				text: "Lantern details in a note.",
+			},
+		]);
+		expect(boosted.search("lantern")[0]?.href).toBe("/canon");
+	});
 });
 
 describe("posts", () => {

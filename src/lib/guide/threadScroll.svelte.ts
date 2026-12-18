@@ -26,7 +26,6 @@ type Host = {
 	thread: () => HTMLElement | null;
 	hasMessages: () => boolean;
 	sending: () => boolean;
-	/** Saves the thread; called after the reader's own scrolling settles. */
 	persist: () => void;
 	focusComposer: () => void;
 };
@@ -56,7 +55,6 @@ export class ThreadScroll {
 		this.#phase = startRestoring(this.#phase, offset);
 	}
 
-	/** No saved thread, so there is no place to wait for. */
 	fresh(): void {
 		this.#phase = markFresh(this.#phase);
 	}
@@ -80,8 +78,6 @@ export class ThreadScroll {
 		);
 	}
 
-	/** How far the bottom of the latest turn (reply, cards, follow-ups) sits
-	 *  below what the thread shows; zero or less when it is in view. */
 	#endOverflow(): number {
 		const thread = this.#host.thread();
 		const body = this.#latestBody();
@@ -106,7 +102,6 @@ export class ThreadScroll {
 		});
 	}
 
-	/** Runs once the thread's current scroll settles. */
 	#afterScroll(run: () => void): void {
 		this.#cancelAfterScroll?.();
 		this.#cancelAfterScroll = undefined;
@@ -141,8 +136,6 @@ export class ThreadScroll {
 		timer = setTimeout(finish, 600);
 	}
 
-	/** A question was just sent: scroll it to the top, and follow its reply
-	 *  once that scroll lands. */
 	followNewQuestion(): void {
 		this.#phase = markFresh(this.#phase);
 		if (!this.#host.thread()) return;
@@ -154,7 +147,6 @@ export class ThreadScroll {
 		});
 	}
 
-	/** At the bottom, keep following; scrolled away, stop. */
 	onScroll = (): void => {
 		this.#phase = handleScroll(this.#phase, this.#endOverflow() <= EDGE);
 		this.#measureLatest();

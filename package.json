@@ -20,22 +20,17 @@
 		"verify": "biome check --error-on-warnings src/ && bun run lint:ui && bun scripts/ds-validate.ts --ci && astro check && svelte-check --tsconfig ./tsconfig.json && bun test && astro build && bun scripts/check-build.ts"
 	},
 	"dependencies": {
-		"@ai-sdk/svelte": "^5.0.128",
 		"@astrojs/svelte": "9.1.6",
 		"@astrojs/vercel": "11.0.22",
-		"@pierre/words": "0.2.2",
 		"@tailwindcss/vite": "4.3.2",
 		"@vercel/analytics": "^2.0.1",
 		"ai": "^7.0.128",
 		"astro": "7.4.14",
 		"botid": "^1.5.11",
 		"marked": "^16.1.1",
-		"minisearch": "^7.2.0",
-		"pixelarticons": "^2.4.2",
 		"sharp": "^0.34.3",
 		"svelte": "5.56.5",
-		"tailwindcss": "4.3.2",
-		"zod": "3.25.76"
+		"tailwindcss": "4.3.2"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.10",

@@ -1,26 +1,19 @@
-import MiniSearch from "minisearch";
 import { clip, type KnowledgeFile, listField, textField } from "./knowledge";
 import type { MemorySection } from "./memorySelect";
 
-/** One searchable source: a memory note (a site path) or a post (a URL). */
 export type GuideDoc = {
 	id: string;
 	title: string;
 	text: string;
-	/** A site path, for notes about a page. */
 	href?: string;
-	/** An external URL, for posts. */
 	url?: string;
-	/** ISO date (YYYY-MM-DD), for posts. */
 	date?: string;
-	/** File name in the library's `posts` folder; the id `read_post` takes. */
 	slug?: string;
 	tags?: string[];
 };
 
 export type SearchHit = {
 	title: string;
-	/** For posts: the id read_post takes. */
 	slug?: string;
 	href?: string;
 	url?: string;
@@ -38,8 +31,7 @@ export function noteDocs(sections: readonly MemorySection[]): GuideDoc[] {
 	}));
 }
 
-/** Posts with a blog URL and a body, from the library's `posts` folder.
- *  Older newsletter text without a URL stays out: the guide cannot cite it. */
+/** Older newsletter text without a blog URL stays out because the guide cannot cite it. */
 export function postDocs(
 	entries: ReadonlyArray<{ slug: string; file: KnowledgeFile }>,
 ): GuideDoc[] {
@@ -68,9 +60,7 @@ export function postDocs(
 	return posts;
 }
 
-/** Posts newest first; undated posts go last. Same-day posts sort by slug,
- *  so the prompt's post list, and its cached prefix, never depends on file
- *  listing order. */
+/** Same-day posts sort by slug so the cached system-prompt prefix stays independent of fs order. */
 export function postIndex(docs: readonly GuideDoc[]): GuideDoc[] {
 	return docs
 		.filter((doc) => doc.slug && doc.url)
@@ -85,6 +75,8 @@ type Chunk = { id: string; docId: string; title: string; text: string };
 
 const CHUNK_CHARS = 900;
 const HIT_CHARS = 700;
+const BM25_K1 = 1.2;
+const BM25_B = 0.7;
 
 const STOP = new Set(
 	"a an and andrei are as at be but by can did do does for from has have how he him his i in is it its me my of on or so that the their this to was what when where which who why will with you your about tell show hi hey hello thanks".split(
@@ -92,8 +84,194 @@ const STOP = new Set(
 	),
 );
 
-/** Paragraph-aligned chunks, so a hit quotes whole thoughts. A long
- *  paragraph becomes its own chunk rather than being cut mid-sentence. */
+function tokenize(text: string): string[] {
+	return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+function editDistanceWithin(a: string, b: string, maxDist: number): number {
+	const m = a.length;
+	const n = b.length;
+	if (Math.abs(m - n) > maxDist) return maxDist + 1;
+	let prevPrev: number[] = [];
+	let prev = Array.from({ length: n + 1 }, (_, i) => i);
+	for (let i = 1; i <= m; i += 1) {
+		const curr = [i];
+		let rowMin = i;
+		const ca = a.charCodeAt(i - 1);
+		for (let j = 1; j <= n; j += 1) {
+			const cb = b.charCodeAt(j - 1);
+			const cost = ca === cb ? 0 : 1;
+			let val = Math.min(
+				(prev[j] ?? 0) + 1,
+				(curr[j - 1] ?? 0) + 1,
+				(prev[j - 1] ?? 0) + cost,
+			);
+			if (
+				i > 1 &&
+				j > 1 &&
+				ca === b.charCodeAt(j - 2) &&
+				a.charCodeAt(i - 2) === cb
+			) {
+				val = Math.min(val, (prevPrev[j - 2] ?? maxDist + 1) + 1);
+			}
+			curr.push(val);
+			if (val < rowMin) rowMin = val;
+		}
+		if (rowMin > maxDist) return maxDist + 1;
+		prevPrev = prev;
+		prev = curr;
+	}
+	return prev[n] ?? maxDist + 1;
+}
+
+type FieldIndex = {
+	boost: number;
+	avgLength: number;
+	lengths: number[];
+	postings: Map<string, Array<{ docIndex: number; tf: number }>>;
+};
+
+function buildFieldIndex<T>(
+	items: readonly T[],
+	textOf: (item: T) => string,
+	boost: number,
+	processTerm: (term: string) => string | null,
+): FieldIndex {
+	const postings = new Map<string, Array<{ docIndex: number; tf: number }>>();
+	const lengths: number[] = [];
+	let totalLength = 0;
+
+	for (let docIndex = 0; docIndex < items.length; docIndex += 1) {
+		const item = items[docIndex];
+		if (!item) {
+			lengths.push(0);
+			continue;
+		}
+		const counts = new Map<string, number>();
+		let length = 0;
+		for (const raw of tokenize(textOf(item))) {
+			const term = processTerm(raw);
+			if (!term) continue;
+			length += 1;
+			counts.set(term, (counts.get(term) ?? 0) + 1);
+		}
+		lengths.push(length);
+		totalLength += length;
+		for (const [term, tf] of counts) {
+			let list = postings.get(term);
+			if (!list) {
+				list = [];
+				postings.set(term, list);
+			}
+			list.push({ docIndex, tf });
+		}
+	}
+
+	return {
+		boost,
+		avgLength: items.length > 0 ? totalLength / items.length || 1 : 1,
+		lengths,
+		postings,
+	};
+}
+
+function searchBm25<T>(
+	items: readonly T[],
+	fields: readonly FieldIndex[],
+	vocabulary: readonly string[],
+	query: string,
+	options: {
+		processTerm: (term: string) => string | null;
+		docBoost?: (item: T) => number;
+		prefixMinLength?: number;
+		fuzzyMinLength?: number;
+		fuzzyRatio?: number;
+	},
+): T[] {
+	const queryTerms = tokenize(query)
+		.map(options.processTerm)
+		.filter((term): term is string => term !== null);
+	if (queryTerms.length === 0 || items.length === 0) return [];
+
+	const docCount = items.length;
+	const scores = new Map<number, number>();
+	const vocabSet = new Set(vocabulary);
+
+	for (const queryTerm of queryTerms) {
+		const matchedTerms = new Map<string, number>();
+		if (vocabSet.has(queryTerm)) {
+			matchedTerms.set(queryTerm, 1);
+		}
+
+		if (
+			options.prefixMinLength !== undefined &&
+			queryTerm.length >= options.prefixMinLength
+		) {
+			for (const term of vocabulary) {
+				if (term.length > queryTerm.length && term.startsWith(queryTerm)) {
+					const weight = 0.5 * (queryTerm.length / term.length);
+					const prev = matchedTerms.get(term) ?? 0;
+					if (weight > prev) matchedTerms.set(term, weight);
+				}
+			}
+		}
+
+		if (
+			options.fuzzyMinLength !== undefined &&
+			options.fuzzyRatio !== undefined &&
+			queryTerm.length >= options.fuzzyMinLength
+		) {
+			const maxDist = Math.max(
+				1,
+				Math.round(queryTerm.length * options.fuzzyRatio),
+			);
+			for (const term of vocabulary) {
+				if (term === queryTerm || matchedTerms.has(term)) continue;
+				const dist = editDistanceWithin(queryTerm, term, maxDist);
+				if (dist <= maxDist) {
+					const weight = 0.35 / (1 + dist);
+					matchedTerms.set(term, weight);
+				}
+			}
+		}
+
+		for (const [term, matchWeight] of matchedTerms) {
+			for (const field of fields) {
+				const list = field.postings.get(term);
+				if (!list || list.length === 0) continue;
+				const idf = Math.log(
+					1 + (docCount - list.length + 0.5) / (list.length + 0.5),
+				);
+				for (const { docIndex, tf } of list) {
+					const dl = field.lengths[docIndex] ?? 0;
+					const norm = 1 - BM25_B + BM25_B * (dl / field.avgLength);
+					const bm25 = idf * ((tf * (BM25_K1 + 1)) / (tf + BM25_K1 * norm));
+					scores.set(
+						docIndex,
+						(scores.get(docIndex) ?? 0) + bm25 * field.boost * matchWeight,
+					);
+				}
+			}
+		}
+	}
+
+	const ranked: Array<{ docIndex: number; score: number }> = [];
+	for (const [docIndex, rawScore] of scores) {
+		const item = items[docIndex];
+		if (!item) continue;
+		const boost = options.docBoost ? options.docBoost(item) : 1;
+		ranked.push({ docIndex, score: rawScore * boost });
+	}
+	ranked.sort((a, b) => b.score - a.score || a.docIndex - b.docIndex);
+
+	const results: T[] = [];
+	for (const { docIndex } of ranked) {
+		const item = items[docIndex];
+		if (item) results.push(item);
+	}
+	return results;
+}
+
 function chunkText(text: string): string[] {
 	const paragraphs = text
 		.split(/\n\s*\n/)
@@ -112,13 +290,10 @@ function chunkText(text: string): string[] {
 	return chunks;
 }
 
-/** A word in at most this many posts is rare: a name, a place, a product.
- *  Common words match most posts and point nowhere. */
 const RARE_IN_POSTS = 2;
 const RARE_MIN_LENGTH = 4;
 const PASSAGES = 2;
-/** A matched chunk plus its neighbors: the answer often sits a paragraph
- *  away from the rare word ("tuned" in one, "RunPod" in the next). */
+/** Include neighboring chunks because the answer often sits a paragraph away from the rare term. */
 const PASSAGE_CHARS = 1800;
 const FRAGMENT_WORDS = 5;
 
@@ -155,9 +330,7 @@ function passageFragment(
 
 type PostChunk = { id: string; slug: string; index: number; text: string };
 
-/** Post passages for one question, chosen by code rather than by the model
- *  deciding to search. Only a rare word in the question counts, so broad
- *  questions, which the notes and post titles answer, get no passages. */
+/** Selects post passages deterministically by rare-term overlap rather than leaving search to the model. */
 export function createPassageFinder(
 	posts: readonly GuideDoc[],
 ): (question: string) => SearchHit[] {
@@ -179,13 +352,14 @@ export function createPassageFinder(
 		slug: post.slug,
 		words: words(`${post.title} ${post.text}`),
 	}));
-	// Exact words only: fuzzy matching would reach a post without the word.
-	const index = new MiniSearch<PostChunk>({
-		fields: ["text"],
-		storeFields: ["slug", "index"],
-		processTerm: (term) => term.toLowerCase(),
-	});
-	index.addAll([...bySlug.values()].flatMap((entry) => entry.chunks));
+	const allChunks = [...bySlug.values()].flatMap((entry) => entry.chunks);
+	const textFieldIndex = buildFieldIndex(
+		allChunks,
+		(chunk) => chunk.text,
+		1,
+		(term) => term,
+	);
+	const terms = [...textFieldIndex.postings.keys()];
 
 	return (question) => {
 		const rare: string[] = [];
@@ -197,17 +371,23 @@ export function createPassageFinder(
 		if (rare.length === 0) return [];
 		const hits: SearchHit[] = [];
 		const seen = new Set<string>();
-		for (const result of index.search(rare.join(" "))) {
-			const slug = String(result.slug);
+		// Exact words only: fuzzy matching would reach a post without the word.
+		for (const result of searchBm25(
+			allChunks,
+			[textFieldIndex],
+			terms,
+			rare.join(" "),
+			{ processTerm: (term) => term },
+		)) {
+			const { slug, index: at } = result;
 			const entry = bySlug.get(slug);
 			if (!entry || seen.has(slug)) continue;
 			seen.add(slug);
-			const at = Number(result.index);
 			const chunk = entry.chunks[at];
 			if (!chunk) continue;
 			const window = entry.chunks
 				.slice(Math.max(0, at - 1), at + 2)
-				.map((chunk) => chunk.text)
+				.map((item) => item.text)
 				.join("\n\n");
 			const text = clip(window, PASSAGE_CHARS);
 			const fragmentText = passageFragment(
@@ -230,8 +410,6 @@ export function createPassageFinder(
 	};
 }
 
-/** Keyword search over notes and posts, for the answer the guide gives
- *  when no model is reachable. */
 export type GuideSearch = {
 	search(query: string, limit?: number): SearchHit[];
 };
@@ -246,31 +424,36 @@ export function createGuideSearch(docs: readonly GuideDoc[]): GuideSearch {
 			text,
 		})),
 	);
-	const index = new MiniSearch<Chunk>({
-		fields: ["title", "text"],
-		storeFields: ["docId", "text"],
-		processTerm: (term) => {
-			const lower = term.toLowerCase();
-			return lower.length < 2 || STOP.has(lower) ? null : lower;
-		},
-		// Short terms match too much by prefix or typo ("hi" → "highlights").
-		searchOptions: {
-			boost: { title: 3 },
-			// Notes are written to answer questions; posts only mention things.
-			boostDocument: (_id, _term, stored) =>
-				String(stored?.docId).startsWith("note:") ? 3 : 1,
-			prefix: (term) => term.length >= 4,
-			fuzzy: (term) => (term.length >= 5 ? 0.15 : false),
-		},
-	});
-	index.addAll(chunks);
+	const processTerm = (term: string): string | null =>
+		term.length < 2 || STOP.has(term) ? null : term;
+	const titleField = buildFieldIndex(chunks, (c) => c.title, 3, processTerm);
+	const textFieldIndex = buildFieldIndex(chunks, (c) => c.text, 1, processTerm);
+	const terms = [
+		...new Set([
+			...titleField.postings.keys(),
+			...textFieldIndex.postings.keys(),
+		]),
+	];
 
 	return {
 		search(query, limit = 4) {
 			const seen = new Set<string>();
 			const hits: SearchHit[] = [];
-			for (const result of index.search(query)) {
-				const doc = byId.get(String(result.docId));
+			for (const result of searchBm25(
+				chunks,
+				[titleField, textFieldIndex],
+				terms,
+				query,
+				{
+					processTerm,
+					// Notes are written to answer questions; posts only mention things.
+					docBoost: (chunk) => (chunk.docId.startsWith("note:") ? 3 : 1),
+					prefixMinLength: 4,
+					fuzzyMinLength: 5,
+					fuzzyRatio: 0.15,
+				},
+			)) {
+				const doc = byId.get(result.docId);
 				if (!doc || seen.has(doc.id)) continue;
 				seen.add(doc.id);
 				hits.push({
@@ -279,7 +462,7 @@ export function createGuideSearch(docs: readonly GuideDoc[]): GuideSearch {
 					...(doc.href ? { href: doc.href } : {}),
 					...(doc.url ? { url: doc.url } : {}),
 					...(doc.date ? { date: doc.date } : {}),
-					text: clip(String(result.text), HIT_CHARS),
+					text: clip(result.text, HIT_CHARS),
 				});
 				if (hits.length >= limit) break;
 			}
