@@ -566,3 +566,83 @@ test("acknowledgements end without explore suggestions, and a new topic resumes 
 		explorePrompts("/", ["cool!", "What does Andrei do at Liftoff?"]),
 	).toHaveLength(3);
 });
+
+test("multi-part streaming text stays active and never shows answered without model", () => {
+	const view = replyView(
+		reply([
+			{ type: "text", text: "Let me check.", state: "done" },
+			{ type: "text", text: "Here is ", state: "streaming" },
+		]),
+		true,
+	);
+	expect(view.trace).toEqual([
+		{ icon: "cpu", label: "Writing the reply", status: "active" },
+	]);
+});
+
+test("no-model reply with scene controls or opened page still marks answered without model", () => {
+	const view = replyView(
+		reply([
+			{
+				type: "text",
+				text: "You can change the banner with the buttons below.",
+				state: "done",
+			},
+			{ type: "data-scene", id: "s1", data: { shown: true } },
+			{
+				type: "tool-open_page",
+				toolCallId: "n1",
+				state: "output-available",
+				input: { path: "/canon" },
+				output: { href: "/canon", label: "Canon" },
+			},
+		]),
+	);
+	expect(view.trace.map((step) => step.label)).toEqual([
+		"Answered without the model",
+		"Added the banner controls",
+		"Chose Canon",
+	]);
+});
+
+test("malformed stored post URLs and dates are dropped, and postCard does not throw", () => {
+	const stored = parseStoredMessages([
+		{
+			id: "a1",
+			role: "assistant",
+			parts: [
+				{
+					type: "data-post",
+					id: "p1",
+					data: { title: "Bad URL", url: "" },
+				},
+				{
+					type: "data-post",
+					id: "p2",
+					data: {
+						title: "Bad date",
+						url: "https://blog.andrei.bio/p/x",
+						date: "not-a-date",
+					},
+				},
+				{
+					type: "tool-read_post",
+					toolCallId: "r1",
+					state: "output-available",
+					input: { slug: "bad" },
+					output: { title: "Invalid", url: "not-a-url" },
+				},
+			],
+		},
+	]);
+	expect(stored?.[0]?.parts).toEqual([]);
+	expect(
+		postCard({ title: "Fallback", url: "not-a-url", date: "bad" }),
+	).toEqual({
+		href: "not-a-url",
+		title: "Fallback",
+		meta: "",
+		active: false,
+		external: true,
+	});
+});

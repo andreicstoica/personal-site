@@ -31,17 +31,20 @@ function queryCoordinate(
  * IP-geolocation headers (city-level; sufficient for a 4-class weather
  * bucket + sunrise/sunset, both stable within that error radius).
  */
+const QUERY_PARAMS = ["latitude", "lat", "longitude", "lon", "lng"] as const;
+
 export function resolveCoordinates(request: Request): {
 	latitude: number;
 	longitude: number;
 } | null {
 	const url = new URL(request.url);
-	const latitude =
-		queryCoordinate(url, ["latitude", "lat"], -90, 90) ??
-		parseCoordinate(request.headers.get("x-vercel-ip-latitude"), -90, 90);
-	const longitude =
-		queryCoordinate(url, ["longitude", "lon", "lng"], -180, 180) ??
-		parseCoordinate(request.headers.get("x-vercel-ip-longitude"), -180, 180);
+	const hasQueryCoord = QUERY_PARAMS.some((name) => url.searchParams.has(name));
+	const latitude = hasQueryCoord
+		? queryCoordinate(url, ["latitude", "lat"], -90, 90)
+		: parseCoordinate(request.headers.get("x-vercel-ip-latitude"), -90, 90);
+	const longitude = hasQueryCoord
+		? queryCoordinate(url, ["longitude", "lon", "lng"], -180, 180)
+		: parseCoordinate(request.headers.get("x-vercel-ip-longitude"), -180, 180);
 	if (latitude === null || longitude === null) return null;
 	if (Math.abs(latitude) < 0.01 && Math.abs(longitude) < 0.01) return null;
 	return { latitude, longitude };

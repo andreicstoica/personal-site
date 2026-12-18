@@ -47,8 +47,17 @@
   let pausedThumb: HTMLVideoElement | null = null;
   let videoStartAt = 0;
   let suppressClick = false;
+  let suppressClickTimer: ReturnType<typeof setTimeout> | null = null;
   let drag: { id: number; x: number; y: number; t: number; axis: "x" | "y" | null } | null =
     null;
+
+  function clearSuppressClick() {
+    if (suppressClickTimer) {
+      clearTimeout(suppressClickTimer);
+      suppressClickTimer = null;
+    }
+    suppressClick = false;
+  }
   let stripTouch: { id: number; x: number; y: number; scrollLeft: number; moved: boolean } | null =
     null;
   let suppressThumbClick = false;
@@ -160,23 +169,23 @@
   ): Promise<void> {
     const root = document.documentElement;
     const named: HTMLElement[] = [from];
-    root.dataset.imageInspectVt = kind;
-    root.style.viewTransitionName = "root";
-    from.style.viewTransitionName = VT_NAME;
-    const transition = document.startViewTransition(async () => {
-      from.style.viewTransitionName = "";
-      const to = await update();
-      if (!to) return;
-      await mediaReady(to);
-      if (to.getBoundingClientRect().width < 1) return;
-      named.push(to);
-      to.style.viewTransitionName = VT_NAME;
-    });
-    activeTransition = transition;
     try {
+      root.dataset.imageInspectVt = kind;
+      root.style.viewTransitionName = "root";
+      from.style.viewTransitionName = VT_NAME;
+      const transition = document.startViewTransition(async () => {
+        from.style.viewTransitionName = "";
+        const to = await update();
+        if (!to) return;
+        await mediaReady(to);
+        if (to.getBoundingClientRect().width < 1) return;
+        named.push(to);
+        to.style.viewTransitionName = VT_NAME;
+      });
+      activeTransition = transition;
       await transition.finished;
     } catch {
-      // A rejected update callback still has to clear the names below.
+      // A rejected or thrown transition still has to clear the names below.
     } finally {
       for (const el of named) el.style.viewTransitionName = "";
       delete root.dataset.imageInspectVt;
@@ -240,6 +249,9 @@
       index = null;
       fadingOut = false;
       dragX = 0;
+      drag = null;
+      dragging = false;
+      clearSuppressClick();
       await tick();
       return thumb;
     };
@@ -342,13 +354,13 @@
 
   function onClickCapture(event: MouseEvent) {
     if (!suppressClick) return;
-    suppressClick = false;
+    clearSuppressClick();
     event.stopPropagation();
     event.preventDefault();
   }
 
   function onPointerDown(event: PointerEvent) {
-    suppressClick = false;
+    clearSuppressClick();
     if (!hasCarousel || event.pointerType === "mouse" || !event.isPrimary) return;
     if (closing || pending) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, t: performance.now(), axis: null };
@@ -386,8 +398,16 @@
     const { axis, x, t } = drag;
     drag = null;
     if (axis !== "x") return;
-    suppressClick = true;
     dragging = false;
+    if (event.type === "pointerup") {
+      suppressClick = true;
+      suppressClickTimer = setTimeout(() => {
+        suppressClick = false;
+        suppressClickTimer = null;
+      }, 0);
+    } else {
+      clearSuppressClick();
+    }
     const dx = event.clientX - x;
     const velocity = Math.abs(dx) / Math.max(1, performance.now() - t);
     const commit =

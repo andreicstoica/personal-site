@@ -36,6 +36,8 @@ export class ThreadScroll {
 	#holdScroll = true;
 	/** Scroll offset from the last session, applied once the thread is laid out. */
 	#pending: number | null = null;
+	#reloadSeq = 0;
+	#cancelAfterScroll: (() => void) | undefined;
 	#persistTimer: ReturnType<typeof setTimeout> | undefined;
 	#host: Host;
 
@@ -43,16 +45,24 @@ export class ThreadScroll {
 		this.#host = host;
 	}
 
+	#cancelReload(): void {
+		this.#reloadSeq += 1;
+		this.#pending = null;
+		this.#holdScroll = false;
+	}
+
 	/** A saved thread is coming back: do not follow until its place is. Following
 	 *  from the top would scroll the thread before the restore and then fight it. */
 	restoring(offset: number | null): void {
+		this.#reloadSeq += 1;
 		this.#pending = offset;
 		this.#following = false;
+		this.#holdScroll = true;
 	}
 
 	/** No saved thread, so there is no place to wait for. */
 	fresh(): void {
-		this.#holdScroll = false;
+		this.#cancelReload();
 	}
 
 	/** The offset to save. While the reload restore is in flight, the saved one
@@ -101,22 +111,44 @@ export class ThreadScroll {
 
 	/** Runs once the thread's current scroll settles. */
 	#afterScroll(run: () => void): void {
+		this.#cancelAfterScroll?.();
+		this.#cancelAfterScroll = undefined;
 		const thread = this.#host.thread();
-		if (!thread) return;
+		if (!thread) {
+			run();
+			return;
+		}
 		let done = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const cleanup = () => {
+			if (timer !== undefined) clearTimeout(timer);
+			timer = undefined;
+			thread.removeEventListener("scrollend", finish);
+			if (this.#cancelAfterScroll === cancel) {
+				this.#cancelAfterScroll = undefined;
+			}
+		};
 		const finish = () => {
 			if (done) return;
 			done = true;
-			thread.removeEventListener("scrollend", finish);
+			cleanup();
 			run();
 		};
+		const cancel = () => {
+			if (done) return;
+			done = true;
+			cleanup();
+		};
+		this.#cancelAfterScroll = cancel;
 		thread.addEventListener("scrollend", finish);
-		setTimeout(finish, 600);
+		timer = setTimeout(finish, 600);
 	}
 
 	/** A question was just sent: scroll it to the top, and follow its reply
 	 *  once that scroll lands. */
 	followNewQuestion(): void {
+		this.#cancelReload();
+		if (!this.#host.thread()) return;
 		this.#settled = false;
 		this.#following = true;
 		this.#anchorLastTurn("smooth");
@@ -176,6 +208,7 @@ export class ThreadScroll {
 	/** Back to the latest reply: the whole turn from its question when it fits,
 	 *  else the bottom of the turn, follow-ups included. Following resumes. */
 	jumpToLatest = (): void => {
+		this.#cancelReload();
 		const thread = this.#host.thread();
 		const body = this.#latestBody();
 		const turn = body?.parentElement;
@@ -185,11 +218,21 @@ export class ThreadScroll {
 		this.#following = true;
 		const fits =
 			body.offsetHeight + PEEK <= thread.clientHeight - THREAD_PAD * 2;
+		const instant = reducedMotion();
+		if (!instant) this.#settled = false;
 		thread.scrollTo({
 			top: fits
 				? Math.max(0, turn.offsetTop - PEEK)
 				: thread.scrollTop + this.#endOverflow(),
-			behavior: reducedMotion() ? "auto" : "smooth",
+			behavior: instant ? "auto" : "smooth",
+		});
+		if (instant) {
+			this.#measureLatest();
+			return;
+		}
+		this.#afterScroll(() => {
+			this.#settled = true;
+			this.#measureLatest();
 		});
 	};
 
@@ -228,8 +271,11 @@ export class ThreadScroll {
 	 *  before scroll was stored shows the end of the latest reply, not the
 	 *  question pinned to the top. */
 	async placeAfterReload(): Promise<void> {
+		const seq = this.#reloadSeq;
 		await tick();
+		if (seq !== this.#reloadSeq) return;
 		requestAnimationFrame(() => {
+			if (seq !== this.#reloadSeq) return;
 			const thread = this.#host.thread();
 			if (!thread) {
 				this.#holdScroll = false;

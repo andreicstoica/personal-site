@@ -13,6 +13,7 @@
   import {
     loadOrCreatePlace,
     loadReading,
+    READING_MAX_AGE_MS,
     randomPlace,
     savePlace,
     saveReading,
@@ -84,6 +85,7 @@
   );
   let reading = $state<StoredReading>(cachedReading ?? fallbackReading());
   let readingSettled = $state(cachedReading !== null);
+  let readingFetchedAt = cachedReading ? Date.now() : 0;
   let now = $state(Date.now());
   let systemMode = $state<ColorMode>("light");
   let placeOverride = $state<Place | null>(null);
@@ -135,6 +137,7 @@
     colorOverride = "system";
     place = randomPlace();
     if (storage) savePlace(storage, place);
+    readingFetchedAt = 0;
     readingSettled = false;
   }
 
@@ -167,6 +170,7 @@
     void fetchReading().then((next) => {
       if (cancelled) return;
       reading = next ?? fallbackReading();
+      readingFetchedAt = Date.now();
       readingSettled = true;
       if (storage && next) saveReading(storage, next);
     });
@@ -176,10 +180,26 @@
   });
 
   $effect(() => {
-    const clock = window.setInterval(() => {
-      now = Date.now();
-    }, 900_000);
-    return () => window.clearInterval(clock);
+    const refreshClock = () => {
+      const current = Date.now();
+      now = current;
+      if (
+        readingSettled &&
+        (current - readingFetchedAt > READING_MAX_AGE_MS ||
+          readingFetchedAt > current)
+      ) {
+        readingSettled = false;
+      }
+    };
+    const onVisibility = () => {
+      if (!document.hidden) refreshClock();
+    };
+    const clock = window.setInterval(refreshClock, 900_000);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(clock);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   });
 
   $effect(() => {
@@ -207,6 +227,7 @@
     let height = BANNER_HEIGHT * 2;
     let sizeDirty = true;
     let lastDpr = 0;
+    let painted = false;
 
     const paint = () => {
       if (!surface) return true;
@@ -220,6 +241,7 @@
       }
       paintedSeconds = still ? 0 : elapsed;
       surface.frame(current, paintedSeconds);
+      painted = true;
       framePainted = true;
       return still || canvas.dataset.renderer === "plate";
     };
@@ -238,6 +260,7 @@
     const resume = () => {
       cancelAnimationFrame(drawRaf);
       previous = 0;
+      if (!document.hidden && !painted) paint();
       if (!document.hidden && visible) drawRaf = requestAnimationFrame(draw);
     };
     const observer = new IntersectionObserver(([entry]) => {

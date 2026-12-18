@@ -46,4 +46,21 @@ describe("resolveCoordinates", () => {
 			),
 		).toBeNull();
 	});
+
+	test("partial query params do not mix with Vercel IP headers", () => {
+		const headers = {
+			"x-vercel-ip-latitude": "40.7",
+			"x-vercel-ip-longitude": "-74",
+		};
+		expect(
+			resolveCoordinates(
+				req("http://localhost:4321/api/weather?longitude=-122", headers),
+			),
+		).toBeNull();
+		expect(
+			resolveCoordinates(
+				req("http://localhost:4321/api/weather?latitude=45", headers),
+			),
+		).toBeNull();
+	});
 });

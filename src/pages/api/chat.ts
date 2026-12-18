@@ -227,6 +227,7 @@ async function streamModelTurn(
 	let text = "";
 	let pageCalled = false;
 	let sceneCalled = false;
+	const toolNames = new Map<string, string>();
 	let historyRange: { from: string; through: string } | undefined;
 	const reader = toUIMessageStream<GuideTools, GuideUIMessage>({
 		stream: result.stream,
@@ -248,13 +249,14 @@ async function streamModelTurn(
 			text += chunk.delta;
 			if (chunk.delta.trim()) wroteText = true;
 		}
-		if (chunk.type === "tool-input-available" && chunk.toolName === "open_page")
-			pageCalled = true;
-		if (
-			chunk.type === "tool-input-available" &&
-			chunk.toolName === "show_scene_controls"
-		)
-			sceneCalled = true;
+		if (chunk.type === "tool-input-available") {
+			toolNames.set(chunk.toolCallId, chunk.toolName);
+		}
+		if (chunk.type === "tool-output-available") {
+			const toolName = toolNames.get(chunk.toolCallId);
+			if (toolName === "open_page") pageCalled = true;
+			if (toolName === "show_scene_controls") sceneCalled = true;
+		}
 		if (
 			chunk.type === "tool-output-available" &&
 			typeof chunk.output === "object" &&
@@ -326,7 +328,12 @@ async function streamModelTurn(
 	}
 
 	if (outage) {
-		if (!wroteText) writeNotesTurn(writer, turn.message);
+		if (!wroteText) {
+			writeNotesTurn(writer, turn.message, {
+				skipPage: pageCalled,
+				skipScene: sceneCalled,
+			});
+		}
 		writer.write({
 			type: "data-notice",
 			data: { text: OUTAGE_NOTICE[outage] },
@@ -394,12 +401,17 @@ function writeScene(writer: Writer): void {
 
 /** The answer without a model: a sentence from the best keyword match,
  *  and a page only when the visitor asked to open one. */
-function writeNotesTurn(writer: Writer, message: string): void {
+function writeNotesTurn(
+	writer: Writer,
+	message: string,
+	options: { skipPage?: boolean; skipScene?: boolean } = {},
+): void {
 	const results = isConversational(message)
 		? []
 		: guideSearch().search(message, 3);
 	writeText(writer, notesText(message, results));
-	if (isBannerQuestion(message)) writeScene(writer);
+	if (!options.skipScene && isBannerQuestion(message)) writeScene(writer);
+	if (options.skipPage) return;
 	const opened = notesOpenPage(message);
 	if (!opened) return;
 	const toolCallId = `notes-${crypto.randomUUID()}`;
