@@ -7,10 +7,14 @@ import { aboutCrumb } from "../lib/navLinks";
 
 const DESCRIPTION = "Running and outdoor activities.";
 
-const raceEntry = await getEntry("pages", "race");
-const outdoorsEntry = await getEntry("pages", "outdoors");
-const race = raceEntry ? await render(raceEntry) : null;
-const outdoors = outdoorsEntry ? await render(outdoorsEntry) : null;
+const [raceEntry, outdoorsEntry] = await Promise.all([
+	getEntry("pages", "race"),
+	getEntry("pages", "outdoors"),
+]);
+const [race, outdoors] = await Promise.all([
+	raceEntry ? render(raceEntry) : null,
+	outdoorsEntry ? render(outdoorsEntry) : null,
+]);
 const RaceContent = race?.Content;
 const OutdoorsContent = outdoors?.Content;
 ---

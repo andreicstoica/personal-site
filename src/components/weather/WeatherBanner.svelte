@@ -1,6 +1,21 @@
 <script lang="ts">
   import SceneCaption from "./SceneCaption.svelte";
   import { untrack } from "svelte";
+  import {
+    INITIAL_REVEAL,
+    currentReading,
+    expireReadingIfStale,
+    initialReadingState,
+    isBannerRevealed,
+    isReadingSettled,
+    markFramePainted,
+    markRevealDeadline,
+    settleReading,
+    startRefetch,
+    tryReveal,
+    type ReadingState,
+    type RevealState,
+  } from "../../lib/weather/bannerMachine";
   import { mountBanner, whenBannerReady } from "../../lib/weather/bannerSurface";
   import { bannerLink } from "../../lib/weather/bannerLink.svelte";
   import { BANNER_HEIGHT, BANNER_WIDTH } from "../../lib/weather/buffer";
@@ -83,9 +98,11 @@
   let place = $state<Place>(
     storage ? loadOrCreatePlace(storage) : randomPlace(),
   );
-  let reading = $state<StoredReading>(cachedReading ?? fallbackReading());
-  let readingSettled = $state(cachedReading !== null);
-  let readingFetchedAt = cachedReading ? Date.now() : 0;
+  let readingState = $state.raw<ReadingState>(
+    initialReadingState(cachedReading, fallbackReading(), Date.now()),
+  );
+  const reading = $derived(currentReading(readingState));
+  const readingSettled = $derived(isReadingSettled(readingState));
   let now = $state(Date.now());
   let systemMode = $state<ColorMode>("light");
   let placeOverride = $state<Place | null>(null);
@@ -97,21 +114,21 @@
   // The animation time of the last painted frame, for click hit tests.
   let paintedSeconds = 0;
   let drawRaf = 0;
-  let framePainted = $state(false);
-  let revealDeadline = $state(false);
   // One way: the lab's localize resets readingSettled and must not hide a live banner.
-  let revealed = $state(false);
+  let revealState = $state.raw<RevealState>(INITIAL_REVEAL);
+  const revealed = $derived(isBannerRevealed(revealState));
 
   // Wait for located weather so the first visible frame does not immediately swap.
   $effect(() => {
-    if (revealed || !framePainted || !(readingSettled || revealDeadline)) return;
-    revealed = true;
-    announceBannerOpen();
+    const next = tryReveal(revealState, readingSettled);
+    if (next === revealState) return;
+    revealState = next;
+    if (isBannerRevealed(next)) announceBannerOpen();
   });
 
   $effect(() => {
     const timer = window.setTimeout(() => {
-      revealDeadline = true;
+      revealState = markRevealDeadline(untrack(() => revealState));
     }, REVEAL_DEADLINE_MS);
     return () => window.clearTimeout(timer);
   });
@@ -137,8 +154,7 @@
     colorOverride = "system";
     place = randomPlace();
     if (storage) savePlace(storage, place);
-    readingFetchedAt = 0;
-    readingSettled = false;
+    readingState = startRefetch(readingState);
   }
 
   /** Null when live weather is unavailable, so the fallback is never cached. */
@@ -169,9 +185,7 @@
     let cancelled = false;
     void fetchReading().then((next) => {
       if (cancelled) return;
-      reading = next ?? fallbackReading();
-      readingFetchedAt = Date.now();
-      readingSettled = true;
+      readingState = settleReading(next ?? fallbackReading(), Date.now());
       if (storage && next) saveReading(storage, next);
     });
     return () => {
@@ -183,13 +197,11 @@
     const refreshClock = () => {
       const current = Date.now();
       now = current;
-      if (
-        readingSettled &&
-        (current - readingFetchedAt > READING_MAX_AGE_MS ||
-          readingFetchedAt > current)
-      ) {
-        readingSettled = false;
-      }
+      readingState = expireReadingIfStale(
+        untrack(() => readingState),
+        current,
+        READING_MAX_AGE_MS,
+      );
     };
     const onVisibility = () => {
       if (!document.hidden) refreshClock();
@@ -242,7 +254,7 @@
       paintedSeconds = still ? 0 : elapsed;
       surface.frame(current, paintedSeconds);
       painted = true;
-      framePainted = true;
+      revealState = markFramePainted(untrack(() => revealState));
       return still || canvas.dataset.renderer === "plate";
     };
 

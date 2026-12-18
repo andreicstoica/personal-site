@@ -1,5 +1,25 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import {
+    CLOSED_LIGHTBOX,
+    IDLE_DRAG,
+    currentDragX,
+    endDrag,
+    finishClosingLightbox,
+    isDraggingX,
+    isLightboxClosing,
+    isLightboxFadingOut,
+    lightboxIndex,
+    lightboxSlideFrom,
+    moveDrag,
+    openLightbox,
+    setClosingFade,
+    startClosingLightbox,
+    startDrag,
+    stepLightbox,
+    type DragState,
+    type LightboxState,
+  } from "../../lib/gallery/lightboxMachine";
   import { mediaReveal } from "../../lib/mediaReveal";
   import { modalFocus } from "../../lib/modalFocus";
   import { portal } from "../../lib/portal";
@@ -29,11 +49,13 @@
   const swipeCommitPx = 60;
   const swipeCommitVelocity = 0.11;
 
-  let index = $state<number | null>(null);
-  let fadingOut = $state(false);
-  let slideFrom = $state<"next" | "prev" | null>(null);
-  let dragX = $state(0);
-  let dragging = $state(false);
+  let lightbox = $state.raw<LightboxState>(CLOSED_LIGHTBOX);
+  let dragState = $state.raw<DragState>(IDLE_DRAG);
+  const index = $derived(lightboxIndex(lightbox));
+  const fadingOut = $derived(isLightboxFadingOut(lightbox));
+  const slideFrom = $derived(lightboxSlideFrom(lightbox));
+  const dragX = $derived(currentDragX(dragState));
+  const dragging = $derived(isDraggingX(dragState));
   let viewportW = $state(0);
   let viewportH = $state(0);
   let dialogRef = $state<HTMLDivElement | null>(null);
@@ -41,15 +63,12 @@
   let thumbRefs = $state<HTMLButtonElement[]>([]);
   let reducedMotion = $state(false);
 
-  let closing = false;
   let pending: Promise<void> | null = null;
   let activeTransition: ViewTransition | null = null;
   let pausedThumb: HTMLVideoElement | null = null;
   let videoStartAt = 0;
   let suppressClick = false;
   let suppressClickTimer: ReturnType<typeof setTimeout> | null = null;
-  let drag: { id: number; x: number; y: number; t: number; axis: "x" | "y" | null } | null =
-    null;
 
   function clearSuppressClick() {
     if (suppressClickTimer) {
@@ -203,7 +222,7 @@
   }
 
   function openImage(i: number, instant = false) {
-    if (index !== null || pending) return;
+    if (lightbox.kind !== "closed" || pending) return;
     const thumb = thumbMediaAt(i);
     videoStartAt = 0;
     pausedThumb = null;
@@ -212,14 +231,13 @@
       thumb.pause();
       pausedThumb = thumb;
     }
-    slideFrom = null;
     if (instant || !canMorph() || !thumb) {
-      index = i;
+      lightbox = openLightbox(lightbox, i, images.length);
       return;
     }
     void track(
       morph("open", thumb, async () => {
-        index = i;
+        lightbox = openLightbox(lightbox, i, images.length);
         await tick();
         return mediaRef;
       }),
@@ -227,17 +245,14 @@
   }
 
   async function closeModal(instant = false) {
-    if (index === null || closing) return;
-    closing = true;
+    if (lightbox.kind !== "open") return;
+    lightbox = startClosingLightbox(lightbox);
     if (pending) {
       activeTransition?.skipTransition();
       await pending;
     }
-    if (index === null) {
-      closing = false;
-      return;
-    }
-    const i = index;
+    if (lightbox.kind !== "closing") return;
+    const i = lightbox.index;
     const trigger = thumbRefs[i] ?? null;
     const thumb = thumbMediaAt(i);
     if (trigger) revealInStrip(trigger);
@@ -246,11 +261,8 @@
     }
 
     const unmount = async () => {
-      index = null;
-      fadingOut = false;
-      dragX = 0;
-      drag = null;
-      dragging = false;
+      lightbox = finishClosingLightbox();
+      dragState = IDLE_DRAG;
       clearSuppressClick();
       await tick();
       return thumb;
@@ -260,7 +272,7 @@
     if (!instant && canMorph() && thumb && from && isOnScreen(thumb)) {
       await track(morph("close", from, unmount));
     } else {
-      fadingOut = !instant;
+      lightbox = setClosingFade(lightbox, !instant);
       const delay = instant || prefersReducedMotion() ? 0 : modalCloseMs;
       await track(new Promise<void>((resolve) => setTimeout(resolve, delay)).then(async () => {
         await unmount();
@@ -270,16 +282,15 @@
     if (pausedThumb && !prefersReducedMotion() && !document.hidden && isOnScreen(pausedThumb)) pausedThumb.play().catch(() => {});
     pausedThumb = null;
     trigger?.focus({ preventScroll: true });
-    closing = false;
+    lightbox = finishClosingLightbox();
   }
 
   function go(delta: 1 | -1, instant = false) {
-    if (index === null || closing || pending) return;
-    const next = index + delta;
-    if (next < 0 || next >= images.length) return;
-    slideFrom = instant ? null : delta > 0 ? "next" : "prev";
+    if (pending) return;
+    const next = stepLightbox(lightbox, delta, images.length, instant);
+    if (next === lightbox) return;
     videoStartAt = 0;
-    index = next;
+    lightbox = next;
   }
 
   function onStripPointerDown(event: PointerEvent) {
@@ -362,8 +373,8 @@
   function onPointerDown(event: PointerEvent) {
     clearSuppressClick();
     if (!hasCarousel || event.pointerType === "mouse" || !event.isPrimary) return;
-    if (closing || pending) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, t: performance.now(), axis: null };
+    if (isLightboxClosing(lightbox) || pending) return;
+    dragState = startDrag(event.pointerId, event.clientX, event.clientY, performance.now());
   }
 
   function atEdge(dx: number): boolean {
@@ -372,34 +383,39 @@
   }
 
   function onPointerMove(event: PointerEvent) {
-    if (!drag || event.pointerId !== drag.id) return;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    if (drag.axis === null) {
-      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-        drag.axis = "x";
-        dragging = true;
-        try {
-          (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-        } catch {
-          // The pointer already ended; the drag still resolves on pointerup.
-        }
-      } else if (Math.abs(dy) > 8) {
-        drag.axis = "y";
+    const result = moveDrag(
+      dragState,
+      event.pointerId,
+      event.clientX,
+      event.clientY,
+      // Past either end the slide resists instead of hitting a wall.
+      (dx) => (atEdge(dx) ? dx / 4 : dx),
+    );
+    dragState = result.state;
+    if (result.lockedXNow) {
+      try {
+        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+      } catch {
+        // The pointer already ended; the drag still resolves on pointerup.
       }
     }
-    if (drag.axis !== "x") return;
-    // Past either end the slide resists instead of hitting a wall.
-    dragX = atEdge(dx) ? dx / 4 : dx;
   }
 
   function onPointerEnd(event: PointerEvent) {
-    if (!drag || event.pointerId !== drag.id) return;
-    const { axis, x, t } = drag;
-    drag = null;
-    if (axis !== "x") return;
-    dragging = false;
-    if (event.type === "pointerup") {
+    const committed = event.type === "pointerup";
+    const result = endDrag(
+      dragState,
+      event.pointerId,
+      event.clientX,
+      performance.now(),
+      committed,
+      atEdge,
+      swipeCommitPx,
+      swipeCommitVelocity,
+    );
+    dragState = result.state;
+    if (!result.wasHorizontal) return;
+    if (committed) {
       suppressClick = true;
       suppressClickTimer = setTimeout(() => {
         suppressClick = false;
@@ -408,14 +424,7 @@
     } else {
       clearSuppressClick();
     }
-    const dx = event.clientX - x;
-    const velocity = Math.abs(dx) / Math.max(1, performance.now() - t);
-    const commit =
-      event.type === "pointerup" &&
-      !atEdge(dx) &&
-      (Math.abs(dx) > swipeCommitPx || (Math.abs(dx) > 20 && velocity > swipeCommitVelocity));
-    dragX = 0;
-    if (commit) go(dx < 0 ? 1 : -1);
+    if (result.delta !== 0) go(result.delta);
   }
 
   function onVideoMetadata(event: Event) {

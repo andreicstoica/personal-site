@@ -8,6 +8,40 @@
     type ChatTurn,
     type GuideUIMessage,
   } from "../../lib/guide/chatTypes";
+  import {
+    CLOSED_DRAWER,
+    IDLE_PAGE_FOLLOW,
+    beginChatLoad,
+    beginSend,
+    bumpChatGen,
+    closeDrawer,
+    expandDrawer,
+    failChatLoad,
+    failSend,
+    finishChatLoad,
+    finishSend,
+    initialSendMachine,
+    isChatLoadFailed,
+    isChatStarting,
+    isDrawerMinimized,
+    isDrawerModal,
+    isDrawerOpen,
+    isOpeningPage,
+    isOpeningTool,
+    isPageCallPending,
+    isWaitingFollow,
+    loadedChat,
+    minimizeDrawer,
+    openDrawer,
+    pageFollowCleanup,
+    pendingChatLoad,
+    startOpeningPage,
+    startWaitingFollow,
+    toggleDrawer,
+    type DrawerState,
+    type PageFollowState,
+    type SendMachine,
+  } from "../../lib/guide/guideMachines";
   import { revealSection, watchIntent } from "../../lib/guide/guidePage";
   import { PEEK, ThreadScroll } from "../../lib/guide/threadScroll.svelte";
   import { KEEP_MESSAGES, readStoredThread, writeStoredThread } from "../../lib/guide/guideStore";
@@ -55,7 +89,9 @@
   const FOLLOW_DELAY = 900;
   const PHONE_FOLLOW_DELAY = 5000;
 
-  let open = $state(false);
+  let drawer = $state.raw<DrawerState>(CLOSED_DRAWER);
+  const open = $derived(isDrawerOpen(drawer));
+  const minimized = $derived(isDrawerMinimized(drawer));
   let phone = $state(false);
   let input = $state("");
   let pagePath = $state("/");
@@ -66,15 +102,8 @@
   let panelRef = $state<HTMLDivElement | null>(null);
   let launchRef = $state<HTMLButtonElement | null>(null);
   let noSlide = $state(false);
-  let followTimer: ReturnType<typeof setTimeout> | undefined;
-  let stopIntentWatch: (() => void) | undefined;
-  let cancelOpenLoad: (() => void) | undefined;
-  let chatGen = 0;
-  /** The page call whose follow is pending, so its step can show it. */
-  let followingId = $state<string | null>(null);
-  /** The page call whose navigation is in flight. "Opened" waits for the
-   *  new page to load, so a navigation that never lands never claims it did. */
-  let openingId = $state<string | null>(null);
+  /** At most one automatic follow timer or in-flight page navigation. */
+  let pageFollow = $state.raw<PageFollowState>(IDLE_PAGE_FOLLOW);
   /** Page calls the guide carried out, by tool call id. */
   let moved = $state<Record<string, PageMove>>({});
 
@@ -91,18 +120,22 @@
   /** The AI SDK is about 34 KB gzipped, and most visitors never open the
    *  guide, so it loads when the panel opens or a message is sent. Until
    *  then a restored thread renders from `stored`. */
-  let chat = $state.raw<GuideChat | null>(null);
-  let chatLoad: Promise<GuideChat> | undefined;
+  let sendMachine = $state.raw<SendMachine<GuideChat>>(initialSendMachine<GuideChat>());
+  const chat = $derived(loadedChat(sendMachine));
   let renderChatMarkdown = $state<typeof import("../../lib/guide/chatMarkdown").renderChatMarkdown | null>(null);
   let renderStreamingChatMarkdown = $state<typeof renderChatMarkdown>(null);
   /** Replaced whole, never mutated, so it stays a plain array. */
   let stored = $state.raw<GuideUIMessage[]>([]);
   /** True from a send until the SDK has loaded and taken the message. */
-  let starting = $state(false);
-  let loadFailed = $state(false);
+  const starting = $derived(isChatStarting(sendMachine));
+  const loadFailed = $derived(isChatLoadFailed(sendMachine));
 
   function loadChat(): Promise<GuideChat> {
-    chatLoad ??= Promise.all([
+    const inflight = pendingChatLoad(sendMachine);
+    if (inflight) return inflight;
+    const loaded = loadedChat(sendMachine);
+    if (loaded) return Promise.resolve(loaded);
+    const promise = Promise.all([
       import("../../lib/guide/guideChat"),
       import("../../lib/guide/chatMarkdown").then((module) => {
         renderChatMarkdown = module.renderChatMarkdown;
@@ -130,14 +163,15 @@
           if (page) scheduleFollow(page);
         },
       });
-      chat = instance;
+      sendMachine = finishChatLoad(sendMachine, instance);
       return instance;
     });
+    sendMachine = beginChatLoad(sendMachine, promise);
     // A failed load (offline, or a stale deploy) can be retried by the next send.
-    chatLoad.catch(() => {
-      chatLoad = undefined;
+    promise.catch(() => {
+      sendMachine = failChatLoad(sendMachine, promise);
     });
-    return chatLoad;
+    return promise;
   }
 
   const messages = $derived(chat ? chat.messages : stored);
@@ -154,7 +188,6 @@
   });
   const viewing = $derived(routeByHref(pagePath));
   /** Phones only: the sheet is down to its header so the page shows. */
-  let minimized = $state(false);
   let headerHeight = $state(0);
   let barRef = $state<HTMLButtonElement | null>(null);
 
@@ -166,17 +199,18 @@
    *  page, so the visitor sees where it went. Focus follows to the bar so it
    *  never sits on a control that is off screen. */
   function minimize(): void {
-    if (!isPhone() || minimized) return;
+    const next = minimizeDrawer(drawer, isPhone());
+    if (next === drawer) return;
     const focusInside =
       panelRef !== null &&
       document.activeElement instanceof Node &&
       panelRef.contains(document.activeElement);
-    minimized = true;
+    drawer = next;
     if (focusInside) void tick().then(() => barRef?.focus());
   }
 
   function expand(): void {
-    minimized = false;
+    drawer = expandDrawer(drawer);
     void tick().then(focusComposer);
   }
 
@@ -205,7 +239,7 @@
     const page = last ? replyView(last).page : null;
     if (!page) return "Tap to keep chatting";
     const card = pageCard(page.output, {
-      pending: followingId === page.toolCallId || openingId === page.toolCallId,
+      pending: isPageCallPending(pageFollow, page.toolCallId),
       moved: moved[page.toolCallId],
       pagePath,
     });
@@ -236,8 +270,7 @@
       rootRef !== null &&
       document.activeElement instanceof Node &&
       rootRef.contains(document.activeElement);
-    open = false;
-    minimized = false;
+    drawer = closeDrawer();
     // The launcher is hidden while the guide is open; wait a tick
     // so it is visible and focusable again before handing focus back.
     if (focusWasInside) void tick().then(() => launchRef?.focus());
@@ -266,10 +299,9 @@
 
   /** Drops the thread and anything in flight, back to the starter prompts. */
   function newChat() {
-    chatGen += 1;
+    sendMachine = bumpChatGen(sendMachine);
     void chat?.stop();
-    cancelFollow();
-    cancelOpening();
+    cancelPageActivity();
     clearExplore();
     threadScroll.fresh();
     stored = [];
@@ -279,9 +311,7 @@
     }
     moved = {};
     input = "";
-    starting = false;
-    loadFailed = false;
-    minimized = false;
+    drawer = expandDrawer(drawer);
     // The restart button unmounts with the thread; keep focus in the panel.
     focusComposer();
   }
@@ -297,27 +327,26 @@
     if (!message || sending) return;
     cancelFollow();
     clearExplore();
-    const gen = chatGen;
+    const gen = sendMachine.gen;
     input = "";
-    loadFailed = false;
-    starting = true;
+    sendMachine = beginSend(sendMachine);
     void loadChat()
       .then((instance) => {
-        if (gen !== chatGen) return false;
+        if (gen !== sendMachine.gen) return false;
         void instance.sendMessage({ text: message });
         return tick().then(() => true);
       })
       .then((sent) => {
-        if (sent && gen === chatGen) threadScroll.followNewQuestion();
+        if (sent && gen === sendMachine.gen) threadScroll.followNewQuestion();
       })
       .catch(() => {
-        if (gen !== chatGen) return;
+        if (gen !== sendMachine.gen) return;
         // The SDK chunk failed to load (offline, or a stale deploy).
         if (input.trim().length === 0) input = message;
-        loadFailed = true;
+        sendMachine = failSend(sendMachine, gen);
       })
       .finally(() => {
-        if (gen === chatGen) starting = false;
+        sendMachine = finishSend(sendMachine, gen);
       });
   }
 
@@ -326,17 +355,20 @@
   function scheduleFollow({ toolCallId, output }: PageCall) {
     const samePage = window.location.pathname === output.href;
     if (!open || (samePage && !output.section)) return;
-    cancelFollow();
-    followingId = toolCallId;
+    cancelPageActivity();
     // Reading or scrolling the thread is not a reason to stay: the panel does
     // not move when the page does. Only the page and the keyboard count.
-    stopIntentWatch = watchIntent(cancelFollow, rootRef);
-    followTimer = setTimeout(() => {
+    const stopIntent = watchIntent(cancelFollow, rootRef);
+    const timer = setTimeout(() => {
       const draft = input.trim().length > 0;
       cancelFollow();
       // Never yank the page out from under a question the visitor is typing.
       if (!draft) followNow({ toolCallId, output });
     }, isPhone() ? PHONE_FOLLOW_DELAY : FOLLOW_DELAY);
+    pageFollow = startWaitingFollow(toolCallId, () => {
+      clearTimeout(timer);
+      stopIntent();
+    });
   }
 
   /** Opens the page, or scrolls this one to the section. On another page the
@@ -344,18 +376,17 @@
   function followNow({ toolCallId, output }: PageCall) {
     const section = output.section;
     minimize();
-    cancelOpening();
+    cancelPageActivity();
     if (window.location.pathname === output.href) {
       if (section && revealSection(section.id)) {
         moved = { ...moved, [toolCallId]: "scrolled" };
       }
       return;
     }
-    const gen = chatGen;
+    const gen = sendMachine.gen;
     let navSettled = false;
-    openingId = toolCallId;
     const onLoad = () => {
-      if (gen !== chatGen || openingId !== toolCallId) {
+      if (!isOpeningTool(pageFollow, toolCallId, gen)) {
         document.removeEventListener("astro:page-load", onLoad);
         return;
       }
@@ -369,20 +400,23 @@
       if (section) requestAnimationFrame(() => revealSection(section.id));
     };
     document.addEventListener("astro:page-load", onLoad);
-    cancelOpenLoad = () => {
+    pageFollow = startOpeningPage(toolCallId, gen, () => {
       document.removeEventListener("astro:page-load", onLoad);
-    };
+    });
     // ClientRouter, not a full load: a reload would tear the thread down and
     // rebuild it from storage, dropping scroll and focus for no reason.
     navigate(output.href)
       .then(() => {
         navSettled = true;
-        if (openingId === toolCallId && window.location.pathname !== output.href) {
+        if (
+          isOpeningTool(pageFollow, toolCallId, gen) &&
+          window.location.pathname !== output.href
+        ) {
           cancelOpening();
         }
       })
       .catch(() => {
-        if (openingId === toolCallId) cancelOpening();
+        if (isOpeningTool(pageFollow, toolCallId, gen)) cancelOpening();
       });
   }
 
@@ -407,18 +441,19 @@
     closeGuide();
   };
 
+  function cancelPageActivity(): void {
+    pageFollowCleanup(pageFollow)?.();
+    pageFollow = IDLE_PAGE_FOLLOW;
+  }
+
   function cancelFollow(): void {
-    if (followTimer) clearTimeout(followTimer);
-    followTimer = undefined;
-    stopIntentWatch?.();
-    stopIntentWatch = undefined;
-    followingId = null;
+    if (!isWaitingFollow(pageFollow)) return;
+    cancelPageActivity();
   }
 
   function cancelOpening(): void {
-    cancelOpenLoad?.();
-    cancelOpenLoad = undefined;
-    openingId = null;
+    if (!isOpeningPage(pageFollow)) return;
+    cancelPageActivity();
   }
 
   /** `/chat` redirects here with `?chat=1`, so this can arrive on any
@@ -438,16 +473,13 @@
     if (!(link instanceof HTMLAnchorElement)) return;
     event.preventDefault();
     if (open) expand();
-    else {
-      minimized = false;
-      open = true;
-    }
+    else drawer = openDrawer();
   }
 
   function openFromUrl(): void {
     const url = new URL(window.location.href);
     if (url.searchParams.get(GUIDE_OPEN_PARAM) !== "1") return;
-    open = true;
+    drawer = openDrawer();
     url.searchParams.delete(GUIDE_OPEN_PARAM);
     // Keep Astro's history metadata: it tracks the index it needs to tell a
     // push from a traverse, and replacing it with {} breaks that.
@@ -480,7 +512,7 @@
     if (saved) {
       stored = saved.messages;
       moved = saved.moved;
-      open = saved.open;
+      drawer = saved.open ? openDrawer() : closeDrawer();
       threadScroll.restoring(saved.scroll);
       // A restored reply is not new; its follow-ups show without the wait.
       const last = groupTurns(saved.messages).at(-1);
@@ -594,8 +626,8 @@
   <div
     id="guide-panel"
     role="dialog"
-    aria-modal={phone && open && !minimized ? true : undefined}
-    use:modalFocus={phone && open && !minimized}
+    aria-modal={isDrawerModal(drawer, phone) ? true : undefined}
+    use:modalFocus={isDrawerModal(drawer, phone)}
     aria-label="Ask Andrei"
     tabindex="-1"
     bind:this={panelRef}
@@ -675,7 +707,7 @@
             {@const trace = view.trace.length > 0 ? view.trace : [THINKING]}
             {@const page = !live && view.page && !moved[view.page.toolCallId]
               ? pageCard(view.page.output, {
-                  pending: followingId === view.page.toolCallId || openingId === view.page.toolCallId,
+                  pending: isPageCallPending(pageFollow, view.page.toolCallId),
                   moved: moved[view.page.toolCallId],
                   pagePath,
                 })
@@ -813,7 +845,7 @@
     aria-label={open ? "Close guide" : "Ask Andrei"}
     onclick={(event) => {
       event.stopPropagation();
-      open = !open;
+      drawer = toggleDrawer(drawer);
     }}
     oncontextmenu={(event) => {
       if (!import.meta.env.DEV) return;

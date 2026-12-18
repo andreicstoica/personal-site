@@ -354,9 +354,12 @@ async function turnMetadata(
 ): Promise<GuideMetadata> {
 	const model = base.model.replace(/^[^/]+\//, "");
 	try {
-		const usage = await result.totalUsage;
+		const [usage, providerMetadata] = await Promise.all([
+			result.totalUsage,
+			result.providerMetadata,
+		]);
 		const cached = usage.inputTokenDetails.cacheReadTokens;
-		const provider = servedBy(await result.providerMetadata);
+		const provider = servedBy(providerMetadata);
 		return {
 			model,
 			...(provider ? { provider } : {}),
