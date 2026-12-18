@@ -1,19 +1,40 @@
 import type { APIRoute } from "astro";
-import { z } from "zod";
 import { DEFAULT_COORDS, resolveCoordinates } from "../../lib/weather/location";
 import { classifyWeather, type WeatherApi } from "../../lib/weather/scene";
 
 export const prerender = false;
 
-const openMeteoSchema = z.object({
-	current: z.object({
-		weather_code: z.number(),
-	}),
-	daily: z.object({
-		sunrise: z.array(z.number()),
-		sunset: z.array(z.number()),
-	}),
-});
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseOpenMeteo(value: unknown): {
+	weatherCode: number;
+	sunriseSec: number;
+	sunsetSec: number;
+} | null {
+	if (!isRecord(value) || !isRecord(value.current) || !isRecord(value.daily)) {
+		return null;
+	}
+	const weatherCode = value.current.weather_code;
+	const sunrise = value.daily.sunrise;
+	const sunset = value.daily.sunset;
+	if (typeof weatherCode !== "number" || !Number.isFinite(weatherCode)) {
+		return null;
+	}
+	if (!Array.isArray(sunrise) || !Array.isArray(sunset)) return null;
+	const sunriseSec = sunrise[0];
+	const sunsetSec = sunset[0];
+	if (
+		typeof sunriseSec !== "number" ||
+		!Number.isFinite(sunriseSec) ||
+		typeof sunsetSec !== "number" ||
+		!Number.isFinite(sunsetSec)
+	) {
+		return null;
+	}
+	return { weatherCode, sunriseSec, sunsetSec };
+}
 
 function unavailable(): Response {
 	const body: WeatherApi = { ok: false };
@@ -44,18 +65,13 @@ export const GET: APIRoute = async ({ request }) => {
 		const response = await fetch(url, { signal: AbortSignal.timeout(4000) });
 		if (!response.ok) return unavailable();
 		const payload: unknown = await response.json();
-		const parsed = openMeteoSchema.safeParse(payload);
-		if (!parsed.success) return unavailable();
-		const sunriseSec = parsed.data.daily.sunrise[0];
-		const sunsetSec = parsed.data.daily.sunset[0];
-		if (sunriseSec === undefined || sunsetSec === undefined) {
-			return unavailable();
-		}
+		const parsed = parseOpenMeteo(payload);
+		if (!parsed) return unavailable();
 		const body: WeatherApi = {
 			ok: true,
-			weather: classifyWeather(parsed.data.current.weather_code),
-			sunrise: sunriseSec * 1000,
-			sunset: sunsetSec * 1000,
+			weather: classifyWeather(parsed.weatherCode),
+			sunrise: parsed.sunriseSec * 1000,
+			sunset: parsed.sunsetSec * 1000,
 		};
 		return Response.json(body, {
 			status: 200,

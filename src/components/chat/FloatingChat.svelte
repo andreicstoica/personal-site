@@ -117,16 +117,12 @@
     return turns;
   }
 
-  /** The AI SDK is about 34 KB gzipped, and most visitors never open the
-   *  guide, so it loads when the panel opens or a message is sent. Until
-   *  then a restored thread renders from `stored`. */
+  /** Loaded on demand when the panel opens or a message is sent. */
   let sendMachine = $state.raw<SendMachine<GuideChat>>(initialSendMachine<GuideChat>());
   const chat = $derived(loadedChat(sendMachine));
   let renderChatMarkdown = $state<typeof import("../../lib/guide/chatMarkdown").renderChatMarkdown | null>(null);
   let renderStreamingChatMarkdown = $state<typeof renderChatMarkdown>(null);
-  /** Replaced whole, never mutated, so it stays a plain array. */
   let stored = $state.raw<GuideUIMessage[]>([]);
-  /** True from a send until the SDK has loaded and taken the message. */
   const starting = $derived(isChatStarting(sendMachine));
   const loadFailed = $derived(isChatLoadFailed(sendMachine));
 
@@ -139,11 +135,7 @@
       import("../../lib/guide/guideChat"),
       import("../../lib/guide/chatMarkdown").then((module) => {
         renderChatMarkdown = module.renderChatMarkdown;
-        void module.loadStreamingChatMarkdown()
-          .then((render) => {
-            renderStreamingChatMarkdown = render;
-          })
-          .catch(() => {});
+        renderStreamingChatMarkdown = module.renderStreamingChatMarkdown;
       }),
     ]).then(([{ createGuideChat }]) => {
       const instance = createGuideChat({
@@ -187,7 +179,6 @@
     focusComposer: () => focusComposer(),
   });
   const viewing = $derived(routeByHref(pagePath));
-  /** Phones only: the sheet is down to its header so the page shows. */
   let headerHeight = $state(0);
   let barRef = $state<HTMLButtonElement | null>(null);
 
@@ -214,7 +205,6 @@
     void tick().then(focusComposer);
   }
 
-  /** What the banner shows, so the guide can name it when asked. */
   function bannerSceneParts() {
     const scene = bannerLink.scene;
     return scene
@@ -233,7 +223,6 @@
       ?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
 
-  /** The bar's status line: where the latest page move stands. */
   const barStatus = $derived.by(() => {
     const last = turns.at(-1)?.reply;
     const page = last ? replyView(last).page : null;
@@ -297,7 +286,6 @@
     exploreTurn = null;
   }
 
-  /** Drops the thread and anything in flight, back to the starter prompts. */
   function newChat() {
     sendMachine = bumpChatGen(sendMachine);
     void chat?.stop();
@@ -341,7 +329,7 @@
       })
       .catch(() => {
         if (gen !== sendMachine.gen) return;
-        // The SDK chunk failed to load (offline, or a stale deploy).
+        // The chat chunk failed to load (offline, or a stale deploy).
         if (input.trim().length === 0) input = message;
         sendMachine = failSend(sendMachine, gen);
       })
@@ -463,7 +451,6 @@
     openFromUrl();
   }
 
-  /** A plain click on an `#ask-andrei` link opens the guide in place. */
   function onAskAndreiLink(event: MouseEvent): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;

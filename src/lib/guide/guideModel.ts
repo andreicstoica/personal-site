@@ -1,4 +1,7 @@
 import { gateway, type LanguageModel } from "ai";
+import { statusCodeOf } from "./chatTypes";
+
+export { statusCodeOf };
 
 /** Why a model call failed, as far as the visitor needs to know. */
 export type Outage = "budget" | "busy" | "error";
@@ -34,18 +37,6 @@ export function servedBy(metadata: unknown): string | undefined {
 	).gateway?.routing;
 	const host = routing?.finalProvider ?? routing?.resolvedProvider;
 	return typeof host === "string" ? host : undefined;
-}
-
-/** The HTTP status an error-like value carries, when it does. */
-export function statusCodeOf(error: unknown): number | undefined {
-	if (
-		typeof error !== "object" ||
-		error === null ||
-		!("statusCode" in error) ||
-		typeof error.statusCode !== "number"
-	)
-		return undefined;
-	return error.statusCode;
 }
 
 /** Maps a failed model call to what the visitor is told. */

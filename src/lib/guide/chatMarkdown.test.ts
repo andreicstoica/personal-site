@@ -1,25 +1,58 @@
 import { describe, expect, test } from "bun:test";
-import { loadStreamingChatMarkdown, renderChatMarkdown } from "./chatMarkdown";
+import {
+	completeStreamingMarkdown,
+	renderChatMarkdown,
+	renderStreamingChatMarkdown,
+} from "./chatMarkdown";
 
 describe("chat markdown", () => {
-	test("formats bold text before the closing marker arrives", async () => {
-		const renderStreaming = await loadStreamingChatMarkdown();
-		const html = renderStreaming("- **Ursula Le Guin");
-		expect(html).toMatch(/<strong(?: [^>]*)?>Ursula Le Guin<\/strong>/);
+	test("formats bold, italic, strike, code, and fences before closing markers arrive", () => {
+		expect(renderStreamingChatMarkdown("- **Ursula Le Guin")).toMatch(
+			/<strong(?: [^>]*)?>Ursula Le Guin<\/strong>/,
+		);
+		expect(renderStreamingChatMarkdown("- **Ursula Le Guin ")).toContain(
+			"<strong>Ursula Le Guin</strong>",
+		);
+		expect(renderStreamingChatMarkdown("*italic")).toContain("<em>italic</em>");
+		expect(renderStreamingChatMarkdown("~~gone")).toContain("<del>gone</del>");
+		expect(renderStreamingChatMarkdown("Run `bun verify")).toContain(
+			"<code>bun verify</code>",
+		);
+		expect(renderStreamingChatMarkdown("```ts\nconst x = 1")).toContain(
+			'<pre><code class="language-ts">const x = 1',
+		);
 	});
 
-	test("keeps the guide's link, image, and HTML rules during streaming", async () => {
-		const renderStreaming = await loadStreamingChatMarkdown();
-		expect(renderStreaming("[Canon](https://andrei.bio/canon)")).toContain(
-			'href="/canon" class="markdown-link"',
+	test("keeps snake_case, list bullets, and links clean while streaming", () => {
+		expect(completeStreamingMarkdown("use snake_case_name")).toBe(
+			"use snake_case_name",
 		);
-		expect(renderStreaming("Go to https://example.com")).toContain(
+		expect(completeStreamingMarkdown("* first item")).toBe("* first item");
+		const withLink = renderStreamingChatMarkdown(
+			"**Read [Canon](https://andrei.bio/canon)",
+		);
+		expect(withLink).toContain("<strong>Read ");
+		expect(withLink).toContain('href="/canon" class="markdown-link"');
+		expect(completeStreamingMarkdown("See [x](https://ex")).toBe(
+			"See [x](https://ex",
+		);
+	});
+
+	test("keeps the guide's link, image, and HTML rules during streaming", () => {
+		expect(
+			renderStreamingChatMarkdown("[Canon](https://andrei.bio/canon)"),
+		).toContain('href="/canon" class="markdown-link"');
+		expect(renderStreamingChatMarkdown("Go to https://example.com")).toContain(
 			'class="markdown-link" target="_blank" rel="noopener noreferrer"',
 		);
-		const image = renderStreaming("![a cat](https://example.com/cat.png)");
+		const image = renderStreamingChatMarkdown(
+			"![a cat](https://example.com/cat.png)",
+		);
 		expect(image).toContain("a cat");
 		expect(image).not.toContain("<img");
-		expect(renderStreaming("<b>text</b>")).toContain("&lt;b&gt;text&lt;/b&gt;");
+		expect(renderStreamingChatMarkdown("<b>text</b>")).toContain(
+			"&lt;b&gt;text&lt;/b&gt;",
+		);
 	});
 
 	test("renders emphasis, lists, and line breaks", () => {
