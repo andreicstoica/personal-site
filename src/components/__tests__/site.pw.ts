@@ -272,3 +272,93 @@ test("the lightbox sizes an image before its full-size source arrives", async ({
 		releaseImage();
 	}
 });
+
+test("guide SSE chat streams answers, persists across reload, navigates pages, resets, and fitness renders", async ({
+	page,
+}) => {
+	const pageErrors: string[] = [];
+	const consoleErrors: string[] = [];
+	page.on("pageerror", (error) => pageErrors.push(String(error)));
+	page.on("console", (message) => {
+		if (message.type() === "error") consoleErrors.push(message.text());
+	});
+
+	// Stub Vercel-only edge routes and external weather so the test stays deterministic.
+	await page.route("**/api/weather", (route) => {
+		const now = Date.now();
+		return route.fulfill({
+			status: 200,
+			contentType: "application/json",
+			body: JSON.stringify({
+				ok: true,
+				weather: "clear",
+				sunrise: now - 4 * 60 * 60 * 1000,
+				sunset: now + 6 * 60 * 60 * 1000,
+			}),
+		});
+	});
+	await page.route("**/_vercel/insights/**", (route) =>
+		route.fulfill({
+			status: 200,
+			contentType: "application/javascript",
+			body: "",
+		}),
+	);
+	await page.route("**/_astro/core.*.js", async (route) => {
+		const response = await route.fetch();
+		const body = await response.text();
+		if (body.includes("initBotId")) {
+			await route.fulfill({
+				status: 200,
+				contentType: "application/javascript",
+				body: "export function initBotId() {}",
+			});
+			return;
+		}
+		await route.fulfill({ response, body });
+	});
+
+	await page.goto("/");
+	const launcher = page.getByRole("button", { name: "Ask Andrei" });
+	await expect(
+		launcher.locator("xpath=ancestor::astro-island[1]"),
+	).not.toHaveAttribute("ssr");
+	await launcher.click();
+
+	const guide = page.getByRole("dialog", { name: "Ask Andrei" });
+	const log = guide.getByRole("log");
+	const input = guide.getByRole("textbox", { name: "Message" });
+
+	await input.fill("what is refract");
+	await input.press("Enter");
+	await expect(guide.locator(".guide-reply .guide-md").first()).toContainText(
+		/journal that collaborates/i,
+	);
+	await expect(log).toHaveAttribute("aria-busy", "false");
+
+	await page.reload();
+	await expect(guide).toBeVisible();
+	await expect(guide.locator(".guide-reply .guide-md").first()).toContainText(
+		/journal that collaborates/i,
+	);
+
+	await input.fill("show me the canon");
+	await input.press("Enter");
+	await expect(page).toHaveURL(/\/canon$/);
+
+	await guide.getByRole("button", { name: "New chat" }).click();
+	await expect(guide.locator(".guide-turn")).toHaveCount(0);
+
+	await page.goto("/fitness");
+	await expect(
+		page.getByRole("heading", { name: "Races", level: 2 }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Outdoors", level: 2 }),
+	).toBeVisible();
+	await expect(page.locator("#outdoors")).toBeVisible();
+	await expect(page.locator(".markdown-body")).not.toBeEmpty();
+
+	expect(pageErrors).toEqual([]);
+	expect(consoleErrors).toEqual([]);
+});
