@@ -68,6 +68,8 @@
   let noSlide = $state(false);
   let followTimer: ReturnType<typeof setTimeout> | undefined;
   let stopIntentWatch: (() => void) | undefined;
+  let cancelOpenLoad: (() => void) | undefined;
+  let chatGen = 0;
   /** The page call whose follow is pending, so its step can show it. */
   let followingId = $state<string | null>(null);
   /** The page call whose navigation is in flight. "Opened" waits for the
@@ -264,9 +266,12 @@
 
   /** Drops the thread and anything in flight, back to the starter prompts. */
   function newChat() {
+    chatGen += 1;
     void chat?.stop();
     cancelFollow();
+    cancelOpening();
     clearExplore();
+    threadScroll.fresh();
     stored = [];
     if (chat) {
       chat.messages = [];
@@ -274,6 +279,7 @@
     }
     moved = {};
     input = "";
+    starting = false;
     loadFailed = false;
     minimized = false;
     // The restart button unmounts with the thread; keep focus in the panel.
@@ -291,24 +297,27 @@
     if (!message || sending) return;
     cancelFollow();
     clearExplore();
+    const gen = chatGen;
     input = "";
     loadFailed = false;
     starting = true;
     void loadChat()
       .then((instance) => {
+        if (gen !== chatGen) return false;
         void instance.sendMessage({ text: message });
-        return tick();
+        return tick().then(() => true);
       })
-      .then(() => {
-        threadScroll.followNewQuestion();
+      .then((sent) => {
+        if (sent && gen === chatGen) threadScroll.followNewQuestion();
       })
       .catch(() => {
+        if (gen !== chatGen) return;
         // The SDK chunk failed to load (offline, or a stale deploy).
-        input = message;
+        if (input.trim().length === 0) input = message;
         loadFailed = true;
       })
       .finally(() => {
-        starting = false;
+        if (gen === chatGen) starting = false;
       });
   }
 
@@ -335,28 +344,46 @@
   function followNow({ toolCallId, output }: PageCall) {
     const section = output.section;
     minimize();
+    cancelOpening();
     if (window.location.pathname === output.href) {
       if (section && revealSection(section.id)) {
         moved = { ...moved, [toolCallId]: "scrolled" };
       }
       return;
     }
+    const gen = chatGen;
+    let navSettled = false;
     openingId = toolCallId;
     const onLoad = () => {
-      openingId = null;
-      // Another navigation won the race; this call stays a link.
-      if (window.location.pathname !== output.href) return;
+      if (gen !== chatGen || openingId !== toolCallId) {
+        document.removeEventListener("astro:page-load", onLoad);
+        return;
+      }
+      if (window.location.pathname !== output.href) {
+        if (navSettled) cancelOpening();
+        return;
+      }
+      cancelOpening();
       moved = { ...moved, [toolCallId]: "opened" };
       // SiteLayout resets the page scroll on page-load; reveal after it.
       if (section) requestAnimationFrame(() => revealSection(section.id));
     };
-    document.addEventListener("astro:page-load", onLoad, { once: true });
+    document.addEventListener("astro:page-load", onLoad);
+    cancelOpenLoad = () => {
+      document.removeEventListener("astro:page-load", onLoad);
+    };
     // ClientRouter, not a full load: a reload would tear the thread down and
     // rebuild it from storage, dropping scroll and focus for no reason.
-    navigate(output.href).catch(() => {
-      document.removeEventListener("astro:page-load", onLoad);
-      openingId = null;
-    });
+    navigate(output.href)
+      .then(() => {
+        navSettled = true;
+        if (openingId === toolCallId && window.location.pathname !== output.href) {
+          cancelOpening();
+        }
+      })
+      .catch(() => {
+        if (openingId === toolCallId) cancelOpening();
+      });
   }
 
   /** A plain click on a page card does what the guide does: open the page
@@ -386,6 +413,12 @@
     stopIntentWatch?.();
     stopIntentWatch = undefined;
     followingId = null;
+  }
+
+  function cancelOpening(): void {
+    cancelOpenLoad?.();
+    cancelOpenLoad = undefined;
+    openingId = null;
   }
 
   /** `/chat` redirects here with `?chat=1`, so this can arrive on any
@@ -472,6 +505,8 @@
       alive = false;
       phoneQuery.removeEventListener("change", updatePhone);
       cancelFollow();
+      cancelOpening();
+      clearExplore();
       void chat?.stop();
       document.removeEventListener("astro:page-load", onPageLoad);
       document.removeEventListener("astro:before-preparation", cancelFollow);

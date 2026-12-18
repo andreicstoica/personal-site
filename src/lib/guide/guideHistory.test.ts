@@ -71,3 +71,51 @@ test("history dates use the current day and natural ranges", () => {
 		"From April to October 29.",
 	);
 });
+
+test("concurrent merge during pagination deduplicates and catches up page 1", async () => {
+	let phase = 0;
+	globalThis.fetch = Object.assign(
+		mock(async (input: RequestInfo | URL) => {
+			const page = new URL(String(input)).searchParams.get("page");
+			if (page === "1" && phase === 0) {
+				phase = 1;
+				return Response.json({
+					total_count: 101,
+					incomplete_results: false,
+					items: Array.from({ length: 100 }, (_, i) =>
+						pr(200 - i, "2026-10-01T12:00:00Z", `PR ${200 - i}`),
+					),
+				});
+			}
+			if (page === "2") {
+				return Response.json({
+					total_count: 102,
+					incomplete_results: false,
+					items: [
+						pr(101, "2026-10-01T12:00:00Z", "PR 101"),
+						pr(100, "2026-09-30T12:00:00Z", "PR 100"),
+					],
+				});
+			}
+			return Response.json({
+				total_count: 102,
+				incomplete_results: false,
+				items: [
+					pr(201, "2026-11-01T10:00:00Z", "New PR"),
+					...Array.from({ length: 99 }, (_, i) =>
+						pr(200 - i, "2026-10-01T12:00:00Z", `PR ${200 - i}`),
+					),
+				],
+			});
+		}),
+		{ preconnect: originalFetch.preconnect },
+	);
+	const result = await querySiteHistory(
+		{ months: 6 },
+		new Date("2026-11-01T12:00:00Z"),
+	);
+	expect(result.totalMerged).toBe(102);
+	expect(result.changes[0]?.number).toBe(201);
+	const numbers = result.changes.map((item) => item.number);
+	expect(new Set(numbers).size).toBe(numbers.length);
+});

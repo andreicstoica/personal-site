@@ -37,8 +37,10 @@ async function loadHistory(
 	through: string,
 ): Promise<PullRequest[]> {
 	const items: PullRequest[] = [];
+	const seen = new Set<number>();
 	const signal = AbortSignal.timeout(10_000);
-	for (let page = 1; page <= 10; page++) {
+
+	const fetchPage = async (page: number) => {
 		const url = new URL("https://api.github.com/search/issues");
 		url.search = new URLSearchParams({
 			q: `repo:${REPOSITORY} is:pr is:merged merged:${from}..${through}`,
@@ -59,8 +61,24 @@ async function loadHistory(
 		const data = pageSchema.parse(await response.json());
 		if (data.incomplete_results || data.total_count > 1000)
 			throw new Error("GitHub returned an incomplete site history");
-		items.push(...data.items);
+		for (const item of data.items) {
+			if (seen.has(item.number)) continue;
+			seen.add(item.number);
+			items.push(item);
+		}
+		return data;
+	};
+
+	for (let page = 1; page <= 10; page++) {
+		const data = await fetchPage(page);
 		if (items.length >= data.total_count) return items;
+		if (data.items.length < 100) {
+			if (page > 1) {
+				const latest = await fetchPage(1);
+				if (items.length >= latest.total_count) return items;
+			}
+			break;
+		}
 	}
 	throw new Error("GitHub returned an incomplete site history");
 }
@@ -101,9 +119,10 @@ export async function querySiteHistory(
 		repository: REPOSITORY,
 		from,
 		through,
-		totalMerged: items.filter(
-			(item) => item.pull_request.merged_at.slice(0, 10) >= from,
-		).length,
+		totalMerged: items.filter((item) => {
+			const date = item.pull_request.merged_at.slice(0, 10);
+			return date >= from && date <= through;
+		}).length,
 		matching: matches.length,
 		truncated: matches.length > 100,
 		changes: matches.slice(0, 100).map((item) => ({

@@ -180,6 +180,7 @@ function traceSteps(
 ): GuideStep[] {
 	const steps: GuideStep[] = [];
 	let reply: GuideStep | null = null;
+	let textStreaming = false;
 	for (const part of message.parts) {
 		if (part.type === "data-context") {
 			steps.push(contextStep(part.data));
@@ -235,14 +236,15 @@ function traceSteps(
 				};
 				steps.push(reply);
 			}
-			if (reply && part.state !== "streaming") {
-				reply.label = "Wrote the reply";
-				reply.status = "complete";
-			}
+			if (part.state === "streaming") textStreaming = true;
 		} else {
 			const step = toolStep(part, moves);
 			if (step) steps.push(step);
 		}
+	}
+	if (reply) {
+		reply.label = textStreaming ? "Writing the reply" : "Wrote the reply";
+		reply.status = textStreaming ? "active" : "complete";
 	}
 	const usage = usageDetail(message.metadata);
 	if (reply && usage) reply.data = usage;
@@ -262,22 +264,30 @@ export function replyView(
 			step.label += " (interrupted)";
 		}
 	}
+	const hasModelPart = message.parts.some(
+		(part) =>
+			part.type === "data-context" ||
+			part.type === "reasoning" ||
+			part.type === "data-passages" ||
+			part.type === "tool-read_post" ||
+			part.type === "tool-query_site_history" ||
+			part.type === "tool-show_scene_controls",
+	);
+	const withoutModel = !live && !message.metadata && !hasModelPart;
 	const view: ReplyView = {
 		// A reply with no model call (a greeting, or the notes answer) says so,
 		// rather than claim the model wrote it.
-		trace:
-			!message.metadata &&
-			trace.length === 1 &&
-			trace[0]?.icon === "cpu" &&
-			trace[0].status === "complete"
-				? [
-						{
-							icon: "files",
-							label: "Answered without the model",
-							status: "complete",
-						},
-					]
-				: trace,
+		trace: withoutModel
+			? trace.map((step) =>
+					step.icon === "cpu" && step.status === "complete"
+						? {
+								icon: "files",
+								label: "Answered without the model",
+								status: "complete",
+							}
+						: step,
+				)
+			: trace,
 		text: "",
 		notices: [],
 		page: null,
@@ -412,18 +422,28 @@ const postDate = new Intl.DateTimeFormat("en-US", {
 });
 
 export function postCard(post: ReadPostOutput): SourceCard {
-	const date = post.date
-		? postDate.format(new Date(`${post.date}T00:00:00Z`))
-		: undefined;
-	const url = new URL(post.url);
+	const parsedDate = post.date ? new Date(`${post.date}T00:00:00Z`) : null;
+	const date =
+		parsedDate && !Number.isNaN(parsedDate.getTime())
+			? postDate.format(parsedDate)
+			: undefined;
+	let url: URL | null = null;
+	try {
+		url = new URL(post.url);
+	} catch {
+		url = null;
+	}
 	// Hyphens delimit context in text fragments, even inside encoded phrases.
 	const fragment = post.fragmentText
 		? encodeURIComponent(post.fragmentText).replaceAll("-", "%2D")
 		: null;
 	return {
-		href: fragment && !url.hash ? `${post.url}#:~:text=${fragment}` : post.url,
+		href:
+			fragment && url && !url.hash
+				? `${post.url}#:~:text=${fragment}`
+				: post.url,
 		title: post.title,
-		meta: [url.host, date].filter(Boolean).join(" · "),
+		meta: [url?.host, date].filter(Boolean).join(" · "),
 		active: false,
 		external: true,
 	};

@@ -102,6 +102,25 @@ function optionalString(value: unknown): value is string | undefined {
 	return value === undefined || typeof value === "string";
 }
 
+function validHttpUrl(value: unknown): value is string {
+	if (typeof value !== "string" || !value) return false;
+	try {
+		const url = new URL(value);
+		return url.protocol === "https:" || url.protocol === "http:";
+	} catch {
+		return false;
+	}
+}
+
+function validOptionalDate(value: unknown): value is string | undefined {
+	if (value === undefined || value === "") return true;
+	return (
+		typeof value === "string" &&
+		/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+		!Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+	);
+}
+
 function parseOpenPage(value: unknown): OpenPageOutput | null {
 	if (!isRecord(value)) return null;
 	if (typeof value.href !== "string" || typeof value.label !== "string")
@@ -232,9 +251,9 @@ function parsePart(value: unknown): GuidePart | null {
 		};
 	}
 	if (value.type === "tool-read_post") {
-		if (typeof output.title !== "string" || typeof output.url !== "string")
+		if (typeof output.title !== "string" || !validHttpUrl(output.url))
 			return null;
-		if (!optionalString(output.date)) return null;
+		if (!validOptionalDate(output.date)) return null;
 		return {
 			type: "tool-read_post",
 			toolCallId,
@@ -273,9 +292,8 @@ function parsePart(value: unknown): GuidePart | null {
 /** A post reference without its body. */
 function parsePostRef(value: unknown): ReadPostOutput | null {
 	if (!isRecord(value)) return null;
-	if (typeof value.title !== "string" || typeof value.url !== "string")
-		return null;
-	if (!optionalString(value.date)) return null;
+	if (typeof value.title !== "string" || !validHttpUrl(value.url)) return null;
+	if (!validOptionalDate(value.date)) return null;
 	return {
 		title: value.title,
 		url: value.url,
@@ -295,7 +313,8 @@ function isChange(item: unknown): item is SiteHistoryOutput["changes"][number] {
 		typeof item.url === "string" &&
 		item.url ===
 			`https://github.com/andreicstoica/personal-site/pull/${item.number}` &&
-		typeof item.date === "string"
+		typeof item.date === "string" &&
+		validOptionalDate(item.date)
 	);
 }
 

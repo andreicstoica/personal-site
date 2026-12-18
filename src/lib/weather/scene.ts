@@ -58,6 +58,7 @@ const DAWN_LEAD_MS = 45 * 60 * 1000;
 const DAWN_TAIL_MS = 50 * 60 * 1000;
 const DUSK_LEAD_MS = 50 * 60 * 1000;
 const DUSK_TAIL_MS = 45 * 60 * 1000;
+const SOLAR_DAY_HALF_MS = 12 * 60 * 60 * 1000;
 
 export function fallbackReading(): StoredReading {
 	return { weather: "clear", sunrise: null, sunset: null };
@@ -128,8 +129,10 @@ export function timeOfDay(
 		sunriseMs === null ||
 		sunsetMs === null ||
 		sunsetMs <= sunriseMs ||
+		!Number.isFinite(nowMs) ||
 		!Number.isFinite(sunriseMs) ||
-		!Number.isFinite(sunsetMs)
+		!Number.isFinite(sunsetMs) ||
+		Math.abs(nowMs - (sunriseMs + sunsetMs) / 2) > SOLAR_DAY_HALF_MS
 	) {
 		return timeFromClock(new Date(nowMs));
 	}

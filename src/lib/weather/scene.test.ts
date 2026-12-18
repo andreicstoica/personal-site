@@ -79,6 +79,13 @@ describe("weather lighting clock", () => {
 			place: "Cannon Beach, OR",
 		});
 	});
+
+	test("stale reading from a prior day falls back to clock time", () => {
+		const day1Sunrise = new Date(2026, 5, 1, 6).getTime();
+		const day1Sunset = new Date(2026, 5, 1, 20).getTime();
+		const day2Noon = new Date(2026, 5, 2, 12).getTime();
+		expect(timeOfDay(day2Noon, day1Sunrise, day1Sunset)).toBe("day");
+	});
 });
 
 describe("layered terrain", () => {
