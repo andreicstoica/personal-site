@@ -1,4 +1,19 @@
 import { tick } from "svelte";
+import {
+	applyReloadRestore,
+	beginScrollAnimation,
+	finishScrollAnimation,
+	handleIntent,
+	handleScroll,
+	initialScrollPhase,
+	isHoldingScroll,
+	jumpInstant,
+	markFresh,
+	type ScrollPhase,
+	savedScrollOffset,
+	shouldAutoFollow,
+	startRestoring,
+} from "./scrollMachine";
 
 /** How much of the previous turn stays visible above a new question. */
 export const PEEK = 40;
@@ -26,17 +41,7 @@ export class ThreadScroll {
 	/** The end of the latest reply is out of view: show "Jump to latest". */
 	latestHidden = $state(false);
 
-	/** The reader is at the live edge, so a streaming reply keeps its end in
-	 *  view. Not reactive: only the scroll and resize handlers read it. */
-	#following = true;
-	/** False while a send's own scroll to the new question runs, so following
-	 *  does not fight it. */
-	#settled = true;
-	/** True until a reloaded thread has its scroll place back. */
-	#holdScroll = true;
-	/** Scroll offset from the last session, applied once the thread is laid out. */
-	#pending: number | null = null;
-	#reloadSeq = 0;
+	#phase: ScrollPhase = initialScrollPhase();
 	#cancelAfterScroll: (() => void) | undefined;
 	#persistTimer: ReturnType<typeof setTimeout> | undefined;
 	#host: Host;
@@ -45,32 +50,24 @@ export class ThreadScroll {
 		this.#host = host;
 	}
 
-	#cancelReload(): void {
-		this.#reloadSeq += 1;
-		this.#pending = null;
-		this.#holdScroll = false;
-	}
-
 	/** A saved thread is coming back: do not follow until its place is. Following
 	 *  from the top would scroll the thread before the restore and then fight it. */
 	restoring(offset: number | null): void {
-		this.#reloadSeq += 1;
-		this.#pending = offset;
-		this.#following = false;
-		this.#holdScroll = true;
+		this.#phase = startRestoring(this.#phase, offset);
 	}
 
 	/** No saved thread, so there is no place to wait for. */
 	fresh(): void {
-		this.#cancelReload();
+		this.#phase = markFresh(this.#phase);
 	}
 
 	/** The offset to save. While the reload restore is in flight, the saved one
 	 *  stands; the still-zero scrollTop would forget where the reader was. */
 	offset(): number | null {
-		return this.#holdScroll
-			? this.#pending
-			: (this.#host.thread()?.scrollTop ?? null);
+		return savedScrollOffset(
+			this.#phase,
+			this.#host.thread()?.scrollTop ?? null,
+		);
 	}
 
 	#latestBody(): HTMLElement | null {
@@ -147,22 +144,21 @@ export class ThreadScroll {
 	/** A question was just sent: scroll it to the top, and follow its reply
 	 *  once that scroll lands. */
 	followNewQuestion(): void {
-		this.#cancelReload();
+		this.#phase = markFresh(this.#phase);
 		if (!this.#host.thread()) return;
-		this.#settled = false;
-		this.#following = true;
+		this.#phase = beginScrollAnimation(this.#phase);
 		this.#anchorLastTurn("smooth");
 		this.#afterScroll(() => {
-			this.#settled = true;
+			this.#phase = finishScrollAnimation(this.#phase);
 			this.#measureLatest();
 		});
 	}
 
 	/** At the bottom, keep following; scrolled away, stop. */
 	onScroll = (): void => {
-		if (this.#settled) this.#following = this.#endOverflow() <= EDGE;
+		this.#phase = handleScroll(this.#phase, this.#endOverflow() <= EDGE);
 		this.#measureLatest();
-		if (this.#holdScroll) return;
+		if (isHoldingScroll(this.#phase)) return;
 		clearTimeout(this.#persistTimer);
 		this.#persistTimer = setTimeout(() => this.#host.persist(), 200);
 	};
@@ -171,7 +167,7 @@ export class ThreadScroll {
 	 *  taking over: what they opened stays put, and the arrow offers the way
 	 *  back down. */
 	#onIntent = (): void => {
-		this.#following = false;
+		this.#phase = handleIntent(this.#phase);
 	};
 
 	/** A selection in the thread is reading in progress: stop moving. */
@@ -182,7 +178,7 @@ export class ThreadScroll {
 			selection.anchorNode &&
 			this.#host.thread()?.contains(selection.anchorNode)
 		) {
-			this.#following = false;
+			this.#phase = handleIntent(this.#phase);
 		}
 	};
 
@@ -192,8 +188,8 @@ export class ThreadScroll {
 	 *  does not yank the thread to the end before the saved place is back. */
 	#onLatestResize = (): void => {
 		const thread = this.#host.thread();
-		if (this.#holdScroll) return;
-		if (this.#settled && this.#following && thread) {
+		if (isHoldingScroll(this.#phase)) return;
+		if (shouldAutoFollow(this.#phase) && thread) {
 			const overflow = this.#endOverflow();
 			if (overflow > 0) {
 				thread.scrollTo({
@@ -208,18 +204,19 @@ export class ThreadScroll {
 	/** Back to the latest reply: the whole turn from its question when it fits,
 	 *  else the bottom of the turn, follow-ups included. Following resumes. */
 	jumpToLatest = (): void => {
-		this.#cancelReload();
+		this.#phase = markFresh(this.#phase);
 		const thread = this.#host.thread();
 		const body = this.#latestBody();
 		const turn = body?.parentElement;
 		if (!thread || !body || !turn) return;
 		// The pill unmounts on click; keep focus in the panel.
 		this.#host.focusComposer();
-		this.#following = true;
 		const fits =
 			body.offsetHeight + PEEK <= thread.clientHeight - THREAD_PAD * 2;
 		const instant = reducedMotion();
-		if (!instant) this.#settled = false;
+		this.#phase = instant
+			? jumpInstant(this.#phase)
+			: beginScrollAnimation(this.#phase);
 		thread.scrollTo({
 			top: fits
 				? Math.max(0, turn.offsetTop - PEEK)
@@ -231,7 +228,7 @@ export class ThreadScroll {
 			return;
 		}
 		this.#afterScroll(() => {
-			this.#settled = true;
+			this.#phase = finishScrollAnimation(this.#phase);
 			this.#measureLatest();
 		});
 	};
@@ -271,23 +268,27 @@ export class ThreadScroll {
 	 *  before scroll was stored shows the end of the latest reply, not the
 	 *  question pinned to the top. */
 	async placeAfterReload(): Promise<void> {
-		const seq = this.#reloadSeq;
+		const seq = this.#phase.seq;
 		await tick();
-		if (seq !== this.#reloadSeq) return;
+		if (this.#phase.kind !== "restoring" || this.#phase.seq !== seq) return;
 		requestAnimationFrame(() => {
-			if (seq !== this.#reloadSeq) return;
+			if (this.#phase.kind !== "restoring" || this.#phase.seq !== seq) return;
 			const thread = this.#host.thread();
 			if (!thread) {
-				this.#holdScroll = false;
+				this.#phase = applyReloadRestore(this.#phase, seq, false);
 				return;
 			}
-			if (this.#pending !== null) thread.scrollTop = this.#pending;
-			else {
+			if (this.#phase.pendingOffset !== null) {
+				thread.scrollTop = this.#phase.pendingOffset;
+			} else {
 				const overflow = this.#endOverflow();
 				if (overflow > 0) thread.scrollTop += overflow;
 			}
-			this.#following = this.#endOverflow() <= EDGE;
-			this.#holdScroll = false;
+			this.#phase = applyReloadRestore(
+				this.#phase,
+				seq,
+				this.#endOverflow() <= EDGE,
+			);
 			this.#measureLatest();
 		});
 	}
