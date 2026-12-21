@@ -44,6 +44,13 @@
 	--tag-personal-text: var(--gray-800);
 	--tag-school-text: var(--gray-800);
 	--tag-other-text: var(--gray-50);
+	--color-gallery-backdrop: rgb(var(--black-rgb) / 0.8);
+	--color-gallery-control-border: rgb(var(--white-rgb) / 0.18);
+	--color-gallery-control-fill: rgb(var(--white-rgb) / 0.12);
+	--color-gallery-control-fill-hover: rgb(var(--white-rgb) / 0.24);
+	--color-gallery-control-text: rgb(var(--white-rgb) / 0.9);
+	--color-gallery-count: rgb(var(--white-rgb) / 0.75);
+	--color-gallery-control-emphasis: rgb(var(--white-rgb));
 	--blend-on-color: plus-lighter;
 	--blend-muted: normal;
 	--elevation-button-hover: 0 4px 12px rgb(var(--black-rgb) / 0.15);
@@ -120,6 +127,13 @@
 	--tag-personal-text: var(--gray-800);
 	--tag-school-text: var(--gray-800);
 	--tag-other-text: var(--gray-50);
+	--color-gallery-backdrop: rgb(var(--black-rgb) / 0.8);
+	--color-gallery-control-border: rgb(var(--white-rgb) / 0.18);
+	--color-gallery-control-fill: rgb(var(--white-rgb) / 0.12);
+	--color-gallery-control-fill-hover: rgb(var(--white-rgb) / 0.24);
+	--color-gallery-control-text: rgb(var(--white-rgb) / 0.9);
+	--color-gallery-count: rgb(var(--white-rgb) / 0.75);
+	--color-gallery-control-emphasis: rgb(var(--white-rgb));
 	--blend-on-color: plus-lighter;
 	--blend-muted: normal;
 	--elevation-button-hover: 0 4px 12px rgb(var(--black-rgb) / 0.15);

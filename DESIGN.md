@@ -51,6 +51,13 @@ roles:
     tag-personal-text: "gray.800"
     tag-school-text: "gray.800"
     tag-other-text: "gray.50"
+    color-gallery-backdrop: "rgb(var(--black-rgb) / 0.8)"
+    color-gallery-control-border: "rgb(var(--white-rgb) / 0.18)"
+    color-gallery-control-fill: "rgb(var(--white-rgb) / 0.12)"
+    color-gallery-control-fill-hover: "rgb(var(--white-rgb) / 0.24)"
+    color-gallery-control-text: "rgb(var(--white-rgb) / 0.9)"
+    color-gallery-count: "rgb(var(--white-rgb) / 0.75)"
+    color-gallery-control-emphasis: "rgb(var(--white-rgb))"
     blend-on-color: "plus-lighter"
     blend-muted: "normal"
     elevation-button-hover: "0 4px 12px rgb(var(--black-rgb) / 0.15)"
@@ -146,6 +153,11 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
 - **`--tag-work`** / **`--tag-work-text`**, **`--tag-personal`** / **`--tag-personal-text`**, **`--tag-school`** / **`--tag-school-text`**, **`--tag-other`** / **`--tag-other-text`**: Fixed category fills and paired text colors.
   - Use: Experience table category chips, cursor trail, secondary CTA.
   - Avoid: Pairing tag backgrounds with `--color-text-primary`. Tag fills never remap in dark mode — always pair with the matching `--tag-*-text`.
+
+## Gallery overlay *(fixed dark scrim)*
+
+- **`--color-gallery-backdrop`**, **`--color-gallery-control-{border,fill,fill-hover,text,emphasis}`**, **`--color-gallery-count`**: Lightbox scrim and controls.
+  - Use: Fullscreen image inspect lightbox only.
 
 ## Typography
 
