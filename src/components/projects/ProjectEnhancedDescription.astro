@@ -1,6 +1,7 @@
 ---
 import { renderMarkdown } from "../../lib/markedRenderer";
 import { replaceProjectReferencesWithHTML } from "../../lib/projectParser";
+import Icon from "../ui/Icon.astro";
 
 interface Props {
 	description: string;
@@ -13,6 +14,13 @@ const htmlContent = renderMarkdown(processedDescription);
 ---
 
 <div class="project-enhanced-description">
+  {description.includes("{{project:blob-game}}") && (
+    <template class="blob-key-template">
+      <button type="button" class="blob-key" tabindex="-1" aria-hidden="true">
+        <Icon name="arrow-right" class="size-4" />
+      </button>
+    </template>
+  )}
   <div class="project-enhanced-body text-pretty text-sm">
     <div set:html={htmlContent} />
   </div>
@@ -132,7 +140,7 @@ const htmlContent = renderMarkdown(processedDescription);
     display: none;
   }
 
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @media (width >= 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .project-enhanced-description :global(li:has(> .blob-key)) {
       position: relative;
     }
@@ -172,6 +180,29 @@ const htmlContent = renderMarkdown(processedDescription);
         opacity var(--duration-ui) var(--ease-out) 200ms,
         transform 60ms var(--ease-out),
         box-shadow 60ms var(--ease-out);
+    }
+
+    .project-enhanced-description :global(.blob-key svg) {
+      position: absolute;
+      right: calc(100% + 0.25em);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-primary);
+      pointer-events: none;
+    }
+
+    .project-enhanced-description :global(.blob-key:is(:active, .is-jelly) svg) {
+      display: none;
+    }
+
+    .project-enhanced-description :global(li:hover > .blob-key svg) {
+      animation: blob-nudge 720ms ease-in-out var(--duration-ui);
+    }
+
+    @keyframes blob-nudge {
+      50% {
+        translate: 2px;
+      }
     }
 
     /* Bridges the gap to the text, so the item stays hovered on the way over. */
@@ -335,16 +366,11 @@ const htmlContent = renderMarkdown(processedDescription);
   // order. One press per visit.
   function mountBlobKeys(): void {
     if (spent) return;
-    for (const link of document.querySelectorAll<HTMLAnchorElement>(
-      '.project-enhanced-description a.project-link[href$="/blob-game"]',
-    )) {
-      const item = link.closest("li");
+    for (const template of document.querySelectorAll<HTMLTemplateElement>(".blob-key-template")) {
+      const item = template.parentElement?.querySelector('a.project-link[href$="/blob-game"]')?.closest("li");
       if (!item || item.querySelector(":scope > .blob-key")) continue;
-      const key = document.createElement("button");
-      key.type = "button";
-      key.className = "blob-key";
-      key.tabIndex = -1;
-      key.setAttribute("aria-hidden", "true");
+      const key = template.content.firstElementChild?.cloneNode(true);
+      if (!(key instanceof HTMLButtonElement)) continue;
       key.addEventListener("pointerdown", () => playSwitch(false));
       key.addEventListener("pointerup", () => {
         playSwitch(true);

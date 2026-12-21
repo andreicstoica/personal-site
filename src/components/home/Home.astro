@@ -1,14 +1,13 @@
 ---
 import { personalStatement } from "../../lib/experience";
 import ExperienceTable from "./ExperienceTable.astro";
-
-const [intro = "", focus = ""] = personalStatement;
 ---
 
-<main id="main-content" class="flex flex-col gap-10 lg:gap-16">
-  <div class="reading-measure experience-inset mx-auto flex w-full flex-col gap-5">
-    <p class="text-lead" set:html={intro} />
-    <p class="text-lead" set:html={focus} />
+<main id="main-content" class="flex flex-col gap-8 md:gap-10 lg:gap-16">
+  <div class="reading-measure experience-inset mx-auto flex w-full flex-col gap-3 md:gap-5">
+    {personalStatement.map(paragraph => (
+      <p class="text-lead text-pretty" set:html={paragraph} />
+    ))}
   </div>
   <ExperienceTable />
 </main>

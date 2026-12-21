@@ -10,12 +10,9 @@
   },
   "src/components/home/ExperienceRow.astro": {
     "ds/raw-color": {
-      "oklch(0.62 0.08 58)": 1,
       "oklch(0.63 0.24 27)": 1,
       "oklch(0.78 0.2 145)": 2,
-      "oklch(0.8 0.17 85)": 1,
-      "oklch(0.86 0.045 75)": 1,
-      "oklch(0.95 0.025 85)": 1
+      "oklch(0.8 0.17 85)": 1
     }
   },
   "src/components/projects/ProjectEnhancedDescription.astro": {

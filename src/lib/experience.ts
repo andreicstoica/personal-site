@@ -16,8 +16,21 @@ export const experiences: Experience[] = [
 		startDate: "2026",
 		endDate: "...",
 		description:
-			"Building end-to-end AI-powered features at [Liftoff](https://onliftoff.com)<br><br>Example: an MVP LinkedIn connections analysis feature that uses LLMs to suggest relevant connectors to Hiring Managers.",
+			"Building end-to-end AI-powered features at [Liftoff](https://onliftoff.com)",
 		images: ["liftoff-1.webp"],
+	},
+	{
+		type: "personal",
+		name: "Personal software",
+		tags: ["design", "code"],
+		role: "Designer & Developer",
+		startDate: "2026",
+		endDate: "...",
+		description: `Selected Projects:
+- [Cubby](https://decentespresso.com/commons/skins/cubby-skin) – a custom interface for controlling my Decent espresso machine
+- Smeed – a variable-speed podcast and audiobook player inspired by Overcast
+- Andrei Software Services – my Linux server for everything I self-host`,
+		images: ["cubby.webm", "smeed.webp", "smeed-smart-speed.webp"],
 	},
 	{
 		type: "work",
@@ -42,7 +55,7 @@ Selected Projects:
 		tags: ["personal", "code"],
 		role: "Software Engineer",
 		startDate: "2025",
-		description: `Spent 60+ hours per week for 3 months learning React, NextJS, Vercel, Auth, tRPC, AI SDK/API, React Native, Postgresql, Typescript, Sentry, etc. <span class="speed-highlight">All built within 6 days</span>. Video walkthrough: [2025 Project Highlights](https://blog.andrei.bio/p/2025-project-highlights)
+		description: `Spent 60+ hours a week for 3 months building web and mobile apps with TypeScript, Next.js, and React Native. <span class="speed-highlight">All built within 6 days</span>. Video walkthrough: [2025 Project Highlights](https://blog.andrei.bio/p/2025-project-highlights)
 <br><br>
 Selected Projects:
 - {{project:refract}} – reflective AI journal that helps you go deeper
@@ -73,7 +86,7 @@ Selected Projects:
 		startDate: "2024",
 		endDate: "2025",
 		description:
-			"I led discovery and scoping of an AI-aided fact-checking tool for journalists, correspondents, and producers. This included technically defining what NBCU defined as a 'fact' in collaboration with Standards. I also spearheaded an NBCU News Group wide people, places, and things scheduling software vendor analysis and recommendation.",
+			"Worked with Standards to define what constitutes a fact. That question came up while I was leading discovery for an AI-assisted fact-checking tool for journalists and producers. I also evaluated AI-native scheduling software for the NBCU News Group.",
 		images: ["nbc-1.webp"],
 	},
 	{
@@ -95,7 +108,7 @@ Selected Projects:
 		startDate: "2023",
 		endDate: "2024",
 		description:
-			"I helped create WBD's first APM cohort and served as the lead PM for the digital properties of legacy Turner (like TNT), Discovery (TLC, HGTV, etc.), and WarnerMedia (Cartoon Network) networks. I led projects from start to finish across all platforms and helped rebase all legacy techstacks onto a new platform. Additionally, I contributed to a tiger team focused on developing a competitor in the FAST market.",
+			"Helped create WBD's first APM cohort and served as lead PM for digital products across Turner, Discovery, and WarnerMedia. Helped move those products onto a shared platform and worked on a free, ad-supported streaming TV service.",
 		images: ["wb-1.webp", "wb-2.webp"],
 	},
 	{
@@ -105,7 +118,7 @@ Selected Projects:
 		role: "Writer & Researcher",
 		startDate: "2023",
 		description:
-			"To graduate, I wrote a ~8 page paper that bounded my studies (and self-named degree). This wasn't meant to be an argumentative essay, more so a laying out of topics that would be discussed in a multiple-hour-long 'colloquium' (read: discussion) with my primary faculty advisor and another professor. That is why my rationale moves rather quickly and in broad strokes.",
+			"To graduate, I wrote a paper that bounded my studies (and self-named degree). Rather than making an argument, the paper laid out discussion topics for my thesis defense, a 'colloquium' that lasted over three hours.",
 	},
 	{
 		type: "school",
@@ -114,7 +127,7 @@ Selected Projects:
 		role: "Developer, Designer",
 		startDate: "2022",
 		description:
-			"Runchuck is a playful take on tracking heart rate during your run. Instead of over-fixating on a number (what does 171 really mean?), Runchuck slowly changes a ring of LEDs to different colors to tell you how hard you're working. Final project for NYU ITP's 'Interaction as Art Medium' course.",
+			"RunChuck is a playful take on tracking heart rate during your run. Instead of over-fixating on a number (what does 171 really mean?), RunChuck slowly changes a ring of LEDs to different colors to tell you how hard you're working. Final project for NYU ITP's 'Interaction as Art Medium' course.",
 		images: ["runchuck-1.webp", "runchuck-2.webp", "runchuck-3.webp"],
 	},
 	{
@@ -124,7 +137,7 @@ Selected Projects:
 		role: "Product Manager",
 		startDate: "2021",
 		description:
-			"a16z internship placement. Conducted full-site UX audit with Hotjar and found drop-offs. Redesigned an end-to-end website that segmented landing pages by newly identified customer types. I then distilled test results into a detailed product spec that enabled the Head of Product to secure CEO approval and budget for a full agency-built relaunch. I also collaborated with Growth Marketing to launch HubSpot-integrated, campaign-specific landing pages supporting nationwide ads.",
+			"a16z internship placement. Used Hotjar to find where visitors dropped off and redesigned the site around different customer groups. Turned test results into a product spec that helped secure funding for a full relaunch. Worked with Growth Marketing on landing pages for national ad campaigns.",
 		images: ["blocpower-1.webp"],
 	},
 	{
@@ -153,7 +166,7 @@ Selected Projects:
 		role: "Product Manager",
 		startDate: "2019",
 		description:
-			"Owned all 'non-dev' responsibilities: community marketing, user research, and product. Ran 4 multi-city 'Autodesk Day' feedback events globally and online; engaged 100+ students and mentors. Insights drove a full UI/UX refresh that I co-led with engineering leads. Side project: co-designed an interactive exhibit for Oregon Museum of Science & Industry (OMSI). Built a custom Tinkercad parts library for kids to drag-and-drop classroom furniture on iPads, encouraging exploration of collaborative spaces (featured on Tinkercad's official blog).",
+			"Led community marketing, user research, and product. Gathered feedback from 100+ students and mentors at four Autodesk Day events and co-led the resulting redesign with engineering. Co-designed an exhibit for the Oregon Museum of Science and Industry, building a Tinkercad library kids used to arrange classroom furniture on iPads.",
 		images: ["autodesk-1.webp", "autodesk-2.webp"],
 	},
 	{
@@ -164,7 +177,7 @@ Selected Projects:
 		startDate: "2018",
 		images: ["xxcelerate-1.webp"],
 		description:
-			"I was a writing intern for XXcelerate Women, a venture capital firm that invests in women-led startups. I wrote blog posts, researched companies, and helped organize events, securing Oregon Senator Ron Wyden as a speaker!",
+			"As a writing intern for the XXcelerate Women Fund 1, I wrote founder covers for their blog and email marketing, helped research prospective investments, and helped organize events. A highlight was securing Senator Ron Wyden as a keynote speaker for an annual event.",
 	},
 	{
 		type: "other",
@@ -173,7 +186,7 @@ Selected Projects:
 		role: "Project Lead",
 		startDate: "2017",
 		description:
-			"Lexus Eco Challenge Finalist ($10,000 prize) - A solar powered mobile laundry and shower unit for the Portland homeless. Led 5-member electrical team; designed and wired a solar PV system with charge controller and battery bank to run lighting, washer/dryer, pumps, and water heater—backed by propane generator for winter reliability. Deployed first WashPod at Right 2 Dream Too pod village; continues to serve residents year-round.",
+			"WashPod is a solar-powered mobile laundry and shower unit for people experiencing homelessness in Portland. It was a Lexus Eco Challenge finalist and won a $10,000 prize. Led a five-person electrical team. Designed and wired the solar power system with a backup propane generator for winter. Deployed the first WashPod at Right 2 Dream Too pod village for year-round use.",
 		images: ["washpod-1.webp", "washpod-2.webp", "washpod-3.webp"],
 	},
 ];
