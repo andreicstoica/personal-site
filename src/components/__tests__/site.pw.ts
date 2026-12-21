@@ -26,21 +26,21 @@ test("link preview metadata matches the served image", async ({
 	);
 });
 
+// Measures the real components: chips on the home page and the shared Button
+// on the colophon, which renders every variant in production builds.
+const contrastTargets = [
+	["/", ".row-chip"],
+	["/colophon", ".ui-btn-primary"],
+] as const;
+
 for (const colorScheme of ["light", "dark"] as const) {
 	test(`experience chips and primary buttons preserve text contrast in ${colorScheme} mode`, async ({
 		page,
 	}) => {
 		await page.emulateMedia({ colorScheme });
-		await page.goto("/");
-		await page.evaluate(() => {
-			const button = document.createElement("button");
-			button.className = "btn-primary";
-			button.textContent = "Primary button";
-			document.body.append(button);
-		});
-		const pairs = await page
-			.locator(".row-chip, .btn-primary")
-			.evaluateAll((nodes) => {
+		for (const [path, selector] of contrastTargets) {
+			await page.goto(path);
+			const pairs = await page.locator(selector).evaluateAll((nodes) => {
 				const canvas = document.createElement("canvas");
 				canvas.width = canvas.height = 1;
 				const context = canvas.getContext("2d");
@@ -81,9 +81,10 @@ for (const colorScheme of ["light", "dark"] as const) {
 					};
 				});
 			});
-		expect(pairs.length).toBeGreaterThan(1);
-		for (const { label, ratio } of pairs) {
-			expect(ratio, label).toBeGreaterThanOrEqual(4.5);
+			expect(pairs.length, selector).toBeGreaterThan(0);
+			for (const { label, ratio } of pairs) {
+				expect(ratio, label).toBeGreaterThanOrEqual(4.5);
+			}
 		}
 	});
 }

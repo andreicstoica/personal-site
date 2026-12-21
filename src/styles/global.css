@@ -29,8 +29,6 @@
 	.image-inspect,
 	.modal-backdrop,
 	.modal-backdrop.closing,
-	.btn-primary:active,
-	.btn-secondary:active,
 	[data-page-scroll] {
 		animation: none;
 		transition: none;
@@ -87,7 +85,7 @@ figcaption {
 }
 
 .type-label {
-    font-family: var(--font-label);
+    font-family: var(--font-mono);
 }
 
 .type-label:not(.uppercase) {
@@ -352,57 +350,6 @@ body {
 @media (hover: hover) and (pointer: fine) {
 	.scrollbar-always-visible::-webkit-scrollbar-thumb:hover {
 		background-color: var(--color-text-secondary);
-	}
-}
-
-/* Button utilities */
-.btn-primary {
-	background: var(--color-primary);
-	color: var(--color-text-on-primary);
-	min-height: 2.75rem;
-	padding: var(--spacing-xs) var(--spacing-sm);
-	border-radius: 0;
-	border: none;
-	cursor: pointer;
-	transition:
-		background-color var(--duration-ui) var(--ease-out),
-		box-shadow var(--duration-ui) var(--ease-out),
-		filter 80ms linear;
-	text-decoration: none;
-	display: inline-flex;
-	align-items: center;
-	gap: var(--spacing-xs);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.btn-primary:hover {
-		background: var(--color-primary-hover);
-		box-shadow: var(--elevation-button-hover);
-	}
-}
-
-.btn-secondary {
-	background: transparent;
-	color: var(--color-text-primary);
-	min-height: 2.75rem;
-	padding: var(--spacing-xs) var(--spacing-sm);
-	border: 1px solid var(--color-divider);
-	border-radius: 0;
-	cursor: pointer;
-	transition:
-		border-color var(--duration-ui) var(--ease-out),
-		color var(--duration-ui) var(--ease-out),
-		filter 80ms linear;
-	text-decoration: none;
-	display: inline-flex;
-	align-items: center;
-	gap: var(--spacing-xs);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.btn-secondary:hover {
-		border-color: var(--color-primary-text);
-		color: var(--color-primary-text);
 	}
 }
 
@@ -675,13 +622,21 @@ a {
 	place-items: center;
 	--inspect-max-w: 95vw;
 	--inspect-max-h: 90dvh;
+	/* The lightbox is always a dark scrim, so these stay fixed in both modes. */
+	--inspect-backdrop: rgb(var(--black-rgb) / 0.8);
+	--inspect-control-border: rgb(var(--white-rgb) / 0.18);
+	--inspect-control-fill: rgb(var(--white-rgb) / 0.12);
+	--inspect-control-fill-hover: rgb(var(--white-rgb) / 0.24);
+	--inspect-control-text: rgb(var(--white-rgb) / 0.9);
+	--inspect-control-emphasis: rgb(var(--white-rgb));
+	--inspect-count: rgb(var(--white-rgb) / 0.75);
 	width: 100%;
 	height: 100%;
 	min-height: 100vh;
 	min-height: 100dvh;
 	padding: 1rem;
 	padding-bottom: max(1rem, env(safe-area-inset-bottom));
-	background: var(--color-gallery-backdrop);
+	background: var(--inspect-backdrop);
 	backdrop-filter: blur(4px);
 	overscroll-behavior: none;
 }
@@ -794,10 +749,10 @@ a {
 	width: 2.75rem;
 	height: 2.75rem;
 	padding: 0;
-	border: 1px solid var(--color-gallery-control-border);
+	border: 1px solid var(--inspect-control-border);
 	border-radius: 0;
-	background: var(--color-gallery-control-fill);
-	color: var(--color-gallery-control-text);
+	background: var(--inspect-control-fill);
+	color: var(--inspect-control-text);
 	cursor: pointer;
 	touch-action: manipulation;
 	transition:
@@ -830,20 +785,20 @@ a {
 }
 
 .image-inspect-nav:focus-visible {
-	outline-color: var(--color-gallery-control-emphasis);
+	outline-color: var(--inspect-control-emphasis);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.image-inspect-nav:not([aria-disabled="true"]):hover {
-		background: var(--color-gallery-control-fill-hover);
-		color: var(--color-gallery-control-emphasis);
+		background: var(--inspect-control-fill-hover);
+		color: var(--inspect-control-emphasis);
 	}
 }
 
 .image-inspect-count {
 	min-width: 4.5rem;
 	margin: 0;
-	color: var(--color-gallery-count);
+	color: var(--inspect-count);
 	font-size: 0.8125rem;
 	font-variant-numeric: tabular-nums;
 	text-align: center;

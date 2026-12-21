@@ -11,7 +11,8 @@ export const buttonAstroMeta = {
 		{
 			when: "Inside an interactive .svelte island",
 			why: "Astro components cannot be imported into Svelte templates.",
-			instead: ".btn-primary or .btn-secondary class on <button>/<a>",
+			instead:
+				"Native <button> styled in the island with --color-primary fill and --color-text-on-primary text",
 		},
 	],
 	limits: {

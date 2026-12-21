@@ -511,7 +511,10 @@ function validateFile(
 								line,
 								rule: "ds/allowed-styles",
 								source: `<${componentName} style="${prop}">`,
-								message: `Inline style "${prop}" is not allowed on <${componentName}>. See ${metaFile} for accepted styles.`,
+								message:
+									meta.allowedStyles.length > 0
+										? `Inline style "${prop}" is not allowed on <${componentName}>. Allowed: ${meta.allowedStyles.join(", ")} (${metaFile}).`
+										: `Inline style "${prop}" is not allowed on <${componentName}>, which takes no inline styles. For space around it, use gap or padding on the parent; for its look, use a prop from ${metaFile}.`,
 							});
 						}
 					}
