@@ -174,6 +174,28 @@ const htmlContent = renderMarkdown(processedDescription);
         box-shadow 60ms var(--ease-out);
     }
 
+    .project-enhanced-description :global(.blob-key:not(:active, .is-jelly))::before {
+      content: "→";
+      position: absolute;
+      right: calc(100% + 0.5em);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-primary);
+      line-height: 1;
+      text-indent: 0;
+      pointer-events: none;
+    }
+
+    .project-enhanced-description :global(li:hover > .blob-key)::before {
+      animation: blob-nudge 720ms ease-in-out var(--duration-ui);
+    }
+
+    @keyframes blob-nudge {
+      50% {
+        translate: 2px;
+      }
+    }
+
     /* Bridges the gap to the text, so the item stays hovered on the way over. */
     .project-enhanced-description :global(.blob-key)::after {
       content: "";

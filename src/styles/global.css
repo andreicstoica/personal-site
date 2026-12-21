@@ -504,6 +504,7 @@ a {
 	/* An underline does not reach into an inline-block. Left in the link's own
 	   underline, the arrow is a second box whose dots restart out of phase. */
 	display: inline-block;
+	text-indent: 0;
 	margin-inline-start: 0.25em;
 }
 
