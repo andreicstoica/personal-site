@@ -42,6 +42,9 @@ type ValidationContext = {
 	metasByComponent: Map<string, LoadedMeta[]>;
 };
 
+// A token reference: CSS `var(--x)` and Tailwind v4 `bg-(--x)`.
+export const TOKEN_REF_RE = /(?:var|[a-z0-9]-)\(\s*(--[a-z0-9-]+)\s*[,)]/g;
+
 const DESIGN_TOKEN_PREFIXES = [
 	"--color-",
 	"--tag-",
@@ -356,9 +359,7 @@ function validateFile(
 	}
 
 	// 2. var(--...) and Tailwind v4 -(--...) token references across the whole file
-	for (const m of content.matchAll(
-		/(?:var\(|[a-z0-9]-)\(\s*(--[a-z0-9-]+)\s*[,)]/g,
-	)) {
+	for (const m of content.matchAll(TOKEN_REF_RE)) {
 		const token = m[1];
 		if (!token) continue;
 		const line = lineNumberAt(content, m.index ?? 0);
@@ -511,7 +512,10 @@ function validateFile(
 								line,
 								rule: "ds/allowed-styles",
 								source: `<${componentName} style="${prop}">`,
-								message: `Inline style "${prop}" is not allowed on <${componentName}>. See ${metaFile} for accepted styles.`,
+								message:
+									meta.allowedStyles.length > 0
+										? `Inline style "${prop}" is not allowed on <${componentName}>. Allowed: ${meta.allowedStyles.join(", ")} (${metaFile}).`
+										: `Inline style "${prop}" is not allowed on <${componentName}>, which takes no inline styles. For space around it, use gap or padding on the parent; for its look, use a prop from ${metaFile}.`,
 							});
 						}
 					}
@@ -882,4 +886,4 @@ async function main() {
 	console.log(pruned ? "ds-validate: OK (pruned ds-baseline.json)" : "ds-validate: OK");
 }
 
-await main();
+if (import.meta.main) await main();

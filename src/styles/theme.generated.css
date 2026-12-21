@@ -63,7 +63,6 @@
 	--font-sans: "Site Geist", system-ui, sans-serif;
 	--font-mono: "Site Geist Mono", monospace;
 	--font-serif: "Site Geist Serif", serif;
-	--font-label: var(--font-mono);
 	--text-xs: 0.75rem;
 	--text-sm: 0.875rem;
 	--text-base: 1rem;
