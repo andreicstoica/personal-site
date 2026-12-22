@@ -348,6 +348,7 @@ describe("continue exploring", () => {
 			"/about",
 			"/canon",
 			"/colophon",
+			"/sites",
 			"/fitness",
 			"/projects/refract",
 			"writing",

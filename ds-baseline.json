@@ -1,4 +1,38 @@
 {
+  "src/components/chat/FloatingChat.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 0.75rem": 2,
+      "font-size: 0.875rem": 1,
+      "font-size: 1rem": 1
+    }
+  },
+  "src/components/chat/GuideCard.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 0.75rem": 1
+    }
+  },
+  "src/components/chat/GuidePrompts.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 0.75rem": 1
+    }
+  },
+  "src/components/chat/GuideScene.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 0.75rem": 1
+    }
+  },
+  "src/components/chat/GuideSteps.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 0.6875rem": 1,
+      "font-size: 0.75rem": 1
+    }
+  },
+  "src/components/chat/GuideTrace.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 0.6875rem": 1,
+      "font-size: 0.75rem": 1
+    }
+  },
   "src/components/gallery/CrossStitch.svelte": {
     "ds/blend-mode-opacity": {
       ".stitch-ply { opacity: 0.55 }": 1
@@ -13,6 +47,12 @@
       "oklch(0.63 0.24 27)": 1,
       "oklch(0.78 0.2 145)": 2,
       "oklch(0.8 0.17 85)": 1
+    }
+  },
+  "src/components/nav/Nav.astro": {
+    "ds/raw-font-size": {
+      "font-size: 1.1875rem": 1,
+      "font-size: 1.875rem": 2
     }
   },
   "src/components/projects/ProjectEnhancedDescription.astro": {
@@ -31,6 +71,16 @@
       "oklch(0.99 0.002 90)": 1
     }
   },
+  "src/components/weather/WeatherLab.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 11px": 1
+    }
+  },
+  "src/proto/nav/DocName.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 2.25rem": 1
+    }
+  },
   "src/proto/nav/NavProto.svelte": {
     "ds/no-rounded": {
       "border-radius: 999px": 3
@@ -45,6 +95,23 @@
       "rgba(255, 255, 255, 0.4)": 1,
       "rgba(255, 255, 255, 0.55)": 1,
       "rgba(255, 255, 255, 0.85)": 1
+    },
+    "ds/raw-font-size": {
+      "font-size: 13px": 1
+    }
+  },
+  "src/proto/nav/QuietLinks.svelte": {
+    "ds/raw-font-size": {
+      "font-size: 0.875rem": 1
+    }
+  },
+  "src/styles/global.css": {
+    "ds/raw-font-size": {
+      "font-size: 0.8125rem": 1,
+      "font-size: 1.125rem": 1,
+      "font-size: 1.25rem": 1,
+      "font-size: 16px": 1,
+      "font-size: 1rem": 1
     }
   }
 }

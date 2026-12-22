@@ -37,6 +37,10 @@ const exploreByTopic: Readonly<Record<string, readonly StarterPrompt[]>> = {
 		{ text: "Which sites inspired this one?", icon: "link" },
 		{ text: "What fonts does this site use?", icon: "text-cursor" },
 	],
+	"/sites": [
+		{ text: "What are Andrei's favorite websites?", icon: "link" },
+		{ text: "Which sites inspired this one?", icon: "link" },
+	],
 	"/fitness": [
 		{ text: "Why does Andrei run?", icon: "human" },
 		{ text: "Where does Andrei want to hike?", icon: "map" },

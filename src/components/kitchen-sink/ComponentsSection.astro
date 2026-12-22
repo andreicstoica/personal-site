@@ -3,6 +3,7 @@ import MarkdownSections from "../content/MarkdownSections.astro";
 import ImageGallery from "../gallery/ImageGallery.svelte";
 import MediaGallery from "../gallery/MediaGallery.astro";
 import Button from "../ui/Button.astro";
+import FilterBar from "../ui/FilterBar.astro";
 import Icon from "../ui/Icon.astro";
 import Select from "../ui/Select.astro";
 import Tag from "../ui/Tag.astro";
@@ -39,6 +40,18 @@ Paired headings sit side by side on wide viewports and stack cleanly on phones.`
 					<option value="personal">Personal</option>
 				</Select>
 			</div>
+		</div>
+
+		<div class="ks-cell">
+			<span class="ks-label">FilterBar.astro (44px touch targets, 32px with a mouse)</span>
+			<FilterBar
+				ariaLabel="Sample site filter"
+				options={[
+					{ value: "", label: "All", count: 85 },
+					{ value: "personal", label: "Personal", count: 55 },
+					{ value: "studio", label: "Studios", count: 13 },
+				]}
+			/>
 		</div>
 
 		<div class="ks-cell">
