@@ -507,7 +507,7 @@ const sites: CoolSite[] = [
 		preview: "paradigm.xyz.webp",
 	},
 	{
-		name: "fal.ai",
+		name: "Fal",
 		url: "https://fal.ai/",
 		saved: "2025-05-13",
 		kind: "company",
