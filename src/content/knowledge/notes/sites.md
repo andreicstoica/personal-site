@@ -1,7 +1,7 @@
 ---
 type: note
 title: "Sites"
-description: "Cool websites Andrei keeps coming back to, and his favorites among them."
+description: "Cool websites that inspire Andrei, and his favorites among them."
 resource: /sites
 ---
 

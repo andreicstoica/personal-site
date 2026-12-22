@@ -14,6 +14,6 @@ Lately I’ve been exploring simpler and more intuitive AI interface design, and
 
 - [Lab](https://lab.andrei.bio): Finished side projects, such as Refract, and design experiments.
 - [Colophon](https://www.andrei.bio/colophon): How this site is built.
-- [Sites](https://www.andrei.bio/sites): Websites I keep coming back to.
+- [Sites](https://www.andrei.bio/sites): Cool sites that inspire me.
 - [Fitness](https://www.andrei.bio/fitness): Running and the outdoors.
 - [.plan](https://www.andrei.bio/plan.txt): A short personal note.
