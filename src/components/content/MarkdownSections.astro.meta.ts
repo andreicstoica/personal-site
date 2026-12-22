@@ -10,6 +10,7 @@ export const markdownSectionsMeta = {
 		},
 	],
 	aliases: ["prose sections", "markdown grid"],
+	allowedClasses: [],
 	allowedStyles: [],
 	example:
 		'<MarkdownSections body={entry.body ?? ""} description={entry.data.description} layout={layout} />',

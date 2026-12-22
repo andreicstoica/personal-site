@@ -150,7 +150,8 @@ body {
 .skip-link {
 	position: fixed;
 	inset: var(--spacing-sm) auto auto var(--spacing-sm);
-	z-index: 1;
+	/* Above page content, including sticky bars. */
+	z-index: 10;
 	padding: var(--spacing-xs) var(--spacing-sm);
 	background: var(--color-bg-primary);
 	transform: translateY(calc(-100% - var(--spacing-lg)));

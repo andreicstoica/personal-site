@@ -39,6 +39,16 @@ const PAGE_ROUTES: readonly SiteRoute[] = [
 		aliases: ["colophon", "design system", "this site"],
 	},
 	{
+		href: "/sites",
+		label: "Sites",
+		aliases: [
+			"sites page",
+			"cool sites",
+			"favorite sites",
+			"favorite websites",
+		],
+	},
+	{
 		href: "/fitness",
 		label: "Fitness",
 		aliases: ["fitness", "running", "outdoors", "hiking"],

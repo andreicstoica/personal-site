@@ -1,0 +1,16 @@
+---
+import SitesTable from "../components/sites/SitesTable.astro";
+import ContentDocument from "../layouts/ContentDocument.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { aboutCrumb } from "../lib/navLinks";
+
+const DESCRIPTION =
+	"Cool sites I keep coming back to, and what I like about them.";
+---
+
+<SiteLayout title="Sites" description={DESCRIPTION} parent={aboutCrumb}>
+  <ContentDocument title="Sites">
+    <p class="text-lead mb-3">{DESCRIPTION}</p>
+    <SitesTable />
+  </ContentDocument>
+</SiteLayout>

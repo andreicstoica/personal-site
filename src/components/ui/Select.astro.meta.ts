@@ -4,9 +4,9 @@ export const selectAstroMeta = {
 	component: "Select",
 	whenNotToUse: [
 		{
-			when: "Fewer than 3 mutually exclusive view modes shown inline",
-			why: "A segmented control lets users see all options without opening a native menu.",
-			instead: "Segmented button group",
+			when: "A filter with room to show every option on one line, such as above a list",
+			why: "Visible options show what the list holds and take one tap, not two.",
+			instead: "<FilterBar>",
 		},
 		{
 			when: "Inside an interactive .svelte component (e.g. WeatherLab)",

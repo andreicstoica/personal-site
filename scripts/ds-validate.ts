@@ -34,11 +34,14 @@ type LoadedMeta = {
 
 type RoleColor = { role: string; lch: [number, number, number] };
 
+type TextSize = { token: string; rem: number };
+
 type ValidationContext = {
 	primitiveNames: Set<string>;
 	validTokens: Set<string>;
 	deprecatedTokens: Map<string, string>;
 	roleColors: RoleColor[];
+	textSizes: TextSize[];
 	metasByComponent: Map<string, LoadedMeta[]>;
 };
 
@@ -148,6 +151,13 @@ function buildContext(spec: DesignSpec, metas: LoadedMeta[]): ValidationContext 
 		}
 	}
 
+	const textSizes = Object.entries(spec.tokens)
+		.filter(([name]) => name.startsWith("text-"))
+		.map(([name, value]) => ({
+			token: `--${name}`,
+			rem: Number.parseFloat(value),
+		}));
+
 	const metasByComponent = new Map<string, LoadedMeta[]>();
 	for (const loaded of metas) {
 		const list = metasByComponent.get(loaded.meta.component) ?? [];
@@ -160,6 +170,7 @@ function buildContext(spec: DesignSpec, metas: LoadedMeta[]): ValidationContext 
 		validTokens,
 		deprecatedTokens,
 		roleColors,
+		textSizes,
 		metasByComponent,
 	};
 }
@@ -264,6 +275,30 @@ function suggestColorRole(raw: string, roleColors: RoleColor[]): string {
 	return "Replace with a semantic CSS variable from DESIGN.md.";
 }
 
+export function findRawFontSizes(
+	css: string,
+	textSizes: TextSize[],
+): { index: number; source: string; message: string }[] {
+	return [
+		...css.matchAll(/(?<![\w-])font-size\s*:\s*((\d*\.?\d+)(rem|px))(?![\w.%])/g),
+	].map((m) => {
+		const raw = m[1] ?? "";
+		const rem = Number.parseFloat(m[2] ?? "") / (m[3] === "px" ? 16 : 1);
+		const nearest = textSizes.reduce((best, size) =>
+			Math.abs(size.rem - rem) < Math.abs(best.rem - rem) ? size : best,
+		);
+		const fix =
+			nearest.rem === rem
+				? `It equals ${nearest.token}: use var(${nearest.token}).`
+				: `The nearest step is var(${nearest.token}) (${nearest.rem}rem).`;
+		return {
+			index: m.index,
+			source: `font-size: ${raw}`,
+			message: `Raw \`font-size: ${raw}\` bypasses the type scale in DESIGN.md. ${fix}`,
+		};
+	});
+}
+
 function validateFile(
 	relPath: string,
 	content: string,
@@ -293,6 +328,16 @@ function validateFile(
 				rule: "ds/raw-color",
 				source: raw,
 				message: `Raw color "${raw}" in CSS. ${suggestColorRole(raw, ctx.roleColors)}`,
+			});
+		}
+
+		for (const found of findRawFontSizes(cleaned, ctx.textSizes)) {
+			findings.push({
+				file: relPath,
+				line: lineNumberAt(content, region.offset + found.index),
+				rule: "ds/raw-font-size",
+				source: found.source,
+				message: found.message,
 			});
 		}
 
@@ -493,7 +538,10 @@ function validateFile(
 								line,
 								rule: "ds/allowed-classes",
 								source: `<${componentName} ${cls}>`,
-								message: `Class "${cls}" is not allowed on <${componentName}>. Only ${meta.allowedClasses.join(", ")} classes are permitted; see ${metaFile}.`,
+								message:
+									meta.allowedClasses.length > 0
+										? `Class "${cls}" is not allowed on <${componentName}>. Only ${meta.allowedClasses.join(", ")} classes are permitted; see ${metaFile}.`
+										: `Class "${cls}" is not allowed on <${componentName}>, which takes no classes. For space around it, use gap or padding on the parent; for its look, use a prop from ${metaFile}.`,
 							});
 						}
 					}

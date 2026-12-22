@@ -1,0 +1,105 @@
+---
+interface Props {
+	ariaLabel: string;
+	/** The first option starts selected. */
+	options: { value: string; label: string; count: number }[];
+}
+
+const { ariaLabel, options } = Astro.props;
+---
+
+<div class="ui-filter-bar" role="group" aria-label={ariaLabel}>
+	{
+		options.map((option, index) => (
+			<button
+				type="button"
+				class="ui-filter"
+				data-filter={option.value}
+				aria-pressed={index === 0 ? "true" : "false"}
+			>
+				{option.label}
+				<span class="ui-filter-count">{option.count}</span>
+			</button>
+		))
+	}
+</div>
+
+<style>
+	.ui-filter-bar {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.625rem;
+	}
+
+	.ui-filter {
+		position: relative;
+		min-height: 2.75rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--color-text-secondary);
+		touch-action: manipulation;
+		transition: color var(--duration-ui) var(--ease-out);
+	}
+
+	/* Short labels borrow half of each gap as tap area. */
+	.ui-filter::before {
+		content: "";
+		position: absolute;
+		inset: 0 -0.3125rem;
+	}
+
+	.ui-filter[aria-pressed="true"] {
+		color: var(--color-text-primary);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.4em;
+	}
+
+	/* Phones drop the counts so the filters fit one line. */
+	.ui-filter-count {
+		display: none;
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (width >= 48rem) {
+		.ui-filter-bar {
+			column-gap: var(--spacing-sm);
+		}
+
+		.ui-filter-count {
+			display: inline;
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.ui-filter {
+			min-height: 2rem;
+		}
+
+		.ui-filter:hover {
+			color: var(--color-text-primary);
+		}
+	}
+</style>
+
+<script>
+	// One listener on the document outlives client-side navigation. The bar
+	// fires a bubbling "filter-change" event whose detail is the option's value.
+	document.addEventListener("click", (event) => {
+		if (!(event.target instanceof Element)) return;
+		const picked = event.target.closest<HTMLButtonElement>(".ui-filter");
+		const bar = picked?.closest(".ui-filter-bar");
+		if (!picked || !bar) return;
+		for (const button of bar.querySelectorAll(".ui-filter")) {
+			button.setAttribute("aria-pressed", String(button === picked));
+		}
+		bar.dispatchEvent(
+			new CustomEvent("filter-change", {
+				bubbles: true,
+				detail: picked.dataset.filter ?? "",
+			}),
+		);
+	});
+</script>

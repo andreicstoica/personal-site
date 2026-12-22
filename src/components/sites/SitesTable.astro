@@ -1,0 +1,399 @@
+---
+import { coolSites, SITE_KINDS, siteHost } from "../../lib/coolSites";
+import FilterBar from "../ui/FilterBar.astro";
+
+const KIND_LABELS = {
+	personal: "Personal",
+	studio: "Studios",
+	company: "Companies",
+	other: "Other",
+} as const;
+
+const filters = [
+	{ value: "", label: "All", count: coolSites.length },
+	...SITE_KINDS.map((kind) => ({
+		value: kind,
+		label: KIND_LABELS[kind],
+		count: coolSites.filter((site) => site.kind === kind).length,
+	})),
+];
+---
+
+<section id="sites-table" aria-label="Cool sites">
+  <div class="sites-bar">
+    <FilterBar ariaLabel="Filter sites" options={filters} />
+  </div>
+
+  <div id="sites-rows">
+    <ul role="list" class="sites-list">
+      {
+        coolSites.map((site) => (
+          <li
+            class="sites-row"
+            data-kind={site.kind}
+            data-starred={site.starred ? "" : undefined}
+            data-preview={site.preview && `/images/sites/${site.preview}`}
+          >
+            <span class="sites-name">
+              <a href={site.url} target="_blank" rel="noopener" class={`sites-chip sites-chip-${site.kind}`}>
+                {site.name}
+              </a>
+              {site.starred && <span class="sr-only">Favorite</span>}
+            </span>
+            <span class="sites-note">{site.note}</span>
+            <span class="sites-host">{siteHost(site.url)}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <p id="sites-status" class="sr-only" role="status"></p>
+
+  <img id="sites-preview" class="sites-preview" alt="" width="640" height="400" aria-hidden="true" />
+</section>
+
+<style>
+  #sites-table {
+    scroll-margin-block-start: 0;
+    /* Cancels the page's own bottom padding, so the footer margin alone sets
+       the gap under the last row. */
+    margin-block-end: calc(var(--spacing-lg) * -1);
+  }
+
+  .sites-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    /* Two pixels wider than the rows, whose glyphs can overhang the edge. */
+    margin-inline: -2px;
+    padding: var(--spacing-xs) 2px;
+    background: var(--color-bg-primary);
+  }
+
+  /* Rows dissolve under the pinned bar. Off at rest, where it would wash out
+     the first row. */
+  .sites-bar::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--spacing-sm);
+    background: linear-gradient(var(--color-bg-primary), transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-ui) var(--ease-out);
+  }
+
+  .sites-bar[data-stuck]::after {
+    opacity: 1;
+  }
+
+  /* A short result would shrink the page, and the browser would then scroll it
+     and pull the pinned bar away from the pointer. */
+  #sites-rows[data-held] {
+    min-height: calc(100dvh - 3rem);
+  }
+
+  .sites-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.25rem var(--spacing-sm);
+    padding-block-end: 0.875rem;
+    border-top: 1px solid var(--color-divider);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  /* Space, not a badge, sets the favorites apart: it goes above the first
+     visible row that is not one, whichever filter is on. */
+  .sites-row[data-starred]:not([hidden]) ~ .sites-row:not([data-starred]) {
+    margin-block-start: var(--spacing-lg);
+  }
+
+  .sites-row:not([data-starred]):not([hidden]) ~ .sites-row:not([data-starred]) {
+    margin-block-start: 0;
+  }
+
+  .sites-row:last-child {
+    padding-block-end: 0;
+  }
+
+  .sites-row[hidden] {
+    display: none;
+  }
+
+  .sites-chip {
+    /* A block box paints flush under the row's rule, as on the home page. */
+    display: block;
+    width: fit-content;
+    padding: 0 0.25rem;
+    text-decoration: none;
+    /* Tabbing back up stops below the pinned bar and its fade. */
+    scroll-margin-block-start: calc(
+      2.75rem + var(--spacing-xs) * 2 + var(--spacing-sm)
+    );
+  }
+
+  /* The whole row is the link. */
+  .sites-chip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .sites-chip:focus-visible {
+    outline: none;
+  }
+
+  .sites-chip:focus-visible::after {
+    outline: 2px solid var(--color-primary-text);
+    outline-offset: -2px;
+  }
+
+  .sites-chip-personal {
+    background: var(--tag-personal);
+    color: var(--tag-personal-text);
+  }
+
+  .sites-chip-studio {
+    background: var(--tag-work);
+    color: var(--tag-work-text);
+  }
+
+  .sites-chip-company {
+    background: var(--tag-school);
+    color: var(--tag-school-text);
+  }
+
+  .sites-chip-other {
+    background: var(--tag-other);
+    color: var(--tag-other-text);
+  }
+
+  .sites-note {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    text-wrap: pretty;
+  }
+
+  .sites-note:empty {
+    display: none;
+  }
+
+  .sites-host {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: calc(var(--text-sm) * 1.6);
+    color: var(--color-text-secondary);
+    text-align: end;
+  }
+
+  .sites-preview {
+    display: none;
+  }
+
+  @media (width >= 48rem) {
+    .sites-row {
+      grid-template-columns: 11rem minmax(0, 1fr) auto;
+    }
+
+    .sites-note,
+    .sites-note:empty {
+      display: block;
+      grid-row: auto;
+      grid-column: auto;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sites-row:hover {
+      background: var(--color-bg-sunken);
+    }
+
+    .sites-row:hover .sites-host {
+      color: var(--color-text-primary);
+    }
+
+    /* Follows the pointer, so only opacity eases; easing the position would
+       lag behind the hand. */
+    .sites-preview {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 3;
+      display: block;
+      width: 20rem;
+      height: auto;
+      border: 1px solid var(--color-divider);
+      box-shadow: var(--elevation-guide-launcher);
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity var(--duration-ui) var(--ease-out);
+    }
+
+    .sites-preview.is-shown {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sites-bar::after,
+    .sites-preview {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const CURSOR_GAP = 20;
+  const EDGE_GAP = 12;
+
+  function mountSitesTable(): () => void {
+    const table = document.getElementById("sites-table");
+    const bar = table?.querySelector<HTMLElement>(".sites-bar");
+    const scroller = document.querySelector<HTMLElement>("[data-page-scroll]");
+    const rowsBox = document.getElementById("sites-rows");
+    const status = document.getElementById("sites-status");
+    const preview = document.getElementById("sites-preview");
+    if (
+      !table ||
+      !bar ||
+      !scroller ||
+      !rowsBox ||
+      !status ||
+      !(preview instanceof HTMLImageElement)
+    ) {
+      return () => {};
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const rows = [...table.querySelectorAll<HTMLElement>(".sites-row")];
+    let filter = "";
+    let hovered: HTMLElement | null = null;
+    const pointer = { x: 0, y: 0 };
+
+    // How far the list has moved up past the pinned bar's resting place, in
+    // whole pixels: 0 when the bar has just met the top edge.
+    const scrolledPast = () =>
+      Math.round(
+        scroller.getBoundingClientRect().top - table.getBoundingClientRect().top,
+      );
+
+    const hidePreview = () => {
+      hovered = null;
+      preview.classList.remove("is-shown");
+    };
+
+    const apply = () => {
+      // Filtered while pinned: hold a screen of height (see the CSS).
+      if (scrolledPast() >= 0) rowsBox.dataset.held = "";
+      let shown = 0;
+      for (const row of rows) {
+        const visible = filter === "" || row.dataset.kind === filter;
+        row.hidden = !visible;
+        if (visible) shown += 1;
+      }
+      status.textContent = `${shown} ${shown === 1 ? "site" : "sites"}`;
+      hidePreview();
+      // A filter picked far down the list starts its results from the top.
+      if (table.getBoundingClientRect().top < 0) {
+        table.scrollIntoView({ behavior: "instant", block: "start" });
+      }
+    };
+
+    const place = () => {
+      const { offsetWidth: width, offsetHeight: height } = preview;
+      const right = pointer.x + CURSOR_GAP;
+      // The page pads its right side while the guide drawer covers it.
+      const limit =
+        scroller.getBoundingClientRect().right -
+        Number.parseFloat(getComputedStyle(scroller).paddingInlineEnd);
+      const x =
+        right + width + EDGE_GAP > limit
+          ? pointer.x - CURSOR_GAP - width
+          : right;
+      const y = Math.min(
+        Math.max(pointer.y - height / 2, EDGE_GAP),
+        window.innerHeight - height - EDGE_GAP,
+      );
+      preview.style.transform = `translate(${Math.max(x, EDGE_GAP)}px, ${y}px)`;
+    };
+
+    const showFor = async (row: HTMLElement) => {
+      hovered = row;
+      const src = row.dataset.preview;
+      if (!src) {
+        preview.classList.remove("is-shown");
+        return;
+      }
+      const next = new Image();
+      next.src = src;
+      // Never carry the last site's picture over this row while it loads.
+      if (!next.complete) preview.classList.remove("is-shown");
+      try {
+        await next.decode();
+      } catch {
+        if (hovered === row) preview.classList.remove("is-shown");
+        return;
+      }
+      if (hovered !== row) return;
+      preview.src = src;
+      place();
+      preview.classList.add("is-shown");
+    };
+
+    table.addEventListener(
+      "filter-change",
+      (event) => {
+        if (!(event instanceof CustomEvent)) return;
+        filter = String(event.detail);
+        apply();
+      },
+      { signal },
+    );
+
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      rowsBox.addEventListener(
+        "pointermove",
+        (event) => {
+          pointer.x = event.clientX;
+          pointer.y = event.clientY;
+          const row =
+            event.target instanceof Element
+              ? event.target.closest<HTMLElement>(".sites-row")
+              : null;
+          if (!row) hidePreview();
+          else if (row !== hovered) void showFor(row);
+          else place();
+        },
+        { signal },
+      );
+      rowsBox.addEventListener("pointerleave", hidePreview, { signal });
+      scroller.addEventListener("scroll", hidePreview, {
+        signal,
+        passive: true,
+      });
+    }
+
+    // The fade shows only once rows are under the bar. The held height goes at
+    // the top of the page, the one place where dropping it cannot move anything.
+    const markStuck = () => {
+      if (scroller.scrollTop <= 0) delete rowsBox.dataset.held;
+      bar.toggleAttribute("data-stuck", scrolledPast() > 0);
+    };
+    scroller.addEventListener("scroll", markStuck, { signal, passive: true });
+    markStuck();
+
+    return () => controller.abort();
+  }
+
+  let release = mountSitesTable();
+  document.addEventListener("astro:page-load", () => {
+    release();
+    release = mountSitesTable();
+  });
+</script>

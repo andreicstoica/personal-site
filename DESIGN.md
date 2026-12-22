@@ -151,7 +151,7 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
 ## Category tags *(fixed across modes)*
 
 - **`--tag-work`** / **`--tag-work-text`**, **`--tag-personal`** / **`--tag-personal-text`**, **`--tag-school`** / **`--tag-school-text`**, **`--tag-other`** / **`--tag-other-text`**: Fixed category fills and paired text colors.
-  - Use: Experience table category chips, cursor trail, secondary CTA.
+  - Use: Experience table category chips, cursor trail, secondary CTA, and site chips on `/sites` (personal sites use `personal`, studios `work`, companies `school`, everything else `other`).
   - Avoid: Pairing tag backgrounds with `--color-text-primary`. Tag fills never remap in dark mode — always pair with the matching `--tag-*-text`.
 
 ## Gallery overlay *(fixed dark scrim)*
@@ -166,6 +166,7 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
   - Avoid: Bold weights (`500`–`700`) on `--font-mono` or `--font-serif`. Only weight `400` is subsetted and `font-synthesis: none` is set — use color or `--font-sans` for emphasis.
 - **`--text-xs`** (`0.75rem`), **`--text-sm`** (`0.875rem`), **`--text-base`** (`1rem`), **`--text-lg`** (`1.0625rem`), **`--text-xl`** (`1.25rem`), **`--text-2xl`** (`1.5rem`): Six-step type scale.
   - Use: `--text-xs` for metadata/micro labels, `--text-sm` for controls/rows, `--text-base` for body, `--text-lg` for lead and h2, `--text-xl` for section headings, `--text-2xl` for page titles.
+  - Avoid: A lone `rem` or `px` value in `font-size`. It drifts off the scale, and `ds:validate` rejects new ones, so use the nearest `--text-*` step. Responsive `clamp()` sizes are not checked.
 - **`--leading-tight`** (`1.25`), **`--leading-normal`** (`1.5`), **`--leading-relaxed`** (`1.58`), **`--tracking-tight`** (`-0.015em`): Line height and display tracking.
   - Use: Tight for headings, normal for UI/body, relaxed for long-form prose.
 
@@ -173,10 +174,13 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
 
 - **`--spacing-xs`** (`0.5rem`), **`--spacing-sm`** (`1rem`), **`--spacing-md`** (`1.5rem`), **`--spacing-lg`** (`2rem`), **`--page-padding-inline`**: Core layout spacing scale and responsive page gutter.
   - Use: Component padding, gaps, and page margins.
+- **Scroll fade**: Rows dissolve under a sticky bar instead of being cut off by it.
+  - Use: A `--spacing-sm` tall gradient from `--color-bg-primary` to `transparent`, just below the bar.
+  - Avoid: Showing it before the bar is pinned. At rest it washes out the first row, so fade it in with `--duration-ui` once content scrolls under the bar.
 - **Shape (`0` everywhere)**: Every surface, card, button, tag, input, and overlay uses sharp `0` corners.
   - Avoid: Rounded `border-radius` values on UI controls or cards. Rounded corners clash with the site's sharp editorial grid — use `border-radius: 0`.
 - **`--elevation-{button-hover,guide-launcher,gallery-media,drawer,sheet}`**, **`--drawer-shade`**: Layered shadows and docked drawer depth (with lit top/edge hairlines in dark mode).
-  - Use: Floating controls, lightbox media, docked drawer, mobile sheet.
+  - Use: Floating controls and pointer-following previews (`guide-launcher`), lightbox media, docked drawer, mobile sheet.
 
 ## Blending & translucency
 
@@ -195,7 +199,7 @@ Single source of truth for tokens. Edit this file and run `bun scripts/ds-theme.
 
 Reusable design-system components live in:
 
-- `src/components/ui` — `Icon.svelte`, `Icon.astro`, `Button.astro`, `Tag.astro`, `Select.astro`
+- `src/components/ui` — `Icon.svelte`, `Icon.astro`, `Button.astro`, `Tag.astro`, `Select.astro`, `FilterBar.astro`
 - `src/components/gallery` — `MediaGallery.astro`, `ImageGallery.svelte`
 - `src/components/content` — `CollectionPage.astro`, `MarkdownSections.astro`
 
