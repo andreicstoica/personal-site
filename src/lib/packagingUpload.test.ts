@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { processFrom } from "./packagingFilters";
-import { syncUploads } from "./packagingLoader";
+import { syncOrReuse, syncUploads } from "./packagingLoader";
 import type { PackagingStore } from "./packagingStore";
 import { DAILY_UPLOADS, handlePackaging } from "./packagingUpload";
 
@@ -172,6 +172,35 @@ test("syncUploads downloads only what changed and drops removed bags", async () 
 		await call(store, { id: bag.id }, { method: "DELETE" });
 		await syncUploads(store, dir);
 		expect(await readdir(dir)).toEqual([]);
+	} finally {
+		await rm(dir, { recursive: true });
+	}
+});
+
+test("an unreachable store reuses the saved bags, and fails without any", async () => {
+	const dir = await mkdtemp(join(tmpdir(), "packaging-"));
+	try {
+		const { store } = memoryStore();
+		const down: PackagingStore = {
+			...store,
+			list: () => Promise.reject(new Error("suspended")),
+		};
+		const warnings: string[] = [];
+		const warn = (message: string) => warnings.push(message);
+		await expect(syncOrReuse(down, dir, warn)).rejects.toThrow("suspended");
+
+		await call(store, bag);
+		await syncOrReuse(store, dir, warn);
+		const saved = await readdir(dir);
+		await syncOrReuse(down, dir, warn);
+		expect(await readdir(dir)).toEqual(saved);
+
+		// A failed download must not cost the copy it was replacing.
+		await call(store, { ...bag, name: "Renamed" });
+		const flaky = { ...store, read: () => Promise.reject(new Error("503")) };
+		await syncOrReuse(flaky, dir, warn);
+		expect(await readdir(dir)).toEqual(saved);
+		expect(warnings).toHaveLength(2);
 	} finally {
 		await rm(dir, { recursive: true });
 	}

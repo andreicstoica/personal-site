@@ -5,7 +5,8 @@ import { glob } from "astro/loaders";
 import type { PackagingStore } from "./packagingStore";
 
 /** Mirrors the stored bags into `dir`. A file's folder is named after its
- *  etag, so a build only downloads what changed since the cached one. */
+ *  etag, so a build only downloads what changed since the cached one. `dir`
+ *  is left alone until every download has worked. */
 export async function syncUploads(
 	store: PackagingStore,
 	dir: string,
@@ -24,9 +25,10 @@ export async function syncUploads(
 
 	await mkdir(dir, { recursive: true });
 	const cached = new Set(await readdir(dir));
-	for (const folder of cached)
-		if (!wanted.has(folder)) await rm(`${dir}/${folder}`, { recursive: true });
-
+	const downloads: {
+		folder: string;
+		files: [name: string, body: Uint8Array][];
+	}[] = [];
 	for (const [folder, name] of wanted) {
 		if (cached.has(folder)) continue;
 		const photoName = name.replace(/\.json$/, ".webp");
@@ -36,15 +38,43 @@ export async function syncUploads(
 		]);
 		// Removed since it was listed.
 		if (!bag || !photo) continue;
+		downloads.push({
+			folder,
+			files: [
+				[photoName, photo],
+				[name, bag],
+			],
+		});
+	}
+
+	for (const folder of cached)
+		if (!wanted.has(folder)) await rm(`${dir}/${folder}`, { recursive: true });
+	for (const { folder, files } of downloads) {
 		await mkdir(`${dir}/${folder}`);
-		await writeFile(`${dir}/${folder}/${photoName}`, photo);
-		await writeFile(`${dir}/${folder}/${name}`, bag);
+		for (const [name, body] of files)
+			await writeFile(`${dir}/${folder}/${name}`, body);
+	}
+}
+
+/** Falls back to the last build's bags when the store cannot be reached, so
+ *  an outage does not hold up the rest of the site. Without any, it throws
+ *  rather than publish the page with bags missing. */
+export async function syncOrReuse(
+	store: PackagingStore,
+	dir: string,
+	warn: (message: string) => void,
+): Promise<void> {
+	try {
+		await syncUploads(store, dir);
+	} catch (error) {
+		const saved = await readdir(dir).catch(() => []);
+		if (saved.length === 0) throw error;
+		warn(`Storage failed (${error}). Reusing ${saved.length} saved bags.`);
 	}
 }
 
 /** Bags added from Cubby. Without a connected store, such as in local builds
- *  and CI, there are none. On Vercel an unreachable store fails the build, so
- *  the live page keeps its bags. */
+ *  and CI, there are none. */
 export function packagingUploads(store: PackagingStore): Loader {
 	return {
 		name: "packaging-uploads",
@@ -55,7 +85,11 @@ export function packagingUploads(store: PackagingStore): Loader {
 			}
 			// Vercel keeps cacheDir between builds.
 			const base = new URL("packaging-uploads/", context.config.cacheDir);
-			await syncUploads(store, fileURLToPath(base).replace(/\/$/, ""));
+			await syncOrReuse(
+				store,
+				fileURLToPath(base).replace(/\/$/, ""),
+				(message) => context.logger.warn(message),
+			);
 			await glob({
 				base,
 				pattern: "*/*.json",
