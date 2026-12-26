@@ -1,0 +1,82 @@
+---
+import { getImage } from "astro:assets";
+import { type CollectionEntry, getCollection } from "astro:content";
+import type { GalleryMedia } from "../../lib/types";
+import ImageGallery from "../gallery/ImageGallery.svelte";
+import FilteredGallery from "./FilteredGallery.svelte";
+
+interface Props {
+	kind: CollectionEntry<"packaging">["data"]["kind"];
+	label: string;
+}
+
+const { kind, label } = Astro.props;
+
+// A bare ISO day parses as UTC midnight, so format it in UTC too.
+const dayFormat = new Intl.DateTimeFormat("en-US", {
+	dateStyle: "medium",
+	timeZone: "UTC",
+});
+
+const bags = (
+	await getCollection("packaging", ({ data }) => data.kind === kind)
+)
+	.map(({ data }) => data)
+	.toSorted(
+		(a, b) =>
+			(b.added ?? "").localeCompare(a.added ?? "") ||
+			(a.archiveOrder ?? 0) - (b.archiveOrder ?? 0),
+	);
+
+async function galleryMedia(
+	bag: CollectionEntry<"packaging">["data"],
+): Promise<GalleryMedia> {
+	const { maker, name, note, added, photo } = bag;
+	const thumbnail = await getImage({
+		src: photo,
+		width: 480,
+		format: "webp",
+		quality: 75,
+	});
+	return {
+		kind: "image",
+		src: photo.src,
+		thumbnailSrc: thumbnail.src,
+		alt: `${maker} ${name}`,
+		width: photo.width,
+		height: photo.height,
+		caption: {
+			maker,
+			name,
+			note,
+			added: added
+				? { iso: added, label: dayFormat.format(new Date(added)) }
+				: undefined,
+		},
+	};
+}
+
+const tiles = await Promise.all(
+	bags.map(async (bag) => ({
+		media: await galleryMedia(bag),
+		facts: {
+			roaster: [bag.maker],
+			roasterCountry: bag.roasterCountry ? [bag.roasterCountry] : [],
+			origin: bag.origins,
+			process: bag.process
+				? [bag.process.charAt(0).toUpperCase() + bag.process.slice(1)]
+				: [],
+		},
+	})),
+);
+---
+
+{
+	kind === "coffee" ? (
+		<FilteredGallery client:visible bags={tiles} label={label} />
+	) : (
+		<div class="gallery-landscape">
+			<ImageGallery client:visible images={tiles.map((tile) => tile.media)} experienceName={label} variant="grid" />
+		</div>
+	)
+}

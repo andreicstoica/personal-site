@@ -1,0 +1,11 @@
+{
+	"kind": "coffee",
+	"maker": "Coava",
+	"name": "Fazenda Casa Nova",
+	"roasterCountry": "United States",
+	"origins": ["Brazil"],
+	"process": "honey",
+	"note": "A favorite",
+	"photo": "./coava-fazenda-casa-nova.webp",
+	"archiveOrder": 23
+}

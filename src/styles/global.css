@@ -595,6 +595,56 @@ a {
 	outline-offset: -2px;
 }
 
+/* Gallery grid: photos of different heights stand on one shelf per row, and
+   their captions start on the same line below it. */
+.gallery-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 var(--spacing-sm);
+}
+
+.gallery-grid-item {
+	margin-block-end: var(--spacing-lg);
+}
+
+.gallery-grid img {
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
+}
+
+.gallery-landscape .gallery-grid img {
+	aspect-ratio: 4 / 3;
+}
+
+.gallery-caption {
+	display: flex;
+	flex-direction: column;
+	padding-block-start: var(--spacing-xs);
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal);
+	text-wrap: pretty;
+}
+
+.gallery-caption-maker,
+.gallery-caption-note {
+	color: var(--color-text-secondary);
+}
+
+.gallery-caption-name {
+	font-weight: 500;
+}
+
+.gallery-caption-note {
+	font-size: var(--text-xs);
+}
+
+@media (width >= 48rem) {
+	.gallery-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		column-gap: var(--spacing-md);
+	}
+}
+
 /* Mobile refinements */
 @media (width < 48rem) {
 	/* iOS momentum scrolling */
@@ -850,6 +900,19 @@ html[data-image-inspect-vt]::view-transition-old(*),
 html[data-image-inspect-vt]::view-transition-new(*) {
 	animation-duration: var(--image-inspect-vt-duration);
 	animation-timing-function: var(--ease-out);
+}
+
+/* Grid thumbnails are cropped; filling one box keeps both photos aligned. */
+::view-transition-old(image-inspect-media),
+::view-transition-new(image-inspect-media) {
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Clip only the thumbnail side: the lightbox photo carries a shadow. */
+html[data-image-inspect-vt="open"]::view-transition-old(image-inspect-media),
+html[data-image-inspect-vt="close"]::view-transition-new(image-inspect-media) {
+	overflow: clip;
 }
 
 /*

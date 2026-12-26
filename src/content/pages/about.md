@@ -21,4 +21,5 @@ Recently, I've been thinking about:
 - [Canon](/canon) - People, books, films, and other media that have majorly shaped my thinking
 - [Colophon](/colophon) - Details about this site
 - [Sites](/sites) - Cool websites that inspire me
+- [Packaging](/packaging) - An archive of coffee bags, and a few snacks
 - [Fitness](/fitness) - Logging some fun re: sports and the outdoors

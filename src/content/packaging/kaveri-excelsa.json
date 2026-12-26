@@ -1,0 +1,10 @@
+{
+	"kind": "coffee",
+	"maker": "Kaveri",
+	"name": "Excelsa",
+	"roasterCountry": "United States",
+	"origins": ["India"],
+	"note": "New type!",
+	"photo": "./kaveri-excelsa.webp",
+	"archiveOrder": 1
+}

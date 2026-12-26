@@ -1,0 +1,10 @@
+{
+	"kind": "coffee",
+	"maker": "Nagasawa Coffee",
+	"name": "El Injerto Libertad",
+	"roasterCountry": "Japan",
+	"origins": ["Guatemala"],
+	"process": "washed",
+	"photo": "./nagasawa-coffee-el-injerto-libertad.webp",
+	"archiveOrder": 13
+}

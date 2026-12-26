@@ -1,0 +1,10 @@
+{
+	"kind": "coffee",
+	"maker": "Coffee Collective",
+	"name": "Worka Chelbesa",
+	"roasterCountry": "Denmark",
+	"origins": ["Ethiopia"],
+	"process": "washed",
+	"photo": "./coffee-collective-worka-chelbesa.webp",
+	"archiveOrder": 10
+}

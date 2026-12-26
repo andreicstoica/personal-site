@@ -52,7 +52,14 @@ export type Experience = {
 	projects?: ProjectReference[];
 };
 
-export type GalleryVariant = "desktop" | "experience";
+export type GalleryVariant = "desktop" | "experience" | "grid";
+
+export type GalleryCaption = {
+	maker: string;
+	name: string;
+	note?: string;
+	added?: { iso: string; label: string };
+};
 
 export type GalleryMedia =
 	| {
@@ -64,6 +71,7 @@ export type GalleryMedia =
 			height?: number;
 			/** The corner that carries a cross-stitched colțar, if any. */
 			stitch?: StitchCorner;
+			caption?: GalleryCaption;
 	  }
 	| {
 			kind: "video";

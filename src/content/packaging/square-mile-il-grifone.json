@@ -1,0 +1,10 @@
+{
+	"kind": "coffee",
+	"maker": "Square Mile",
+	"name": "Il Grifone",
+	"roasterCountry": "United Kingdom",
+	"origins": ["Brazil", "Nicaragua", "Yemen"],
+	"note": "Limited. A favorite",
+	"photo": "./square-mile-il-grifone.webp",
+	"archiveOrder": 36
+}

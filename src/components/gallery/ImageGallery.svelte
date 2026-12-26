@@ -35,6 +35,8 @@
 
   const { images, experienceName, variant = "desktop" }: Props = $props();
 
+  const isGrid = $derived(variant === "grid");
+
   /* One name for the whole site: only one lightbox media morphs at a time. */
   const VT_NAME = "image-inspect-media";
   /* Keep in sync with `.modal-backdrop.closing` so unmount lands with the fade. */
@@ -527,7 +529,9 @@
   <div
     role="group"
     aria-label={`${experienceName} media gallery`}
-    class="flex gap-2 flex-nowrap overflow-x-auto scrollbar-always-visible gallery-strip"
+    class={isGrid
+      ? "gallery-grid"
+      : "flex gap-2 flex-nowrap overflow-x-auto scrollbar-always-visible gallery-strip"}
     class:full-bleed-narrow={variant === "desktop"}
     onpointerdown={onStripPointerDown}
     onpointermove={onStripPointerMove}
@@ -535,13 +539,17 @@
     onpointercancel={onStripPointerEnd}
     onscroll={onStripScroll}
   >
-    {#each images as image, i}
-      <div class="shrink-0 min-w-fit">
+    {#each images as image, i (image.src)}
+      {@const caption = image.kind === "image" ? image.caption : undefined}
+      <div class={isGrid ? "gallery-grid-item" : "shrink-0 min-w-fit"}>
         <button
           bind:this={thumbRefs[i]}
           type="button"
-          class="relative cursor-zoom-in shrink-0 min-w-fit bg-transparent border-0 p-0"
-          aria-label={`Open ${experienceName} image`}
+          class={[
+            "relative cursor-zoom-in bg-transparent border-0 p-0",
+            !isGrid && "shrink-0 min-w-fit",
+          ]}
+          aria-label={`Open ${caption ? image.alt : experienceName} image`}
           onpointerenter={(event) => {
             if (event.pointerType !== "touch") prefetchImage(images[i]);
           }}
@@ -567,7 +575,10 @@
             <img
               src={image.thumbnailSrc ?? image.src}
               alt={image.alt}
-              class="h-50 w-auto object-contain media-reveal"
+              class={[
+                "media-reveal",
+                isGrid ? "w-full h-auto" : "h-50 w-auto object-contain",
+              ]}
               use:mediaReveal
               loading="lazy"
               width={image.width}
@@ -579,6 +590,20 @@
             {/if}
           {/if}
         </button>
+        {#if caption}
+          <p class="gallery-caption">
+            <span class="gallery-caption-maker">{caption.maker}</span>
+            <span class="gallery-caption-name">{caption.name}</span>
+            {#if caption.note}
+              <span class="gallery-caption-note">{caption.note}</span>
+            {/if}
+            {#if caption.added}
+              <time class="gallery-caption-note" datetime={caption.added.iso}>
+                {caption.added.label}
+              </time>
+            {/if}
+          </p>
+        {/if}
       </div>
     {/each}
   </div>

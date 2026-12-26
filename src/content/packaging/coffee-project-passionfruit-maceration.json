@@ -1,0 +1,11 @@
+{
+	"kind": "coffee",
+	"maker": "Coffee Project",
+	"name": "Passionfruit Maceration",
+	"roasterCountry": "United States",
+	"origins": ["Colombia"],
+	"process": "experimental",
+	"note": "A favorite",
+	"photo": "./coffee-project-passionfruit-maceration.webp",
+	"archiveOrder": 34
+}

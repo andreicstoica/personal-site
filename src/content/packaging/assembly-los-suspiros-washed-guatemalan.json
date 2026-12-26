@@ -1,0 +1,10 @@
+{
+	"kind": "coffee",
+	"maker": "Assembly",
+	"name": "Los Suspiros Washed Guatemalan",
+	"roasterCountry": "United Kingdom",
+	"origins": ["Guatemala"],
+	"process": "washed",
+	"photo": "./assembly-los-suspiros-washed-guatemalan.webp",
+	"archiveOrder": 25
+}

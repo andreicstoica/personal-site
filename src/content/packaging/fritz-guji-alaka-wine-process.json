@@ -1,0 +1,10 @@
+{
+	"kind": "coffee",
+	"maker": "Fritz",
+	"name": "Guji Alaka Wine Process",
+	"roasterCountry": "South Korea",
+	"origins": ["Ethiopia"],
+	"process": "experimental",
+	"photo": "./fritz-guji-alaka-wine-process.webp",
+	"archiveOrder": 6
+}
