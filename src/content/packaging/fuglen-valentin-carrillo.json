@@ -1,0 +1,11 @@
+{
+	"kind": "coffee",
+	"maker": "Fuglen",
+	"name": "Valentin Carrillo",
+	"roasterCountry": "Norway",
+	"origins": ["Guatemala"],
+	"process": "washed",
+	"varietals": ["Bourbon", "Caturra", "Catuai"],
+	"photo": "./fuglen-valentin-carrillo.webp",
+	"archiveOrder": 5
+}

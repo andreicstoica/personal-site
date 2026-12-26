@@ -49,6 +49,16 @@ const PAGE_ROUTES: readonly SiteRoute[] = [
 		],
 	},
 	{
+		href: "/packaging",
+		label: "Packaging",
+		aliases: [
+			"packaging page",
+			"coffee archive",
+			"coffee bags",
+			"packaging archive",
+		],
+	},
+	{
 		href: "/fitness",
 		label: "Fitness",
 		aliases: ["fitness", "running", "outdoors", "hiking"],

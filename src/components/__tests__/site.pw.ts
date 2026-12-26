@@ -363,3 +363,54 @@ test("guide SSE chat streams answers, persists across reload, navigates pages, r
 	expect(pageErrors).toEqual([]);
 	expect(consoleErrors).toEqual([]);
 });
+
+test("packaging filters combine, and the lightbox pages through the result", async ({
+	page,
+}) => {
+	await page.goto("/packaging");
+	const filters = page.getByRole("group", { name: "Filter coffee" });
+	await filters.scrollIntoViewIfNeeded();
+	await expect(
+		filters.locator("xpath=ancestor::astro-island[1]"),
+	).not.toHaveAttribute("ssr");
+	const gallery = page.getByRole("group", { name: "Coffee media gallery" });
+	const bags = gallery.getByRole("button");
+	const all = await bags.count();
+
+	await filters.getByLabel("Origin", { exact: true }).selectOption("Colombia");
+	const colombian = await bags.count();
+	expect(colombian).toBeLessThan(all);
+	await filters
+		.getByLabel("Roaster country", { exact: true })
+		.selectOption("Canada");
+	const both = await bags.count();
+	expect(both).toBeGreaterThan(1);
+	expect(both).toBeLessThan(colombian);
+	await expect(page.getByRole("status").first()).toHaveText(`${both} bags`);
+
+	await bags.first().click();
+	const dialog = page.getByRole("dialog");
+	await expect(dialog).toContainText(`1 / ${both}`);
+	await expect(dialog.getByRole("definition").first()).toHaveText("Canada");
+	await page.keyboard.press("Escape");
+	await expect(dialog).toHaveCount(0);
+
+	await filters.getByRole("button", { name: "Clear roaster country" }).click();
+	await expect(bags).toHaveCount(colombian);
+	await page.getByRole("button", { name: "Clear", exact: true }).click();
+	await expect(bags).toHaveCount(all);
+});
+
+test("packaging thumbnails load as you scroll, not all at once", async ({
+	page,
+}) => {
+	const thumbnails = new Set<string>();
+	page.on("request", (request) => {
+		if (/\/_astro\/.*\.webp/.test(request.url())) thumbnails.add(request.url());
+	});
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/packaging", { waitUntil: "networkidle" });
+	const total = await page.locator(".gallery-grid img").count();
+	expect(thumbnails.size).toBeGreaterThan(0);
+	expect(thumbnails.size).toBeLessThan(total);
+});

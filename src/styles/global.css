@@ -181,10 +181,6 @@ body {
 	}
 }
 
-.text-muted {
-	color: var(--color-text-secondary);
-}
-
 ::selection {
 	background: color-mix(in srgb, var(--color-primary) 24%, transparent);
 	color: var(--color-text-primary);
@@ -595,6 +591,53 @@ a {
 	outline-offset: -2px;
 }
 
+/* Gallery grid: photos share one crop, so captions start on the same line. */
+.gallery-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 var(--spacing-sm);
+}
+
+.gallery-grid-item {
+	margin-block-end: var(--spacing-lg);
+}
+
+.gallery-grid img {
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
+}
+
+.gallery-landscape .gallery-grid img {
+	aspect-ratio: 4 / 3;
+}
+
+.gallery-caption {
+	display: flex;
+	flex-direction: column;
+	padding-block-start: var(--spacing-xs);
+	font-size: var(--text-sm);
+}
+
+.gallery-caption-maker,
+.gallery-caption-note {
+	color: var(--color-text-secondary);
+}
+
+.gallery-caption-name {
+	font-weight: 500;
+}
+
+.gallery-caption-note {
+	font-size: var(--text-xs);
+}
+
+@media (width >= 48rem) {
+	.gallery-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		column-gap: var(--spacing-md);
+	}
+}
+
 /* Mobile refinements */
 @media (width < 48rem) {
 	/* iOS momentum scrolling */
@@ -622,7 +665,8 @@ a {
 	grid-template-rows: minmax(0, 1fr) auto;
 	place-items: center;
 	--inspect-max-w: 95vw;
-	--inspect-max-h: 90dvh;
+	--inspect-caption-h: 0rem;
+	--inspect-max-h: calc(90dvh - var(--inspect-caption-h));
 	width: 100%;
 	height: 100%;
 	min-height: 100vh;
@@ -640,7 +684,8 @@ a {
    never sit on the image. A single item has no controls and keeps the defaults. */
 .image-inspect[data-controls="bottom"] {
 	--inspect-max-h: calc(
-		100dvh - 1rem - max(1rem, env(safe-area-inset-bottom)) - 3.5rem
+		100dvh - 1rem - max(1rem, env(safe-area-inset-bottom)) - 3.5rem -
+			var(--inspect-caption-h)
 	);
 }
 
@@ -687,6 +732,7 @@ a {
 		var(--inspect-max-w),
 		var(--inspect-max-h) * var(--inspect-ratio)
 	);
+	position: relative;
 	aspect-ratio: var(--inspect-ratio);
 	flex: none;
 	display: flex;
@@ -718,6 +764,92 @@ a {
 	from {
 		opacity: 0;
 		transform: translateX(-2rem);
+	}
+}
+
+/* Heading above the photo and facts below it, or both beside it where a gutter
+   fits. Short screens put the buttons at the sides and have no room for either. */
+.image-inspect-details {
+	color: var(--color-gallery-count);
+	font-size: var(--text-sm);
+	text-wrap: pretty;
+}
+
+.image-inspect[data-controls="sides"] .image-inspect-details {
+	display: none;
+}
+
+.image-inspect-name {
+	color: var(--color-gallery-control-emphasis);
+	font-size: var(--text-base);
+	font-weight: 500;
+}
+
+.image-inspect-details dd {
+	color: var(--color-gallery-control-text);
+}
+
+@media (width < 64rem) {
+	/* Three lines of text and a gap, on both sides so the photo stays centered. */
+	.image-inspect[data-captioned]:not([data-controls="sides"]) {
+		--inspect-caption-h: 9rem;
+	}
+
+	/* Sized to the screen, because a tall photo can be much narrower. */
+	.image-inspect-heading,
+	.image-inspect-details dl {
+		position: absolute;
+		inset-inline-start: 50%;
+		width: calc(100vw - 2rem);
+		translate: -50% 0;
+		text-align: center;
+	}
+
+	.image-inspect-heading {
+		inset-block-end: calc(100% + var(--spacing-xs));
+	}
+
+	.image-inspect-note {
+		display: none;
+	}
+
+	.image-inspect-details dl {
+		inset-block-start: calc(100% + var(--spacing-xs));
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		column-gap: var(--spacing-sm);
+	}
+
+	.image-inspect-details dl > div {
+		display: flex;
+		gap: 0.25rem;
+	}
+}
+
+@media (width >= 64rem) {
+	.image-inspect[data-captioned]:not([data-controls="sides"]) {
+		--inspect-details-w: 14rem;
+		--inspect-max-w: calc(
+			100vw - 2 * (var(--inspect-details-w) + 2 * var(--spacing-md))
+		);
+	}
+
+	.image-inspect-details {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: calc(100% + var(--spacing-md));
+		width: var(--inspect-details-w);
+	}
+
+	.image-inspect-name {
+		font-size: var(--text-lg);
+	}
+
+	.image-inspect-details dl {
+		display: grid;
+		gap: var(--spacing-sm);
+		margin-block-start: var(--spacing-md);
 	}
 }
 
@@ -850,6 +982,19 @@ html[data-image-inspect-vt]::view-transition-old(*),
 html[data-image-inspect-vt]::view-transition-new(*) {
 	animation-duration: var(--image-inspect-vt-duration);
 	animation-timing-function: var(--ease-out);
+}
+
+/* Grid thumbnails are cropped; filling one box keeps both photos aligned. */
+::view-transition-old(image-inspect-media),
+::view-transition-new(image-inspect-media) {
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Clip only the thumbnail side: the lightbox photo carries a shadow. */
+html[data-image-inspect-vt="open"]::view-transition-old(image-inspect-media),
+html[data-image-inspect-vt="close"]::view-transition-new(image-inspect-media) {
+	overflow: clip;
 }
 
 /*

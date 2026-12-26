@@ -35,6 +35,8 @@
 
   const { images, experienceName, variant = "desktop" }: Props = $props();
 
+  const isGrid = $derived(variant === "grid");
+
   /* One name for the whole site: only one lightbox media morphs at a time. */
   const VT_NAME = "image-inspect-media";
   /* Keep in sync with `.modal-backdrop.closing` so unmount lands with the fade. */
@@ -84,6 +86,7 @@
   const prefetched = new Map<string, HTMLImageElement>();
 
   const current = $derived(index === null ? null : (images[index] ?? null));
+  const currentCaption = $derived(current?.kind === "image" ? current.caption : undefined);
   const hasCarousel = $derived(images.length > 1);
 
   function ratioAt(i: number): number {
@@ -527,7 +530,9 @@
   <div
     role="group"
     aria-label={`${experienceName} media gallery`}
-    class="flex gap-2 flex-nowrap overflow-x-auto scrollbar-always-visible gallery-strip"
+    class={isGrid
+      ? "gallery-grid"
+      : "flex gap-2 flex-nowrap overflow-x-auto scrollbar-always-visible gallery-strip"}
     class:full-bleed-narrow={variant === "desktop"}
     onpointerdown={onStripPointerDown}
     onpointermove={onStripPointerMove}
@@ -535,13 +540,17 @@
     onpointercancel={onStripPointerEnd}
     onscroll={onStripScroll}
   >
-    {#each images as image, i}
-      <div class="shrink-0 min-w-fit">
+    {#each images as image, i (image.src)}
+      {@const caption = image.kind === "image" ? image.caption : undefined}
+      <div class={isGrid ? "gallery-grid-item" : "shrink-0 min-w-fit"}>
         <button
           bind:this={thumbRefs[i]}
           type="button"
-          class="relative cursor-zoom-in shrink-0 min-w-fit bg-transparent border-0 p-0"
-          aria-label={`Open ${experienceName} image`}
+          class={[
+            "relative cursor-zoom-in bg-transparent border-0 p-0",
+            isGrid ? "block w-full" : "shrink-0 min-w-fit",
+          ]}
+          aria-label={`Open ${caption ? image.alt : experienceName} image`}
           onpointerenter={(event) => {
             if (event.pointerType !== "touch") prefetchImage(images[i]);
           }}
@@ -565,9 +574,14 @@
             ></video>
           {:else}
             <img
+              srcset={image.thumbnailSrcset}
+              sizes={isGrid ? "(min-width: 48rem) 180px, 50vw" : undefined}
               src={image.thumbnailSrc ?? image.src}
               alt={image.alt}
-              class="h-50 w-auto object-contain media-reveal"
+              class={[
+                "media-reveal",
+                isGrid ? "w-full h-auto" : "h-50 w-auto object-contain",
+              ]}
               use:mediaReveal
               loading="lazy"
               width={image.width}
@@ -579,6 +593,20 @@
             {/if}
           {/if}
         </button>
+        {#if caption}
+          <p class="gallery-caption">
+            <span class="gallery-caption-maker">{caption.maker}</span>
+            <span class="gallery-caption-name">{caption.name}</span>
+            {#if caption.note}
+              <span class="gallery-caption-note">{caption.note}</span>
+            {/if}
+            {#if caption.added}
+              <time class="gallery-caption-note" datetime={caption.added.iso}>
+                {caption.added.label}
+              </time>
+            {/if}
+          </p>
+        {/if}
       </div>
     {/each}
   </div>
@@ -592,6 +620,7 @@
     use:modalFocus
     class="image-inspect modal-backdrop {fadingOut ? 'closing' : ''}"
     data-controls={hasCarousel ? controlsPlacement : "none"}
+    data-captioned={currentCaption ? "" : undefined}
     role="dialog"
     aria-modal="true"
     aria-label={`${experienceName} image`}
@@ -654,6 +683,27 @@
                 style="box-shadow: var(--elevation-gallery-media);"
               />
             </button>
+          {/if}
+          {#if currentCaption}
+            <div class="image-inspect-details">
+              <div class="image-inspect-heading">
+                <p>{currentCaption.maker}</p>
+                <p class="image-inspect-name">{currentCaption.name}</p>
+                {#if currentCaption.note}
+                  <p class="image-inspect-note">{currentCaption.note}</p>
+                {/if}
+              </div>
+              {#if currentCaption.details?.length}
+                <dl>
+                  {#each currentCaption.details as { label, value } (label)}
+                    <div>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  {/each}
+                </dl>
+              {/if}
+            </div>
           {/if}
         </div>
       {/key}

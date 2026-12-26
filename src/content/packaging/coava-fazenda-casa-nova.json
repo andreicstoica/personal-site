@@ -1,0 +1,12 @@
+{
+	"kind": "coffee",
+	"maker": "Coava",
+	"name": "Fazenda Casa Nova",
+	"roasterCountry": "United States",
+	"origins": ["Brazil"],
+	"process": "honey",
+	"varietals": ["Red Catuai", "Yellow Catuai", "Catucai"],
+	"note": "A favorite",
+	"photo": "./coava-fazenda-casa-nova.webp",
+	"archiveOrder": 23
+}

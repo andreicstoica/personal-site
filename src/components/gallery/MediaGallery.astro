@@ -13,7 +13,7 @@ import ImageGallery from "./ImageGallery.svelte";
 interface Props {
 	images?: string[];
 	experienceName: string;
-	variant?: GalleryVariant;
+	variant?: Exclude<GalleryVariant, "grid">;
 	/** Image file name to the corner that gets a cross-stitched colțar. */
 	stitches?: Partial<Record<string, StitchCorner>>;
 }

@@ -1,0 +1,11 @@
+{
+	"kind": "coffee",
+	"maker": "Obscure Roasters",
+	"name": "Juan Puerta",
+	"roasterCountry": "United States",
+	"origins": ["Colombia"],
+	"process": "experimental",
+	"varietals": ["Castillo"],
+	"photo": "./obscure-roasters-juan-puerta.webp",
+	"archiveOrder": 26
+}
