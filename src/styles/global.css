@@ -772,9 +772,72 @@ a {
 	}
 }
 
-/* Beside the photo, and only where a gutter fits. The photo stays centered. */
+/* Heading above the photo and facts below it, or both beside it where a gutter
+   fits. Short screens put the buttons at the sides and have no room for either. */
 .image-inspect-details {
+	color: var(--color-gallery-count);
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal);
+	text-wrap: pretty;
+}
+
+.image-inspect[data-controls="sides"] .image-inspect-details {
 	display: none;
+}
+
+.image-inspect-name {
+	color: var(--color-gallery-control-emphasis);
+	font-size: var(--text-base);
+	font-weight: 500;
+}
+
+.image-inspect-details dd {
+	margin: 0;
+	color: var(--color-gallery-control-text);
+}
+
+@media (width < 64rem) {
+	/* Three lines of text and a gap, on both sides so the photo stays centered. */
+	.image-inspect[data-captioned][data-controls="bottom"] {
+		--inspect-max-h: calc(
+			100dvh - 1rem - max(1rem, env(safe-area-inset-bottom)) - 3.5rem - 9rem
+		);
+	}
+
+	.image-inspect[data-captioned][data-controls="none"] {
+		--inspect-max-h: calc(90dvh - 9rem);
+	}
+
+	/* Sized to the screen, because a tall photo can be much narrower. */
+	.image-inspect-heading,
+	.image-inspect-details dl {
+		position: absolute;
+		inset-inline-start: 50%;
+		width: calc(100vw - 2rem);
+		translate: -50% 0;
+		text-align: center;
+	}
+
+	.image-inspect-heading {
+		inset-block-end: calc(100% + var(--spacing-xs));
+	}
+
+	.image-inspect-note {
+		display: none;
+	}
+
+	.image-inspect-details dl {
+		inset-block-start: calc(100% + var(--spacing-xs));
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		column-gap: var(--spacing-sm);
+	}
+
+	.image-inspect-details dl > div {
+		display: flex;
+		gap: 0.5ch;
+	}
 }
 
 @media (width >= 64rem) {
@@ -785,33 +848,21 @@ a {
 		);
 	}
 
-	.image-inspect:not([data-controls="sides"]) .image-inspect-details {
+	.image-inspect-details {
 		position: absolute;
 		inset-block-start: 0;
 		inset-inline-start: calc(100% + var(--spacing-md));
-		display: block;
 		width: var(--inspect-details-w);
-		color: var(--color-gallery-count);
-		font-size: var(--text-sm);
-		line-height: var(--leading-normal);
-		text-wrap: pretty;
 	}
 
 	.image-inspect-name {
-		color: var(--color-gallery-control-emphasis);
 		font-size: var(--text-lg);
-		font-weight: 500;
 	}
 
 	.image-inspect-details dl {
 		display: grid;
 		gap: var(--spacing-sm);
 		margin-block-start: var(--spacing-md);
-	}
-
-	.image-inspect-details dd {
-		margin: 0;
-		color: var(--color-gallery-control-text);
 	}
 }
 

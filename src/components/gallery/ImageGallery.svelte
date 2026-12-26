@@ -686,11 +686,13 @@
           {/if}
           {#if currentCaption}
             <div class="image-inspect-details">
-              <p>{currentCaption.maker}</p>
-              <p class="image-inspect-name">{currentCaption.name}</p>
-              {#if currentCaption.note}
-                <p>{currentCaption.note}</p>
-              {/if}
+              <div class="image-inspect-heading">
+                <p>{currentCaption.maker}</p>
+                <p class="image-inspect-name">{currentCaption.name}</p>
+                {#if currentCaption.note}
+                  <p class="image-inspect-note">{currentCaption.note}</p>
+                {/if}
+              </div>
               {#if currentCaption.details?.length}
                 <dl>
                   {#each currentCaption.details as { label, value } (label)}
