@@ -86,6 +86,7 @@
   const prefetched = new Map<string, HTMLImageElement>();
 
   const current = $derived(index === null ? null : (images[index] ?? null));
+  const currentCaption = $derived(current?.kind === "image" ? current.caption : undefined);
   const hasCarousel = $derived(images.length > 1);
 
   function ratioAt(i: number): number {
@@ -547,7 +548,7 @@
           type="button"
           class={[
             "relative cursor-zoom-in bg-transparent border-0 p-0",
-            !isGrid && "shrink-0 min-w-fit",
+            isGrid ? "block w-full" : "shrink-0 min-w-fit",
           ]}
           aria-label={`Open ${caption ? image.alt : experienceName} image`}
           onpointerenter={(event) => {
@@ -573,6 +574,8 @@
             ></video>
           {:else}
             <img
+              srcset={image.thumbnailSrcset}
+              sizes={isGrid ? "(min-width: 48rem) 180px, 50vw" : undefined}
               src={image.thumbnailSrc ?? image.src}
               alt={image.alt}
               class={[
@@ -617,6 +620,7 @@
     use:modalFocus
     class="image-inspect modal-backdrop {fadingOut ? 'closing' : ''}"
     data-controls={hasCarousel ? controlsPlacement : "none"}
+    data-captioned={currentCaption ? "" : undefined}
     role="dialog"
     aria-modal="true"
     aria-label={`${experienceName} image`}
@@ -679,6 +683,25 @@
                 style="box-shadow: var(--elevation-gallery-media);"
               />
             </button>
+          {/if}
+          {#if currentCaption}
+            <div class="image-inspect-details">
+              <p>{currentCaption.maker}</p>
+              <p class="image-inspect-name">{currentCaption.name}</p>
+              {#if currentCaption.note}
+                <p>{currentCaption.note}</p>
+              {/if}
+              {#if currentCaption.details?.length}
+                <dl>
+                  {#each currentCaption.details as { label, value } (label)}
+                    <div>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  {/each}
+                </dl>
+              {/if}
+            </div>
           {/if}
         </div>
       {/key}

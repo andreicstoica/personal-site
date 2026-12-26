@@ -2,12 +2,12 @@
 
 /** Core font files, which the layout preloads. */
 export const FONT_PRELOADS = {
-	lumber: "/fonts/lumber-core.4c6d43c9a9.woff2",
-	geistSans: "/fonts/geist-sans-core.22746beae3.woff2",
-	geistItalic: "/fonts/geist-italic-core.deaf7cdc94.woff2",
-	geistMono: "/fonts/geist-mono-core.9c15631101.woff2",
-	geistSerif: "/fonts/geist-serif-core.8d565a16ed.woff2",
-	geistSans500: "/fonts/geist-sans-500-core.16a6594b7c.woff2",
-	geistSans600: "/fonts/geist-sans-600-core.ead40b3ca2.woff2",
-	geistSans700: "/fonts/geist-sans-700-core.3927538913.woff2",
+	lumber: "/fonts/lumber-core.28300489bf.woff2",
+	geistSans: "/fonts/geist-sans-core.5f6f353a39.woff2",
+	geistItalic: "/fonts/geist-italic-core.796574cb8f.woff2",
+	geistMono: "/fonts/geist-mono-core.db2f813272.woff2",
+	geistSerif: "/fonts/geist-serif-core.3c4caad079.woff2",
+	geistSans500: "/fonts/geist-sans-500-core.7e2517cd2e.woff2",
+	geistSans600: "/fonts/geist-sans-600-core.7c1ebf73f1.woff2",
+	geistSans700: "/fonts/geist-sans-700-core.92653fb7ed.woff2",
 } as const;

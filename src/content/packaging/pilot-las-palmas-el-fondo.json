@@ -5,6 +5,7 @@
 	"roasterCountry": "Canada",
 	"origins": ["Colombia"],
 	"process": "washed",
+	"varietals": ["Castillo"],
 	"photo": "./pilot-las-palmas-el-fondo.webp",
 	"archiveOrder": 22
 }

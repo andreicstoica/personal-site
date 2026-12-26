@@ -737,6 +737,7 @@ a {
 		var(--inspect-max-w),
 		var(--inspect-max-h) * var(--inspect-ratio)
 	);
+	position: relative;
 	aspect-ratio: var(--inspect-ratio);
 	flex: none;
 	display: flex;
@@ -768,6 +769,49 @@ a {
 	from {
 		opacity: 0;
 		transform: translateX(-2rem);
+	}
+}
+
+/* Beside the photo, and only where a gutter fits. The photo stays centered. */
+.image-inspect-details {
+	display: none;
+}
+
+@media (width >= 64rem) {
+	.image-inspect[data-captioned]:not([data-controls="sides"]) {
+		--inspect-details-w: 14rem;
+		--inspect-max-w: calc(
+			100vw - 2 * (var(--inspect-details-w) + 2 * var(--spacing-md))
+		);
+	}
+
+	.image-inspect:not([data-controls="sides"]) .image-inspect-details {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: calc(100% + var(--spacing-md));
+		display: block;
+		width: var(--inspect-details-w);
+		color: var(--color-gallery-count);
+		font-size: var(--text-sm);
+		line-height: var(--leading-normal);
+		text-wrap: pretty;
+	}
+
+	.image-inspect-name {
+		color: var(--color-gallery-control-emphasis);
+		font-size: var(--text-lg);
+		font-weight: 500;
+	}
+
+	.image-inspect-details dl {
+		display: grid;
+		gap: var(--spacing-sm);
+		margin-block-start: var(--spacing-md);
+	}
+
+	.image-inspect-details dd {
+		margin: 0;
+		color: var(--color-gallery-control-text);
 	}
 }
 

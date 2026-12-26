@@ -59,6 +59,8 @@ export type GalleryCaption = {
 	name: string;
 	note?: string;
 	added?: { iso: string; label: string };
+	/** Facts shown beside the photo in the lightbox. */
+	details?: { label: string; value: string }[];
 };
 
 export type GalleryMedia =
@@ -66,6 +68,7 @@ export type GalleryMedia =
 			kind: "image";
 			src: string;
 			thumbnailSrc?: string;
+			thumbnailSrcset?: string;
 			alt: string;
 			width?: number;
 			height?: number;

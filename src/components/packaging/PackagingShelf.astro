@@ -18,6 +18,9 @@ const dayFormat = new Intl.DateTimeFormat("en-US", {
 	timeZone: "UTC",
 });
 
+const capitalize = (word: string) =>
+	word.charAt(0).toUpperCase() + word.slice(1);
+
 const bags = (
 	await getCollection("packaging", ({ data }) => data.kind === kind)
 )
@@ -28,20 +31,41 @@ const bags = (
 			(a.archiveOrder ?? 0) - (b.archiveOrder ?? 0),
 	);
 
+// Cropped to the shape and widths .gallery-grid shows, at 1x, 2x and 3x.
+const cropRatio = kind === "coffee" ? 3 / 4 : 4 / 3;
+const thumbnailWidths = [180, 360, 540];
+
 async function galleryMedia(
 	bag: CollectionEntry<"packaging">["data"],
 ): Promise<GalleryMedia> {
 	const { maker, name, note, added, photo } = bag;
-	const thumbnail = await getImage({
-		src: photo,
-		width: 480,
-		format: "webp",
-		quality: 75,
-	});
+	const thumbnails = await Promise.all(
+		thumbnailWidths.map(async (width) => {
+			const { src } = await getImage({
+				src: photo,
+				width,
+				height: Math.round(width / cropRatio),
+				fit: "cover",
+				format: "webp",
+				// Only 3x screens pick the largest, where compression is hard to see.
+				quality: width > 360 ? 55 : 75,
+			});
+			return { src, width };
+		}),
+	);
+	const details = [
+		{ label: "Roasted in", value: bag.roasterCountry },
+		{ label: "Grown in", value: bag.origins.join(", ") },
+		{ label: "Process", value: bag.process && capitalize(bag.process) },
+		{ label: "Varietal", value: bag.varietals.join(", ") },
+	].flatMap(({ label, value }) => (value ? [{ label, value }] : []));
 	return {
 		kind: "image",
 		src: photo.src,
-		thumbnailSrc: thumbnail.src,
+		thumbnailSrc: thumbnails[0]?.src,
+		thumbnailSrcset: thumbnails
+			.map(({ src, width }) => `${src} ${width}w`)
+			.join(", "),
 		alt: `${maker} ${name}`,
 		width: photo.width,
 		height: photo.height,
@@ -52,6 +76,7 @@ async function galleryMedia(
 			added: added
 				? { iso: added, label: dayFormat.format(new Date(added)) }
 				: undefined,
+			details,
 		},
 	};
 }
@@ -63,9 +88,7 @@ const tiles = await Promise.all(
 			roaster: [bag.maker],
 			roasterCountry: bag.roasterCountry ? [bag.roasterCountry] : [],
 			origin: bag.origins,
-			process: bag.process
-				? [bag.process.charAt(0).toUpperCase() + bag.process.slice(1)]
-				: [],
+			process: bag.process ? [capitalize(bag.process)] : [],
 		},
 	})),
 );

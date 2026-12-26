@@ -389,9 +389,24 @@ test("packaging filters combine, and the lightbox pages through the result", asy
 	await bags.first().click();
 	const dialog = page.getByRole("dialog");
 	await expect(dialog).toContainText(`1 / ${both}`);
+	await expect(dialog.getByRole("definition").first()).toHaveText("Canada");
 	await page.keyboard.press("Escape");
 	await expect(dialog).toHaveCount(0);
 
 	await page.getByRole("button", { name: "Clear", exact: true }).click();
 	await expect(bags).toHaveCount(all);
+});
+
+test("packaging thumbnails load as you scroll, not all at once", async ({
+	page,
+}) => {
+	const thumbnails = new Set<string>();
+	page.on("request", (request) => {
+		if (/\/_astro\/.*\.webp/.test(request.url())) thumbnails.add(request.url());
+	});
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/packaging", { waitUntil: "networkidle" });
+	const total = await page.locator(".gallery-grid img").count();
+	expect(thumbnails.size).toBeGreaterThan(0);
+	expect(thumbnails.size).toBeLessThan(total);
 });

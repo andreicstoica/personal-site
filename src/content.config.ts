@@ -26,6 +26,8 @@ const packaging = defineCollection({
 				/** Where the beans grew. A blend can list several. */
 				origins: z.array(z.string().min(1)).default([]),
 				process: z.enum(PROCESSES).optional(),
+				/** Only as printed on the label. */
+				varietals: z.array(z.string().min(1)).default([]),
 				note: z.string().optional(),
 				photo: image(),
 				/** Day it was added. Newest first, above the undated bags. */
