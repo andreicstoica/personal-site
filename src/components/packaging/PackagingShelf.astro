@@ -21,10 +21,12 @@ const dayFormat = new Intl.DateTimeFormat("en-US", {
 const capitalize = (word: string) =>
 	word.charAt(0).toUpperCase() + word.slice(1);
 
-const bags = (
-	await getCollection("packaging", ({ data }) => data.kind === kind)
-)
+const bags = [
+	...(await getCollection("packaging")),
+	...(await getCollection("uploadedPackaging")),
+]
 	.map(({ data }) => data)
+	.filter((bag) => bag.kind === kind)
 	.toSorted(
 		(a, b) =>
 			(b.added ?? "").localeCompare(a.added ?? "") ||

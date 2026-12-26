@@ -24,6 +24,7 @@
 		"@astrojs/vercel": "11.0.22",
 		"@tailwindcss/vite": "4.3.2",
 		"@vercel/analytics": "^2.0.1",
+		"@vercel/blob": "3.0.1",
 		"ai": "^7.0.128",
 		"astro": "7.4.14",
 		"botid": "^1.5.11",

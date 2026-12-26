@@ -6,6 +6,25 @@ export const PROCESSES = [
 	"experimental",
 ] as const;
 
+/** The process filter for what a label says. Special lots are often also
+ *  washed or natural, so they are checked first. */
+export function processFrom(
+	label: string | undefined,
+): (typeof PROCESSES)[number] | undefined {
+	if (!label) return undefined;
+	const text = label.toLowerCase();
+	if (
+		/anaerobic|ferment|carbonic|maceration|thermal|infused|experimental|lactic|koji|yeast/.test(
+			text,
+		)
+	)
+		return "experimental";
+	if (/honey|pulped natural|semi-?\s?washed/.test(text)) return "honey";
+	if (/\bunwashed\b|\bnatural\b|\bdry process/.test(text)) return "natural";
+	if (/\bwashed\b|\bwet process/.test(text)) return "washed";
+	return undefined;
+}
+
 export const FACETS = [
 	{ key: "roaster", label: "Roaster", any: "Any roaster" },
 	{
