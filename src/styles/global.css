@@ -181,10 +181,6 @@ body {
 	}
 }
 
-.text-muted {
-	color: var(--color-text-secondary);
-}
-
 ::selection {
 	background: color-mix(in srgb, var(--color-primary) 24%, transparent);
 	color: var(--color-text-primary);
@@ -595,8 +591,7 @@ a {
 	outline-offset: -2px;
 }
 
-/* Gallery grid: photos of different heights stand on one shelf per row, and
-   their captions start on the same line below it. */
+/* Gallery grid: photos share one crop, so captions start on the same line. */
 .gallery-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -621,8 +616,6 @@ a {
 	flex-direction: column;
 	padding-block-start: var(--spacing-xs);
 	font-size: var(--text-sm);
-	line-height: var(--leading-normal);
-	text-wrap: pretty;
 }
 
 .gallery-caption-maker,
@@ -672,7 +665,8 @@ a {
 	grid-template-rows: minmax(0, 1fr) auto;
 	place-items: center;
 	--inspect-max-w: 95vw;
-	--inspect-max-h: 90dvh;
+	--inspect-caption-h: 0rem;
+	--inspect-max-h: calc(90dvh - var(--inspect-caption-h));
 	width: 100%;
 	height: 100%;
 	min-height: 100vh;
@@ -690,7 +684,8 @@ a {
    never sit on the image. A single item has no controls and keeps the defaults. */
 .image-inspect[data-controls="bottom"] {
 	--inspect-max-h: calc(
-		100dvh - 1rem - max(1rem, env(safe-area-inset-bottom)) - 3.5rem
+		100dvh - 1rem - max(1rem, env(safe-area-inset-bottom)) - 3.5rem -
+			var(--inspect-caption-h)
 	);
 }
 
@@ -777,7 +772,6 @@ a {
 .image-inspect-details {
 	color: var(--color-gallery-count);
 	font-size: var(--text-sm);
-	line-height: var(--leading-normal);
 	text-wrap: pretty;
 }
 
@@ -792,20 +786,13 @@ a {
 }
 
 .image-inspect-details dd {
-	margin: 0;
 	color: var(--color-gallery-control-text);
 }
 
 @media (width < 64rem) {
 	/* Three lines of text and a gap, on both sides so the photo stays centered. */
-	.image-inspect[data-captioned][data-controls="bottom"] {
-		--inspect-max-h: calc(
-			100dvh - 1rem - max(1rem, env(safe-area-inset-bottom)) - 3.5rem - 9rem
-		);
-	}
-
-	.image-inspect[data-captioned][data-controls="none"] {
-		--inspect-max-h: calc(90dvh - 9rem);
+	.image-inspect[data-captioned]:not([data-controls="sides"]) {
+		--inspect-caption-h: 9rem;
 	}
 
 	/* Sized to the screen, because a tall photo can be much narrower. */
@@ -836,7 +823,7 @@ a {
 
 	.image-inspect-details dl > div {
 		display: flex;
-		gap: 0.5ch;
+		gap: 0.25rem;
 	}
 }
 

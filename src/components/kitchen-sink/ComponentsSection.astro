@@ -96,6 +96,16 @@ Paired headings sit side by side on wide viewports and stack cleanly on phones.`
 		</div>
 
 		<div class="ks-cell">
+			<span class="ks-label">ImageGallery.svelte (captioned grid, 3:4 crop)</span>
+			<ImageGallery
+				client:visible
+				images={[{ kind: "image", src: "/images/about.webp", alt: "Andrei portrait", width: 1200, height: 800, caption: { maker: "Maker", name: "Name", note: "Note" } }]}
+				experienceName="Grid ImageGallery"
+				variant="grid"
+			/>
+		</div>
+
+		<div class="ks-cell">
 			<span class="ks-label">MarkdownSections.astro (grid)</span>
 			<MarkdownSections body={sampleMarkdown} layout="grid" />
 		</div>

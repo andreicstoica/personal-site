@@ -10,6 +10,7 @@ export const imageGalleryMeta = {
 		},
 	],
 	aliases: ["lightbox", "carousel"],
+	allowedClasses: [],
 	allowedStyles: [],
 	example:
 		"<ImageGallery client:visible images={validImages} experienceName={experienceName} variant={variant} />",

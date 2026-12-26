@@ -377,10 +377,12 @@ test("packaging filters combine, and the lightbox pages through the result", asy
 	const bags = gallery.getByRole("button");
 	const all = await bags.count();
 
-	await filters.getByLabel("Origin").selectOption("Colombia");
+	await filters.getByLabel("Origin", { exact: true }).selectOption("Colombia");
 	const colombian = await bags.count();
 	expect(colombian).toBeLessThan(all);
-	await filters.getByLabel("Roaster country").selectOption("Canada");
+	await filters
+		.getByLabel("Roaster country", { exact: true })
+		.selectOption("Canada");
 	const both = await bags.count();
 	expect(both).toBeGreaterThan(1);
 	expect(both).toBeLessThan(colombian);
@@ -393,6 +395,8 @@ test("packaging filters combine, and the lightbox pages through the result", asy
 	await page.keyboard.press("Escape");
 	await expect(dialog).toHaveCount(0);
 
+	await filters.getByRole("button", { name: "Clear roaster country" }).click();
+	await expect(bags).toHaveCount(colombian);
 	await page.getByRole("button", { name: "Clear", exact: true }).click();
 	await expect(bags).toHaveCount(all);
 });
