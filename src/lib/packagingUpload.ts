@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "astro/zod";
 import sharp from "sharp";
-import { processFrom } from "./packagingFilters";
+import { processFrom, roasterName } from "./packagingFilters";
 import type { PackagingStore } from "./packagingStore";
 
 /** Caps what a leaked password could add. */
@@ -146,7 +146,7 @@ export async function handlePackaging(
 
 	const entry = {
 		kind: "coffee",
-		maker: bag.roaster,
+		maker: roasterName(bag.roaster),
 		name: bag.name,
 		roasterCountry: bag.roasterCountry && countryName(bag.roasterCountry),
 		origins: originCountries(bag.country),

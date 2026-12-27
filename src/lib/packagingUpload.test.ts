@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { processFrom } from "./packagingFilters";
+import { processFrom, roasterName } from "./packagingFilters";
 import { syncOrReuse, syncUploads } from "./packagingLoader";
 import type { PackagingStore } from "./packagingStore";
 import { DAILY_UPLOADS, handlePackaging } from "./packagingUpload";
@@ -107,6 +107,15 @@ describe("handlePackaging", () => {
 		});
 	});
 
+	test("stores a roaster's short name", async () => {
+		const { store, files } = memoryStore();
+		await call(store, { ...bag, roaster: "Proud Mary Coffee Roasters" });
+		const facts = JSON.parse(
+			Buffer.from(files.get("bean-0001.json")?.body ?? []).toString(),
+		);
+		expect(facts.maker).toBe("Proud Mary");
+	});
+
 	test("turns away a wrong password before touching the store", async () => {
 		const { store, files } = memoryStore();
 		expect((await call(store, bag, { secret: "guess" })).status).toBe(401);
@@ -204,6 +213,18 @@ test("an unreachable store reuses the saved bags, and fails without any", async 
 	} finally {
 		await rm(dir, { recursive: true });
 	}
+});
+
+test("roasterName shortens only the listed roasters", () => {
+	expect(roasterName("Valor Coffee")).toBe("Valor");
+	expect(roasterName(" PROUD MARY  coffee roasters ")).toBe("Proud Mary");
+	for (const name of [
+		"Valor",
+		"Coffee Collective",
+		"Nagasawa Coffee",
+		"Thoughtful Coffee",
+	])
+		expect(roasterName(name)).toBe(name);
 });
 
 test("processFrom sorts label wording into the filters", () => {
