@@ -25,6 +25,17 @@ export function processFrom(
 	return undefined;
 }
 
+const ROASTER_NAMES: Record<string, string> = {
+	"valor coffee": "Valor",
+	"proud mary coffee roasters": "Proud Mary",
+};
+
+/** The short name for roasters whose labels print a longer one. */
+export function roasterName(name: string): string {
+	const key = name.trim().toLowerCase().replace(/\s+/g, " ");
+	return ROASTER_NAMES[key] ?? name.trim();
+}
+
 export const FACETS = [
 	{ key: "roaster", label: "Roaster", any: "Any roaster" },
 	{

@@ -1,6 +1,7 @@
 ---
 import { getImage } from "astro:assets";
 import { type CollectionEntry, getCollection } from "astro:content";
+import { roasterName } from "../../lib/packagingFilters";
 import type { GalleryMedia } from "../../lib/types";
 import ImageGallery from "../gallery/ImageGallery.svelte";
 import FilteredGallery from "./FilteredGallery.svelte";
@@ -25,7 +26,8 @@ const bags = [
 	...(await getCollection("packaging")),
 	...(await getCollection("uploadedPackaging")),
 ]
-	.map(({ data }) => data)
+	// Here and not in the schema, whose parsed results are cached between builds.
+	.map(({ data }) => ({ ...data, maker: roasterName(data.maker) }))
 	.filter((bag) => bag.kind === kind)
 	.toSorted(
 		(a, b) =>
