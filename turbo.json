@@ -1,0 +1,15 @@
+{
+	"$schema": "https://turborepo.dev/schema.json",
+	"tasks": {
+		"ci": {
+			"tags": ["ci", "ci:os:ubuntu"],
+			"passThroughEnv": [
+				"CURL_CA_BUNDLE",
+				"NODE_EXTRA_CA_CERTS",
+				"NODE_USE_SYSTEM_CA",
+				"REQUESTS_CA_BUNDLE",
+				"SSL_CERT_FILE"
+			]
+		}
+	}
+}
