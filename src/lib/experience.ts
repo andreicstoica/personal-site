@@ -29,15 +29,18 @@ export const experiences: Experience[] = [
 		description: `Selected Projects:
 - [Cubby](https://decentespresso.com/commons/skins/cubby-skin) – a custom interface for controlling my Decent espresso machine
 - {{project:daybook}} – a customized morning and evening journal for my iPhone
-- Smeed – a variable-speed podcast and audiobook player inspired by Overcast
+- {{project:smeed}} – a variable-speed podcast and audiobook player inspired by Overcast
 - Andrei Software Services – my Linux server for everything I self-host`,
 		images: [
 			"cubby.webm",
 			"smeed.webp",
-			"smeed-smart-speed.webp",
+			"smeed-speed.webp",
 			"daybook-evening.webp",
 		],
-		projects: [{ projectId: "daybook", displayText: "Daybook" }],
+		projects: [
+			{ projectId: "daybook", displayText: "Daybook" },
+			{ projectId: "smeed", displayText: "Smeed" },
+		],
 	},
 	{
 		type: "work",
