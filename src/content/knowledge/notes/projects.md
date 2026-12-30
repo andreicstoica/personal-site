@@ -7,6 +7,11 @@ resource: /
 
 Selected projects, newest cluster from the Fractal AI accelerator (2025) and freelance work. Each project has a page on this site.
 
+## Daybook
+resource: /projects/daybook
+
+A private iPhone journal for a few quiet minutes, morning and evening (2026). Mornings choose up to three intentions. Evenings record a mood and a reflection. Each day pairs a quote with a photograph that suits it, the season, and the time of day. Entries stay on the phone and it works offline. Built with Swift, SwiftUI, and SwiftData. Suggested questions come from Apple's on-device model. Screenshots: https://lab.andrei.bio/experiments/daybook. It is not on the App Store.
+
 ## Refract
 resource: /projects/refract
 

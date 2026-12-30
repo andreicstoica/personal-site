@@ -28,9 +28,16 @@ export const experiences: Experience[] = [
 		endDate: "...",
 		description: `Selected Projects:
 - [Cubby](https://decentespresso.com/commons/skins/cubby-skin) – a custom interface for controlling my Decent espresso machine
+- {{project:daybook}} – a customized morning and evening journal for my iPhone
 - Smeed – a variable-speed podcast and audiobook player inspired by Overcast
 - Andrei Software Services – my Linux server for everything I self-host`,
-		images: ["cubby.webm", "smeed.webp", "smeed-smart-speed.webp"],
+		images: [
+			"cubby.webm",
+			"smeed.webp",
+			"smeed-smart-speed.webp",
+			"daybook-evening.webp",
+		],
+		projects: [{ projectId: "daybook", displayText: "Daybook" }],
 	},
 	{
 		type: "work",

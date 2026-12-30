@@ -210,6 +210,36 @@ const projectData: Record<string, Omit<Project, "id">> = {
 			demo: "https://simpler.grants.gov/opportunity/0ebd10b9-141c-440d-ae26-9145e61fec39",
 		},
 	},
+	daybook: {
+		title: "Daybook",
+		description:
+			"A private iPhone journal for a few quiet minutes, morning and evening. Each day pairs one quote with a photograph that suits it, the season, and the time of day. Entries stay on the phone.",
+		technologies: ["Swift", "SwiftUI", "SwiftData", "Apple Foundation Models"],
+		technicalDetails: {
+			keyFeatures: [
+				"Morning intentions, then an evening mood and reflection",
+				"Suggested questions from Apple's on-device model, added only when tapped",
+				"Works offline, with no account",
+			],
+			challenges: [
+				"Keeping the writing screen quiet while prompts and photos stay within reach",
+				"Pairing photographs with quotes without repeating one too soon",
+			],
+			implementation: [
+				"Photographs and quotes share six hand-assigned themes, and the photo unseen for longest wins",
+				"The daily schedule is replayed from a fixed date, so it needs no saved history",
+				"SwiftData storage with JSON backup and restore through Files",
+			],
+		},
+		links: {},
+		images: [
+			"daybook-morning.webp",
+			"daybook-intentions.webp",
+			"daybook-evening.webp",
+			"daybook-prompt.webp",
+			"daybook-timeline.webp",
+		],
+	},
 	refract: {
 		title: "Refract",
 		description:
