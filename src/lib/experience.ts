@@ -28,7 +28,7 @@ export const experiences: Experience[] = [
 		endDate: "...",
 		description: `Selected Projects:
 - [Cubby](https://decentespresso.com/commons/skins/cubby-skin) – a custom interface for controlling my Decent espresso machine
-- {{project:daybook}} – a private iPhone journal with a daily quote and photograph
+- {{project:daybook}} – a customized morning and evening journal for my iPhone
 - Smeed – a variable-speed podcast and audiobook player inspired by Overcast
 - Andrei Software Services – my Linux server for everything I self-host`,
 		images: [
