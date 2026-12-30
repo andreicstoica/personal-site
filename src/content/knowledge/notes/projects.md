@@ -10,7 +10,12 @@ Selected projects, newest cluster from the Fractal AI accelerator (2025) and fre
 ## Daybook
 resource: /projects/daybook
 
-A private iPhone journal for a few quiet minutes, morning and evening (2026). Mornings choose up to three intentions. Evenings record a mood and a reflection. Each day pairs a quote with a photograph that suits it, the season, and the time of day. Entries stay on the phone and it works offline. Built with Swift, SwiftUI, and SwiftData. Suggested questions come from Apple's on-device model. Screenshots: https://lab.andrei.bio/experiments/daybook. It is not on the App Store.
+A private iPhone journal for a few quiet minutes, morning and evening (2026). Mornings choose up to three intentions. Evenings record a mood and a reflection. Each day pairs a quote with a photograph that suits it, the season, and the time of day. Entries stay on the phone and it works offline. Built with Swift, SwiftUI, and SwiftData. Suggested questions come from Apple's on-device model. It is not on the App Store.
+
+## Smeed
+resource: /projects/smeed
+
+A podcast and audiobook player for his iPhone, inspired by Overcast (2026). Smart Speed shortens the pauses between words at any playback speed and shows the real speed as it changes. Voice Boost and a softer "s" can be set per show or book. It has downloads, bookmarks, and an Up Next queue. Built with Swift, SwiftUI, and AVAudioEngine, with a Bun and SQLite server he hosts at home for syncing. It is not on the App Store.
 
 ## Refract
 resource: /projects/refract

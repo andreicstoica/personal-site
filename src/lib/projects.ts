@@ -210,6 +210,37 @@ const projectData: Record<string, Omit<Project, "id">> = {
 			demo: "https://simpler.grants.gov/opportunity/0ebd10b9-141c-440d-ae26-9145e61fec39",
 		},
 	},
+	smeed: {
+		title: "Smeed",
+		description:
+			"A podcast and audiobook player for my iPhone, inspired by Overcast. Smart Speed shortens the pauses between words, so episodes finish sooner without the voices sounding rushed.",
+		technologies: ["Swift", "SwiftUI", "AVAudioEngine", "Bun", "SQLite"],
+		technicalDetails: {
+			keyFeatures: [
+				"Smart Speed at any playback speed, with the real speed shown as it changes",
+				'Voice Boost and a softer "s", set per show or book',
+				"Podcasts and audiobooks in one player, with downloads and an Up Next queue",
+			],
+			challenges: [
+				"Trimming a pause without clipping the words on either side",
+				"Keeping my place when the phone is offline and catches up later",
+			],
+			implementation: [
+				"A pause plays its first 0.15 seconds in full, then a fifth of the rest",
+				"What counts as silence follows each episode's own loudness, so quiet shows work too",
+				"Positions are saved on the phone first, then synced with my home server",
+			],
+		},
+		links: {},
+		images: [
+			"smeed-speed.webp",
+			"smeed-home.webp",
+			"smeed-player.webp",
+			"smeed-show.webp",
+			"smeed-books.webp",
+			"smeed.webp",
+		],
+	},
 	daybook: {
 		title: "Daybook",
 		description:
