@@ -2,6 +2,7 @@
 	"name": "personal-site",
 	"type": "module",
 	"version": "0.0.1",
+	"packageManager": "bun@1.4.4",
 	"scripts": {
 		"dev": "astro dev",
 		"build": "astro build",
@@ -17,6 +18,7 @@
 		"test:smoke": "playwright test",
 		"guide:eval": "bun scripts/guide-eval.ts",
 		"fonts": "uv run scripts/fonts/subset.py",
+		"ci": "bash scripts/ci.sh",
 		"verify": "biome check --error-on-warnings src/ && bun run lint:ui && bun scripts/ds-validate.ts --ci && astro check && svelte-check --tsconfig ./tsconfig.json && bun test && astro build && bun scripts/check-build.ts"
 	},
 	"dependencies": {
@@ -45,6 +47,7 @@
 		"parse5": "7.3.0",
 		"svelte-check": "^4.7.6",
 		"svelte-eslint-parser": "^1.8.1",
+		"turbo": "2.11.18",
 		"typescript": "5.9.2"
 	},
 	"optionalDependencies": {

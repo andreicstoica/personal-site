@@ -33,3 +33,6 @@ CLAUDE.md
 
 # font subsetting downloads (scripts/fonts/subset.py)
 scripts/fonts/.cache/
+
+# Turborepo, used by Vercel CI
+.turbo/
