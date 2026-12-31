@@ -10,6 +10,13 @@ Lately I’ve been exploring simpler and more intuitive AI interface design, and
 - [Outside work](https://www.andrei.bio/about): Art exhibits, cooking, running, tennis, and making coffee for friends.
 - [People and ideas](https://www.andrei.bio/canon): The people and work that inspire me.
 
+## For agents
+
+- [Source](https://github.com/andreicstoica/personal-site): All of this site's code and page text. Start with [AGENTS.md](https://github.com/andreicstoica/personal-site/blob/main/AGENTS.md) for the checks to run and [DESIGN.md](https://github.com/andreicstoica/personal-site/blob/main/DESIGN.md) for the design system.
+- Page text: Markdown in [src/content/pages](https://github.com/andreicstoica/personal-site/tree/main/src/content/pages). Essays are published on the [blog](https://blog.andrei.bio/).
+- [Suggest a change](https://github.com/andreicstoica/personal-site/issues): Open an issue saying what should change, why, and how to check it. Please don't send pull requests. Andrei reviews every change before it goes live.
+- The guide at /chat is for people and blocks automated requests. Read the source instead.
+
 ## Optional
 
 - [Lab](https://lab.andrei.bio): Finished side projects, such as Refract, and design experiments.
